@@ -460,6 +460,7 @@ const WORLDS = {
       { id: 'snowball', label: 'SNOWBALL TOSS', emoji: '⛄', pos: [15, 0, -2], radius: 3.4, accent: 0x5bb8ff },
       { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
       { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
+      { id: 'toy', label: 'TOY DESIGNER', emoji: '🧸', pos: [0, 0, -29], radius: 3.5, accent: 0xff9ad5 },
       {
         id: 'portal-grove',
         kind: 'portal',
@@ -786,6 +787,7 @@ export class World {
       else if (station.id === 'sleigh') prop = makeSleigh()
       else if (station.id === 'snowball') prop = makeSnowman({ scarfColor: 0x4aa8ff })
       else if (station.id === 'snowman') prop = makeSnowman({ scarfColor: 0xff9ad5 })
+      else if (station.id === 'toy') prop = makeGiftPile()
       else prop = makeGiftPile()
       g.add(prop)
 
