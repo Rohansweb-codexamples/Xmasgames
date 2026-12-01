@@ -1,12 +1,5 @@
 import * as THREE from 'three'
-import { Stage, makeSky, makeLabel, makeSnow } from '../three/helpers'
-
-export const STATIONS = [
-  { id: 'tree', label: 'DECORATE THE TREE', emoji: '🎄', pos: [0, 0, -12], radius: 3.8, accent: 0x3ddc84 },
-  { id: 'sleigh', label: 'DELIVER THE PRESENTS', emoji: '🛷', pos: [-15, 0, -2], radius: 3.4, accent: 0xff6b6b },
-  { id: 'snowball', label: 'SNOWBALL TOSS', emoji: '⛄', pos: [15, 0, -2], radius: 3.4, accent: 0x5bb8ff },
-  { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
-]
+import { Stage, makeSky, makeLabel, makeSnow, disposeObject } from '../three/helpers'
 
 const BOUNDS = 28
 const SPEED = 6.6
@@ -30,6 +23,26 @@ const _ndc = new THREE.Vector2()
 
 function mat(color, opts = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...opts })
+}
+
+function stripeTexture(a = '#e63946', b = '#ffffff', size = 64) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = b
+  ctx.fillRect(0, 0, size, size)
+  ctx.strokeStyle = a
+  ctx.lineWidth = size / 5
+  for (let i = -size; i < size * 2; i += size / 2.5) {
+    ctx.beginPath()
+    ctx.moveTo(i, 0)
+    ctx.lineTo(i + size, size)
+    ctx.stroke()
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
 }
 
 function makeTree(height = 4.6, tint = 0x1d6b45) {
@@ -197,18 +210,21 @@ function makeGiftPile() {
   const g = new THREE.Group()
   const colors = [0xe63946, 0x2f9e6e, 0x4aa8ff, 0xffc857, 0xb06bd6]
   const boxes = [
-    [-0.6, 0.35, 0.1, 0.7, 0x0],
-    [0.55, 0.3, -0.15, 0.6, 0x1],
-    [0.0, 0.32, 0.55, 0.62, 0x2],
-    [-0.15, 0.9, 0.0, 0.6, 0x3],
-    [0.85, 0.8, 0.45, 0.5, 0x4],
+    [-0.6, 0.35, 0.1, 0.7, 0],
+    [0.55, 0.3, -0.15, 0.6, 1],
+    [0.0, 0.32, 0.55, 0.62, 2],
+    [-0.15, 0.9, 0.0, 0.6, 3],
+    [0.85, 0.8, 0.45, 0.5, 4],
   ]
   boxes.forEach(([x, y, z, size, ci]) => {
     const box = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), mat(colors[ci], { roughness: 0.6 }))
     box.position.set(x, y, z)
     box.rotation.y = Math.random() * 0.8
     g.add(box)
-    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(size * 0.16, size * 1.02, size * 1.02), mat(0xffe9a8, { metalness: 0.4, roughness: 0.35 }))
+    const ribbon = new THREE.Mesh(
+      new THREE.BoxGeometry(size * 0.16, size * 1.02, size * 1.02),
+      mat(0xffe9a8, { metalness: 0.4, roughness: 0.35 }),
+    )
     ribbon.position.copy(box.position)
     ribbon.rotation.copy(box.rotation)
     g.add(ribbon)
@@ -223,20 +239,30 @@ function makeGiftPile() {
   return g
 }
 
+const BIG_TREE_TIERS = [
+  { base: 0.8, r: 2.4, h: 2.4 },
+  { base: 1.9, r: 1.85, h: 2.1 },
+  { base: 2.9, r: 1.3, h: 1.8 },
+  { base: 3.8, r: 0.78, h: 1.5 },
+]
+
+function canopyRadius(tiers, y) {
+  let r = 0
+  for (const t of tiers) {
+    if (y < t.base || y > t.base + t.h) continue
+    r = Math.max(r, t.r * (1 - (y - t.base) / t.h))
+  }
+  return r
+}
+
 function makeBigTree() {
   const g = new THREE.Group()
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 1.2, 12), mat(0x6b4226))
   trunk.position.y = 0.6
   g.add(trunk)
 
-  const tiers = [
-    { base: 0.8, r: 2.4, h: 2.4 },
-    { base: 1.9, r: 1.85, h: 2.1 },
-    { base: 2.9, r: 1.3, h: 1.8 },
-    { base: 3.8, r: 0.78, h: 1.5 },
-  ]
   const green = mat(0x1c6b46, { roughness: 0.85 })
-  tiers.forEach((t, i) => {
+  BIG_TREE_TIERS.forEach((t, i) => {
     const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 20), green)
     cone.position.y = t.base + t.h / 2
     g.add(cone)
@@ -252,17 +278,33 @@ function makeBigTree() {
 
   const ornamentColors = [0xe63946, 0xffc857, 0x4aa8ff, 0xff8fb1, 0xffffff]
   for (let i = 0; i < 34; i++) {
-    const tier = tiers[i % tiers.length]
-    const t = 0.25 + Math.random() * 0.65
-    const y = tier.base + tier.h * t
-    const radius = tier.r * (1 - t) * 0.94
+    const y = 1.2 + Math.random() * 3.8
+    const radius = Math.max(0.2, canopyRadius(BIG_TREE_TIERS, y)) + 0.08
     const angle = Math.random() * Math.PI * 2
     const ball = new THREE.Mesh(
       new THREE.SphereGeometry(0.13, 10, 8),
-      mat(ornamentColors[i % ornamentColors.length], { metalness: 0.55, roughness: 0.25, emissive: 0x1a1206, emissiveIntensity: 0.4 }),
+      mat(ornamentColors[i % ornamentColors.length], {
+        metalness: 0.55,
+        roughness: 0.25,
+        emissive: 0x1a1206,
+        emissiveIntensity: 0.4,
+      }),
     )
     ball.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
     g.add(ball)
+  }
+
+  const bulbGeo = new THREE.SphereGeometry(0.075, 8, 6)
+  const bulbColors = [0xff4d4d, 0xffd45c, 0x6be3ff, 0x9dff6b, 0xff8fd1]
+  for (let i = 0; i < 84; i++) {
+    const t = i / 84
+    const y = 1.15 + t * 3.85
+    const angle = t * Math.PI * 2 * 5.5
+    const radius = Math.max(0.15, canopyRadius(BIG_TREE_TIERS, y)) + 0.04
+    const c = bulbColors[i % bulbColors.length]
+    const bulb = new THREE.Mesh(bulbGeo, mat(c, { emissive: c, emissiveIntensity: 1.5, roughness: 0.4 }))
+    bulb.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
+    g.add(bulb)
   }
 
   const star = new THREE.Mesh(
@@ -278,16 +320,188 @@ function makeBigTree() {
   return g
 }
 
+function makeCandyCane(height = 3.4, scale = 1) {
+  const g = new THREE.Group()
+  const tex = stripeTexture()
+  tex.repeat.set(1, Math.max(1, Math.round(height / 1.2)))
+  const matC = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, height, 12), matC)
+  pole.position.y = height / 2
+  g.add(pole)
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.17, 10, 18, Math.PI), matC)
+  hook.position.set(0, height, 0)
+  g.add(hook)
+  g.scale.setScalar(scale)
+  return g
+}
+
+function makeGingerbreadHouse() {
+  const g = new THREE.Group()
+  const dough = mat(0x9c5f37, { roughness: 0.95 })
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3, 2.4, 2.8), dough)
+  body.position.y = 1.2
+  g.add(body)
+
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.7, 4), mat(0x6f3d24, { roughness: 0.9 }))
+  roof.rotation.y = Math.PI / 4
+  roof.position.y = 3.25
+  g.add(roof)
+
+  const icing = mat(0xfff7ef, { roughness: 0.7 })
+  for (const sz of [-1, 1]) {
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.16, 0.16), icing)
+    trim.position.set(0, 2.38, sz * 1.42)
+    g.add(trim)
+  }
+
+  const candyColors = [0xe63946, 0x2f9e6e, 0x4aa8ff, 0xffc857]
+  for (let i = 0; i < 8; i++) {
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 8, 6),
+      mat(candyColors[i % candyColors.length], { roughness: 0.4 }),
+    )
+    dot.position.set(-1.1 + (i % 4) * 0.73, 0.55 + Math.floor(i / 4) * 1.15, 1.44)
+    g.add(dot)
+  }
+
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.2, 0.1), icing)
+  door.position.set(0, 0.6, 1.42)
+  g.add(door)
+
+  const winMat = mat(0xffd79a, { emissive: 0xffb347, emissiveIntensity: 1.2 })
+  for (const sx of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.08), winMat)
+    w.position.set(sx * 0.95, 1.55, 1.43)
+    g.add(w)
+  }
+  return g
+}
+
+function makeGumdrop(color) {
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.9, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    mat(color, { roughness: 0.45 }),
+  )
+  const sugar = new THREE.Mesh(
+    new THREE.SphereGeometry(0.92, 14, 8, 0, Math.PI * 2, 0, Math.PI / 3),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 }),
+  )
+  const g = new THREE.Group()
+  g.add(dome, sugar)
+  return g
+}
+
+function makeCandyTree() {
+  const g = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 1.1, 10), mat(0xfff0f8))
+  trunk.position.y = 0.55
+  g.add(trunk)
+  const tiers = [
+    { base: 0.7, r: 2.2, h: 2.2, c: 0xff9ad5 },
+    { base: 1.7, r: 1.7, h: 2.0, c: 0xffc857 },
+    { base: 2.7, r: 1.2, h: 1.7, c: 0xff9ad5 },
+    { base: 3.6, r: 0.7, h: 1.4, c: 0x8fe3ff },
+  ]
+  for (const t of tiers) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 18), mat(t.c, { roughness: 0.5 }))
+    cone.position.y = t.base + t.h / 2
+    g.add(cone)
+  }
+  const star = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.3),
+    mat(0xfff0a0, { emissive: 0xffc857, emissiveIntensity: 1.3 }),
+  )
+  star.position.y = 5.3
+  g.add(star)
+  return g
+}
+
+function makePortal(accent) {
+  const g = new THREE.Group()
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2, 0.28, 26), mat(0xeaf4ff, { roughness: 0.9 }))
+  base.position.y = 0.14
+  g.add(base)
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.45, 0.15, 12, 40),
+    mat(accent, { emissive: accent, emissiveIntensity: 1.2, metalness: 0.6, roughness: 0.25 }),
+  )
+  ring.position.y = 2.1
+  g.add(ring)
+
+  const inner = new THREE.Mesh(
+    new THREE.CircleGeometry(1.3, 34),
+    new THREE.MeshBasicMaterial({
+      color: accent,
+      transparent: true,
+      opacity: 0.3,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  )
+  inner.position.y = 2.1
+  g.add(inner)
+
+  g.userData.spin = ring
+  g.userData.inner = inner
+  return g
+}
+
+const WORLDS = {
+  village: {
+    name: 'Snow Village',
+    sky: ['#050b1e', '#8fc0ff'],
+    fog: { color: 0x9dc2ff, near: 44, far: 100 },
+    ground: ['#ffffff', '#eef6ff', '#cfe3ff'],
+    spawn: [0, 0, 10],
+    stations: [
+      { id: 'tree', label: 'DECORATE THE TREE', emoji: '🎄', pos: [0, 0, -12], radius: 3.8, accent: 0x3ddc84 },
+      { id: 'sleigh', label: 'DELIVER THE PRESENTS', emoji: '🛷', pos: [-15, 0, -2], radius: 3.4, accent: 0xff6b6b },
+      { id: 'snowball', label: 'SNOWBALL TOSS', emoji: '⛄', pos: [15, 0, -2], radius: 3.4, accent: 0x5bb8ff },
+      { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
+      { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
+      {
+        id: 'portal-grove',
+        kind: 'portal',
+        to: 'grove',
+        label: 'CANDY CANE GROVE',
+        emoji: '🌀',
+        pos: [16, 0, 16],
+        radius: 3.2,
+        accent: 0xff9ad5,
+      },
+    ],
+  },
+  grove: {
+    name: 'Candy Cane Grove',
+    sky: ['#0b0722', '#b478d6'],
+    fog: { color: 0xc79be0, near: 40, far: 96 },
+    ground: ['#fff4fb', '#ffe8f6', '#f0cfe8'],
+    spawn: [0, 0, 13],
+    rink: { x: 0, z: -4, r: 6.4 },
+    stations: [
+      {
+        id: 'portal-village',
+        kind: 'portal',
+        to: 'village',
+        label: 'SNOW VILLAGE',
+        emoji: '🌀',
+        pos: [0, 0, 25],
+        radius: 3.2,
+        accent: 0x9ad0ff,
+      },
+    ],
+  },
+}
+
 export class World {
-  constructor(container, { onPrompt, onEnter } = {}) {
+  constructor(container, { onPrompt, onEnter, onWorldChange } = {}) {
     this.onPrompt = onPrompt
     this.onEnter = onEnter
+    this.onWorldChange = onWorldChange
     this.stage = new Stage(container, { fov: 52, position: [0, 9, 17], lookAt: [0, 1.4, 0] })
     this.scene = this.stage.scene
     this.camera = this.stage.camera
-
-    this.scene.background = makeSky('#050b1e', '#8fc0ff')
-    this.scene.fog = new THREE.Fog(0x9dc2ff, 44, 100)
 
     this.azimuth = 0
     this.heading = 0
@@ -297,19 +511,18 @@ export class World {
     this.nearest = null
     this.stationGroups = []
     this.rings = []
+    this.portals = []
+    this.velocity = new THREE.Vector3()
     this.raycaster = new THREE.Raycaster()
     this.pointer = new THREE.Vector2()
 
     this.buildLights()
-    this.buildGround()
-    this.buildScenery()
-    this.buildStations()
     this.player = this.buildPlayer()
     this.snow = makeSnow({ count: 1500, area: 84, height: 26 })
     this.scene.add(this.snow.points)
 
+    this.enterWorld('village')
     this.bindInput()
-    this.updateCamera(1)
     this.loop = this.loop.bind(this)
     this.raf = requestAnimationFrame(this.loop)
   }
@@ -324,15 +537,52 @@ export class World {
     this.scene.add(fill)
   }
 
-  buildGround() {
+  enterWorld(id) {
+    const world = WORLDS[id]
+    if (!world) return
+    if (this.worldGroup) {
+      this.scene.remove(this.worldGroup)
+      disposeObject(this.worldGroup)
+    }
+
+    this.worldId = id
+    this.world = world
+    this.scene.background = makeSky(world.sky[0], world.sky[1])
+    this.scene.fog = new THREE.Fog(world.fog.color, world.fog.near, world.fog.far)
+
+    const group = new THREE.Group()
+    this.worldGroup = group
+    this.scene.add(group)
+
+    this.buildGround(group, world)
+    if (id === 'village') this.buildVillage(group)
+    else this.buildGrove(group)
+
+    this.stationGroups = []
+    this.rings = []
+    this.portals = []
+    this.buildStations(group, world)
+
+    this.player.position.set(world.spawn[0], 0, world.spawn[2])
+    this.heading = 0
+    this.player.rotation.y = 0
+    this.azimuth = 0
+    this.velocity.set(0, 0, 0)
+    this.nearest = null
+    this.onPrompt?.(null)
+    this.updateCamera(1)
+    this.onWorldChange?.(world.name)
+  }
+
+  buildGround(group, world) {
     const size = 256
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = size
     const ctx = canvas.getContext('2d')
     const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.5)
-    g.addColorStop(0, '#ffffff')
-    g.addColorStop(0.7, '#eef6ff')
-    g.addColorStop(1, '#cfe3ff')
+    g.addColorStop(0, world.ground[0])
+    g.addColorStop(0.7, world.ground[1])
+    g.addColorStop(1, world.ground[2])
     ctx.fillStyle = g
     ctx.fillRect(0, 0, size, size)
     const tex = new THREE.CanvasTexture(canvas)
@@ -343,32 +593,55 @@ export class World {
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }),
     )
     ground.rotation.x = -Math.PI / 2
-    this.scene.add(ground)
+    group.add(ground)
 
-    const pond = new THREE.Mesh(
-      new THREE.CircleGeometry(4.4, 44),
-      new THREE.MeshStandardMaterial({
-        color: 0x9fd4ff,
-        roughness: 0.12,
-        metalness: 0.35,
-        transparent: true,
-        opacity: 0.92,
-      }),
-    )
-    pond.rotation.x = -Math.PI / 2
-    pond.position.set(9, 0.03, 10)
-    this.scene.add(pond)
-
-    const rim = new THREE.Mesh(
-      new THREE.RingGeometry(4.4, 4.9, 44),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
-    )
-    rim.rotation.x = -Math.PI / 2
-    rim.position.set(9, 0.02, 10)
-    this.scene.add(rim)
+    if (world.rink) {
+      const { x, z, r } = world.rink
+      const rink = new THREE.Mesh(
+        new THREE.CircleGeometry(r, 56),
+        new THREE.MeshStandardMaterial({
+          color: 0xbfe8ff,
+          roughness: 0.08,
+          metalness: 0.6,
+          transparent: true,
+          opacity: 0.94,
+        }),
+      )
+      rink.rotation.x = -Math.PI / 2
+      rink.position.set(x, 0.03, z)
+      group.add(rink)
+      const rim = new THREE.Mesh(
+        new THREE.RingGeometry(r, r + 0.45, 56),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
+      )
+      rim.rotation.x = -Math.PI / 2
+      rim.position.set(x, 0.02, z)
+      group.add(rim)
+    } else {
+      const pond = new THREE.Mesh(
+        new THREE.CircleGeometry(4.4, 44),
+        new THREE.MeshStandardMaterial({
+          color: 0x9fd4ff,
+          roughness: 0.12,
+          metalness: 0.35,
+          transparent: true,
+          opacity: 0.92,
+        }),
+      )
+      pond.rotation.x = -Math.PI / 2
+      pond.position.set(9, 0.03, 10)
+      group.add(pond)
+      const rim = new THREE.Mesh(
+        new THREE.RingGeometry(4.4, 4.9, 44),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
+      )
+      rim.rotation.x = -Math.PI / 2
+      rim.position.set(9, 0.02, 10)
+      group.add(rim)
+    }
   }
 
-  buildScenery() {
+  buildVillage(group) {
     const forest = new THREE.Group()
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2 + Math.random() * 0.12
@@ -392,11 +665,11 @@ export class World {
       tree.position.set(x, 0, z)
       forest.add(tree)
     }
-    this.scene.add(forest)
+    group.add(forest)
 
     const houses = [
-      [-19, 16, 0.5],
-      [18, 17, -0.6],
+      [-22, 8, 0.5],
+      [21, 9, -0.6],
       [-21, -14, 1.1],
       [20, -16, -1.2],
       [-9, 21, 0.2],
@@ -405,7 +678,7 @@ export class World {
       const house = makeHouse({ roof: Math.random() > 0.5 ? 0x8b3030 : 0x2f5d8a })
       house.position.set(x, 0, z)
       house.rotation.y = ry
-      this.scene.add(house)
+      group.add(house)
     }
 
     const friends = [
@@ -417,7 +690,7 @@ export class World {
       const man = makeSnowman({ scarfColor: Math.random() > 0.5 ? 0xe63946 : 0x2f9e6e })
       man.position.set(x, 0, z)
       man.rotation.y = ry
-      this.scene.add(man)
+      group.add(man)
     }
 
     const mountains = new THREE.Group()
@@ -431,20 +704,94 @@ export class World {
       peak.position.set(Math.cos(a) * r, 6, Math.sin(a) * r)
       mountains.add(peak)
     }
-    this.scene.add(mountains)
+    group.add(mountains)
   }
 
-  buildStations() {
-    for (const station of STATIONS) {
-      const group = new THREE.Group()
-      group.position.set(station.pos[0], station.pos[1], station.pos[2])
+  buildGrove(group) {
+    const forest = new THREE.Group()
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + Math.random() * 0.2
+      const r = 23 + Math.random() * 6
+      const cane = makeCandyCane(3 + Math.random() * 2.4, 0.9 + Math.random() * 0.4)
+      cane.position.set(Math.cos(a) * r, 0, Math.sin(a) * r)
+      cane.rotation.y = Math.random() * Math.PI * 2
+      forest.add(cane)
+    }
+    const inner = [
+      [-11, -14],
+      [11, -13],
+      [-20, -2],
+      [20, 2],
+      [-9, 20],
+      [10, 21],
+    ]
+    for (const [x, z] of inner) {
+      const cane = makeCandyCane(2.6 + Math.random() * 1.6, 0.9)
+      cane.position.set(x, 0, z)
+      cane.rotation.y = Math.random() * Math.PI
+      forest.add(cane)
+    }
+    group.add(forest)
+
+    const ginger = [
+      [-17, 12, 0.4],
+      [17, 13, -0.5],
+      [-19, -13, 1.0],
+      [18, -15, -1.1],
+    ]
+    for (const [x, z, ry] of ginger) {
+      const house = makeGingerbreadHouse()
+      house.position.set(x, 0, z)
+      house.rotation.y = ry
+      group.add(house)
+    }
+
+    const gumColors = [0xff5d8f, 0x7ad4ff, 0xffd45c, 0x9dff9d, 0xc79bff, 0xffa07a]
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * Math.PI * 2
+      const r = 9 + Math.random() * 14
+      const drop = makeGumdrop(gumColors[i % gumColors.length])
+      const scale = 0.6 + Math.random() * 0.8
+      drop.scale.setScalar(scale)
+      drop.position.set(Math.cos(a) * r, 0, Math.sin(a) * r)
+      group.add(drop)
+    }
+
+    const candyTree = makeCandyTree()
+    candyTree.position.set(0, 0, -15)
+    group.add(candyTree)
+
+    const mountains = new THREE.Group()
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.2
+      const r = 62 + Math.random() * 16
+      const peak = new THREE.Mesh(
+        new THREE.ConeGeometry(13 + Math.random() * 6, 24 + Math.random() * 14, 6),
+        new THREE.MeshStandardMaterial({ color: 0xe6c8f2, roughness: 1, flatShading: true }),
+      )
+      peak.position.set(Math.cos(a) * r, 6, Math.sin(a) * r)
+      mountains.add(peak)
+    }
+    group.add(mountains)
+  }
+
+  buildStations(group, world) {
+    for (const station of world.stations) {
+      const g = new THREE.Group()
+      g.position.set(station.pos[0], station.pos[1], station.pos[2])
 
       let prop
-      if (station.id === 'tree') prop = makeBigTree()
+      if (station.kind === 'portal') prop = makePortal(station.accent)
+      else if (station.id === 'tree') prop = makeBigTree()
       else if (station.id === 'sleigh') prop = makeSleigh()
       else if (station.id === 'snowball') prop = makeSnowman({ scarfColor: 0x4aa8ff })
+      else if (station.id === 'snowman') prop = makeSnowman({ scarfColor: 0xff9ad5 })
       else prop = makeGiftPile()
-      group.add(prop)
+      g.add(prop)
+
+      if (prop.userData.spin) {
+        this.portals.push(prop)
+      }
 
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(2.1, 2.65, 56),
@@ -458,16 +805,16 @@ export class World {
       )
       ring.rotation.x = -Math.PI / 2
       ring.position.y = 0.06
-      group.add(ring)
+      g.add(ring)
       this.rings.push(ring)
 
       const label = makeLabel(station.label)
-      label.position.y = station.id === 'tree' ? 7.8 : 4.9
-      group.add(label)
+      label.position.y = station.id === 'tree' ? 7.8 : station.kind === 'portal' ? 4.4 : 4.9
+      g.add(label)
 
-      group.userData = { station, ring }
-      this.scene.add(group)
-      this.stationGroups.push(group)
+      g.userData = { station, ring }
+      group.add(g)
+      this.stationGroups.push(g)
     }
   }
 
@@ -520,7 +867,6 @@ export class World {
 
     g.userData.armL = armL
     g.userData.armR = armR
-    g.position.set(0, 0, 10)
     this.scene.add(g)
     return g
   }
@@ -537,7 +883,7 @@ export class World {
         return
       }
       if (e.code === 'KeyE' && this.nearest && !this.paused) {
-        this.onEnter?.(this.nearest.id)
+        this.enterStation(this.nearest)
       }
     }
     this.onKeyUp = (e) => {
@@ -579,6 +925,12 @@ export class World {
     this.el.addEventListener('pointercancel', this.onPointerUp)
   }
 
+  enterStation(station) {
+    if (!station) return
+    if (station.kind === 'portal') this.enterWorld(station.to)
+    else this.onEnter?.(station.id)
+  }
+
   tryClickStation(e) {
     const rect = this.el.getBoundingClientRect()
     _ndc.set(
@@ -590,7 +942,7 @@ export class World {
     if (!hits.length) return
     let node = hits[0].object
     while (node && !node.userData?.station) node = node.parent
-    if (node?.userData?.station) this.onEnter?.(node.userData.station.id)
+    if (node?.userData?.station) this.enterStation(node.userData.station)
   }
 
   setInput(code, down) {
@@ -636,15 +988,29 @@ export class World {
       _move.set(0, 0, 0).addScaledVector(_forward, iz).addScaledVector(_right, ix)
 
       const moving = _move.lengthSq() > 0.0001
+      if (moving) _move.normalize()
+
+      const p = this.player.position
+      const rink = this.world?.rink
+      const onIce = rink && Math.hypot(p.x - rink.x, p.z - rink.z) < rink.r
+
+      if (onIce) {
+        if (moving) this.velocity.addScaledVector(_move, 34 * dt)
+        this.velocity.multiplyScalar(1 - Math.min(1, dt * 0.9))
+        if (this.velocity.length() > 11) this.velocity.setLength(11)
+        p.addScaledVector(this.velocity, dt)
+      } else {
+        this.velocity.multiplyScalar(0.85)
+        if (moving) p.addScaledVector(_move, SPEED * dt)
+      }
+
+      const len = Math.hypot(p.x, p.z)
+      if (len > BOUNDS) {
+        p.x *= BOUNDS / len
+        p.z *= BOUNDS / len
+      }
+
       if (moving) {
-        _move.normalize()
-        const p = this.player.position
-        p.addScaledVector(_move, SPEED * dt)
-        const len = Math.hypot(p.x, p.z)
-        if (len > BOUNDS) {
-          p.x *= BOUNDS / len
-          p.z *= BOUNDS / len
-        }
         const targetHeading = Math.atan2(-_move.x, -_move.z)
         let diff = ((targetHeading - this.heading + Math.PI) % (Math.PI * 2)) - Math.PI
         if (diff < -Math.PI) diff += Math.PI * 2
@@ -666,10 +1032,7 @@ export class World {
       let bestDist = Infinity
       for (const group of this.stationGroups) {
         const s = group.userData.station
-        const d = Math.hypot(
-          this.player.position.x - group.position.x,
-          this.player.position.z - group.position.z,
-        )
+        const d = Math.hypot(p.x - group.position.x, p.z - group.position.z)
         if (d < s.radius && d < bestDist) {
           best = s
           bestDist = d
@@ -685,9 +1048,15 @@ export class World {
       const active = this.stationGroups[i]?.userData.station === this.nearest
       const pulse = 0.5 + Math.sin(this.time * 2.2 + i) * 0.5
       ring.material.opacity = active ? 0.55 + pulse * 0.35 : 0.18 + pulse * 0.12
-      const s = active ? 1.04 + pulse * 0.06 : 1
-      ring.scale.setScalar(s)
+      ring.scale.setScalar(active ? 1.04 + pulse * 0.06 : 1)
     })
+
+    for (const portal of this.portals) {
+      if (portal.userData.spin) portal.userData.spin.rotation.z += dt * 0.7
+      if (portal.userData.inner) {
+        portal.userData.inner.material.opacity = 0.22 + Math.sin(this.time * 2.4) * 0.1
+      }
+    }
 
     this.snow.update(dt)
     this.stage.render()

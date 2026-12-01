@@ -5,6 +5,7 @@ import DecorateTree from './games/DecorateTree'
 import SleighRun from './games/SleighRun'
 import SnowballToss from './games/SnowballToss'
 import GiftMatch from './games/GiftMatch'
+import BuildASnowman from './games/BuildASnowman'
 import { addStars, loadStars } from './lib/storage'
 
 const GAMES = {
@@ -12,6 +13,7 @@ const GAMES = {
   sleigh: { Component: SleighRun },
   snowball: { Component: SnowballToss },
   match: { Component: GiftMatch },
+  snowman: { Component: BuildASnowman },
 }
 
 export default function App() {
@@ -21,6 +23,7 @@ export default function App() {
   const [active, setActive] = useState(null)
   const [stars, setStars] = useState(0)
   const [toast, setToast] = useState(null)
+  const [worldName, setWorldName] = useState('Snow Village')
 
   useEffect(() => {
     setStars(loadStars())
@@ -30,6 +33,7 @@ export default function App() {
     const world = new World(mountRef.current, {
       onPrompt: setPrompt,
       onEnter: (id) => setActive(id),
+      onWorldChange: setWorldName,
     })
     worldRef.current = world
     return () => {
@@ -63,7 +67,13 @@ export default function App() {
   return (
     <>
       <div className="world" ref={mountRef} />
-      <Hud stars={stars} prompt={prompt} onEnter={setActive} worldRef={worldRef} />
+      <Hud
+        stars={stars}
+        prompt={prompt}
+        onEnter={setActive}
+        worldRef={worldRef}
+        worldName={worldName}
+      />
       {toast && <div className="toast">{toast}</div>}
       {game && (
         <game.Component

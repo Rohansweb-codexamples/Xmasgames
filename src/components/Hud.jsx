@@ -1,4 +1,4 @@
-export default function Hud({ stars, prompt, onEnter, worldRef }) {
+export default function Hud({ stars, prompt, onEnter, worldRef, worldName = 'Snow Village' }) {
   const hold = (code) => ({
     onPointerDown: (e) => {
       e.preventDefault()
@@ -16,7 +16,7 @@ export default function Hud({ stars, prompt, onEnter, worldRef }) {
           <span className="brand-mark">❄️</span>
           <div>
             <h1>Santa's Snow Village</h1>
-            <small>Free Christmas games</small>
+            <small>{worldName}</small>
           </div>
         </div>
         <div className="glass stars">
@@ -45,13 +45,19 @@ export default function Hud({ stars, prompt, onEnter, worldRef }) {
       </div>
 
       {prompt && (
-        <button className="prompt" onClick={() => onEnter(prompt.id)}>
+        <button
+          className="prompt"
+          onClick={() => {
+            if (worldRef.current) worldRef.current.enterStation(prompt)
+            else onEnter(prompt.id)
+          }}
+        >
           <span className="prompt-emoji">{prompt.emoji}</span>
           <span className="prompt-copy">
             <strong>{prompt.label}</strong>
-            <small>Press E or tap to play</small>
+            <small>Press E or tap to {prompt.kind === 'portal' ? 'travel' : 'play'}</small>
           </span>
-          <span className="prompt-go">Play</span>
+          <span className="prompt-go">{prompt.kind === 'portal' ? 'Travel' : 'Play'}</span>
         </button>
       )}
     </div>

@@ -28,6 +28,7 @@ body {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -253,6 +254,68 @@ body {
 }
 .dpad-btn.right {
   grid-area: 2 / 3;
+}
+
+/* ---------------- hold-to-steer controls ---------------- */
+.edge-btn,
+.steer-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(6, 12, 28, 0.62);
+  color: var(--ink);
+  font-size: 20px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  z-index: 3;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.edge-btn:active,
+.steer-btn:active {
+  background: rgba(255, 200, 87, 0.32);
+  transform: scale(0.94);
+}
+
+.edge-btn {
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin-top: -27px;
+}
+
+.edge-btn.left {
+  left: 14px;
+}
+
+.edge-btn.right {
+  right: 14px;
+}
+
+.steer-btn {
+  bottom: 22px;
+  width: 62px;
+  height: 62px;
+  font-size: 22px;
+}
+
+.steer-btn.left {
+  left: 18px;
+}
+
+.steer-btn.right {
+  right: 18px;
+}
+
+.pill:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
 
 /* ---------------- toast ---------------- */

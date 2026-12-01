@@ -182,6 +182,7 @@ function makeGift() {
 export default function SleighRun({ onClose, onFinish }) {
   const mountRef = useRef(null)
   const apiRef = useRef(null)
+  const steerRef = useRef({ dir: 0 })
   const [hud, setHud] = useState({ score: 0, time: GAME_TIME })
   const [result, setResult] = useState(null)
 
@@ -379,6 +380,7 @@ export default function SleighRun({ onClose, onFinish }) {
       if (!ended) {
         if (keys.has('ArrowLeft') || keys.has('KeyA')) targetX -= 13 * dt
         if (keys.has('ArrowRight') || keys.has('KeyD')) targetX += 13 * dt
+        if (steerRef.current.dir) targetX += steerRef.current.dir * 13 * dt
         targetX = Math.max(-MAX_X, Math.min(MAX_X, targetX))
         timeLeft -= dt
         if (timeLeft <= 0) {
@@ -473,8 +475,34 @@ export default function SleighRun({ onClose, onFinish }) {
       }
     >
       <div className="stage" ref={mountRef} />
+      <button
+        className="steer-btn left"
+        aria-label="Steer left"
+        onPointerDown={(e) => {
+          e.preventDefault()
+          steerRef.current.dir = -1
+        }}
+        onPointerUp={() => (steerRef.current.dir = 0)}
+        onPointerLeave={() => (steerRef.current.dir = 0)}
+        onPointerCancel={() => (steerRef.current.dir = 0)}
+      >
+        ◀
+      </button>
+      <button
+        className="steer-btn right"
+        aria-label="Steer right"
+        onPointerDown={(e) => {
+          e.preventDefault()
+          steerRef.current.dir = 1
+        }}
+        onPointerUp={() => (steerRef.current.dir = 0)}
+        onPointerLeave={() => (steerRef.current.dir = 0)}
+        onPointerCancel={() => (steerRef.current.dir = 0)}
+      >
+        ▶
+      </button>
       <div className="stage-hint">
-        Move with the mouse or A / D · tap or press space to drop a present
+        Hold ◀ ▶ to steer · tap the sky to drop a present
       </div>
       <div className="drop-hint">
         <span className="key">Space</span> drop

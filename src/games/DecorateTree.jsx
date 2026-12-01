@@ -15,6 +15,7 @@ const STORE_KEY = 'xmas.tree.v1'
 export default function DecorateTree({ onClose, onFinish }) {
   const mountRef = useRef(null)
   const apiRef = useRef(null)
+  const spinRef = useRef({ dir: 0 })
   const styleRef = useRef({ shape: 'bauble', color: COLORS[0] })
   const [shape, setShape] = useState('bauble')
   const [color, setColor] = useState(COLORS[0])
@@ -83,6 +84,35 @@ export default function DecorateTree({ onClose, onFinish }) {
       )
       snowRing.position.y = t.base + t.h * 0.055
       tree.add(snowRing)
+    }
+
+    const radiusAt = (y) => {
+      let r = 0
+      for (const t of tiers) {
+        if (y < t.base || y > t.base + t.h) continue
+        r = Math.max(r, t.r * (1 - (y - t.base) / t.h))
+      }
+      return r
+    }
+
+    // string lights spiralling up the tree
+    const bulbColors = [0xff4d4d, 0xffd45c, 0x6be3ff, 0x9dff6b, 0xff8fd1]
+    const bulbGeo = new THREE.SphereGeometry(0.07, 8, 6)
+    const bulbs = []
+    for (let i = 0; i < 78; i++) {
+      const k = i / 78
+      const y = 1.15 + k * 3.75
+      const angle = k * Math.PI * 2 * 5.5
+      const r = Math.max(0.12, radiusAt(y)) + 0.03
+      const c = bulbColors[i % bulbColors.length]
+      const bulb = new THREE.Mesh(
+        bulbGeo,
+        new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: 0.4 }),
+      )
+      bulb.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r)
+      bulb.userData.phase = i * 0.7
+      tree.add(bulb)
+      bulbs.push(bulb)
     }
 
     const candyCanvas = document.createElement('canvas')
@@ -212,12 +242,28 @@ export default function DecorateTree({ onClose, onFinish }) {
       if (!hits.length) return
       tree.updateMatrixWorld()
       const local = tree.worldToLocal(hits[0].point.clone())
-      const out = new THREE.Vector3(local.x, 0, local.z)
-      if (out.lengthSq() < 0.001) out.set(0, 0, 1)
-      out.normalize().multiplyScalar(0.15)
-      local.add(out)
+      const y = Math.min(5.05, Math.max(1.15, local.y))
+      const hitRadius = Math.hypot(local.x, local.z)
+      let radius = 0
+      let bestDiff = Infinity
+      for (const tier of tiers) {
+        if (y < tier.base || y > tier.base + tier.h) continue
+        const r = tier.r * (1 - (y - tier.base) / tier.h)
+        const diff = Math.abs(r - hitRadius)
+        if (diff < bestDiff) {
+          bestDiff = diff
+          radius = r
+        }
+      }
+      if (!radius) radius = Math.max(0.2, hitRadius)
+      radius += 0.11
+      const angle = Math.atan2(local.z, local.x)
       const style = styleRef.current
-      const mesh = addOrnament({ s: style.shape, c: style.color, p: [local.x, local.y, local.z] })
+      const mesh = addOrnament({
+        s: style.shape,
+        c: style.color,
+        p: [Math.cos(angle) * radius, y, Math.sin(angle) * radius],
+      })
       mesh.scale.setScalar(0.2)
       mesh.userData.pop = 0
       persist()
@@ -261,7 +307,12 @@ export default function DecorateTree({ onClose, onFinish }) {
       const dt = Math.min(stage.clock.getDelta(), 0.05)
       t += dt
       fit()
-      if (!down) tree.rotation.y += dt * 0.14
+      const spin = spinRef.current
+      if (spin.dir) tree.rotation.y += spin.dir * 1.7 * dt
+      else if (!down) tree.rotation.y += dt * 0.14
+      for (const bulb of bulbs) {
+        bulb.material.emissiveIntensity = 1.1 + Math.sin(t * 3 + bulb.userData.phase) * 0.7
+      }
       for (const o of ornaments) {
         const phase = o.mesh.userData.phase || 0
         const target = 1 + Math.sin(t * 2 + phase) * 0.05
@@ -290,7 +341,33 @@ export default function DecorateTree({ onClose, onFinish }) {
       badge={<span className="chip">🎄 {count} ornaments</span>}
     >
       <div className="stage" ref={mountRef} />
-      <div className="stage-hint">Tap the tree to hang an ornament · drag to spin it</div>
+      <button
+        className="edge-btn left"
+        aria-label="Turn tree left"
+        onPointerDown={(e) => {
+          e.preventDefault()
+          spinRef.current.dir = -1
+        }}
+        onPointerUp={() => (spinRef.current.dir = 0)}
+        onPointerLeave={() => (spinRef.current.dir = 0)}
+        onPointerCancel={() => (spinRef.current.dir = 0)}
+      >
+        ◀
+      </button>
+      <button
+        className="edge-btn right"
+        aria-label="Turn tree right"
+        onPointerDown={(e) => {
+          e.preventDefault()
+          spinRef.current.dir = 1
+        }}
+        onPointerUp={() => (spinRef.current.dir = 0)}
+        onPointerLeave={() => (spinRef.current.dir = 0)}
+        onPointerCancel={() => (spinRef.current.dir = 0)}
+      >
+        ▶
+      </button>
+      <div className="stage-hint">Tap the tree to hang an ornament · drag or use ◀ ▶ to spin it</div>
 
       <div className="palette-bar">
         <div className="palette-group">
