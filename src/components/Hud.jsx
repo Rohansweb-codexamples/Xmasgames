@@ -1,4 +1,7 @@
-export default function Hud({ stars, prompt, onEnter, worldRef, worldName = 'Snow Village' }) {
+export default function Hud({
+  stars, prompt, onEnter, worldRef, worldName = 'Snow Village',
+  musicOn, onToggleMusic, fullscreen, onToggleFullscreen,
+}) {
   const hold = (code) => ({
     onPointerDown: (e) => {
       e.preventDefault()
@@ -19,10 +22,20 @@ export default function Hud({ stars, prompt, onEnter, worldRef, worldName = 'Sno
             <small>{worldName}</small>
           </div>
         </div>
-        <div className="glass stars">
-          <span className="stars-icon">⭐</span>
-          <b>{stars}</b>
-          <span className="stars-label">stars</span>
+        <div className="hud-actions">
+          <button className="glass hud-action" onClick={onToggleMusic} aria-label={musicOn ? 'Pause Christmas music' : 'Play Christmas music'}>
+            <span>{musicOn ? '♫' : '♪'}</span>
+            <span>{musicOn ? 'Music on' : 'Play music'}</span>
+          </button>
+          <button className="glass hud-action" onClick={onToggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Enter full screen'}>
+            <span>{fullscreen ? '⤢' : '⛶'}</span>
+            <span>{fullscreen ? 'Exit full screen' : 'Full screen'}</span>
+          </button>
+          <div className="glass stars">
+            <span className="stars-icon">⭐</span>
+            <b>{stars}</b>
+            <span className="stars-label">stars</span>
+          </div>
         </div>
       </div>
 
