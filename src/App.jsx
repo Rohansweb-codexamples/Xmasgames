@@ -1,0 +1,77 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { World } from './world/World'
+import Hud from './components/Hud'
+import DecorateTree from './games/DecorateTree'
+import SleighRun from './games/SleighRun'
+import SnowballToss from './games/SnowballToss'
+import GiftMatch from './games/GiftMatch'
+import { addStars, loadStars } from './lib/storage'
+
+const GAMES = {
+  tree: { Component: DecorateTree },
+  sleigh: { Component: SleighRun },
+  snowball: { Component: SnowballToss },
+  match: { Component: GiftMatch },
+}
+
+export default function App() {
+  const mountRef = useRef(null)
+  const worldRef = useRef(null)
+  const [prompt, setPrompt] = useState(null)
+  const [active, setActive] = useState(null)
+  const [stars, setStars] = useState(0)
+  const [toast, setToast] = useState(null)
+
+  useEffect(() => {
+    setStars(loadStars())
+  }, [])
+
+  useEffect(() => {
+    const world = new World(mountRef.current, {
+      onPrompt: setPrompt,
+      onEnter: (id) => setActive(id),
+    })
+    worldRef.current = world
+    return () => {
+      world.dispose()
+      worldRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    worldRef.current?.setPaused(Boolean(active))
+    if (active) setPrompt(null)
+  }, [active])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 2800)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  const finish = useCallback((gained) => {
+    if (gained > 0) {
+      const total = addStars(gained)
+      setStars(total)
+      setToast(`⭐ +${gained} stars earned!`)
+    }
+    setActive(null)
+  }, [])
+
+  const game = active ? GAMES[active] : null
+
+  return (
+    <>
+      <div className="world" ref={mountRef} />
+      <Hud stars={stars} prompt={prompt} onEnter={setActive} worldRef={worldRef} />
+      {toast && <div className="toast">{toast}</div>}
+      {game && (
+        <game.Component
+          key={active}
+          onClose={() => setActive(null)}
+          onFinish={finish}
+        />
+      )}
+    </>
+  )
+}
