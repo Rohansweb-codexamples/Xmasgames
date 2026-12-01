@@ -4,18 +4,70 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#060c1e" />
+    <title>Santa's Snow Village — Free Christmas Games</title>
     <meta
       name="description"
-      content="A free 3D Christmas world: decorate the tree, deliver the presents, throw snowballs and match gifts."
+      content="A free 3D Christmas world: decorate the tree, build a snowman, deliver the presents, throw snowballs and match gifts."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Santa's Snow Village — Free Christmas Games" />
+    <meta
+      property="og:description"
+      content="Explore a free 3D Christmas village and play five festive mini-games."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>"
     />
-    <title>Santa's Snow Village — Free Christmas Games</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #060c1e;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 10px;
+        padding: 24px;
+        color: #e8eefc;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+        background: radial-gradient(circle at 50% 30%, #1a2f5c, #050a18 70%);
+      }
+      #boot span {
+        font-size: 44px;
+        animation: boot-spin 3.2s linear infinite;
+      }
+      #boot h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0.02em;
+      }
+      #boot p {
+        margin: 0;
+        font-size: 13px;
+        color: #9fb2d4;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" role="status">
+      <span>❄️</span>
+      <h1>Santa's Snow Village</h1>
+      <p>Loading the snow…</p>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

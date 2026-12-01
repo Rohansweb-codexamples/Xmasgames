@@ -11,3 +11,8 @@ document.addEventListener('selectstart', (e) => {
 })
 
 createRoot(document.getElementById('root')).render(<App />)
+
+// Drop the static loading screen from index.html once the app has painted.
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => document.getElementById('boot')?.remove())
+})
