@@ -934,3 +934,125 @@ body {
   .hud-action { min-height: 38px; padding: 0 10px; gap: 5px; font-size: 10px; }
   .hud-action span:first-child { font-size: 16px; }
 }
+
+
+/* ---------------- welcome / click-to-start screen ---------------- */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(43, 91, 151, .42), transparent 48%),
+    linear-gradient(145deg, rgba(5, 13, 33, .96), rgba(8, 27, 58, .97) 55%, rgba(14, 42, 75, .98));
+  animation: welcomeFadeIn .8s ease both;
+}
+.welcome-screen::before,
+.welcome-screen::after {
+  content: "";
+  position: absolute;
+  width: min(75vw, 720px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 221, 151, .12);
+  border-radius: 50%;
+  animation: welcomeOrbit 24s linear infinite;
+  pointer-events: none;
+}
+.welcome-screen::after {
+  width: min(95vw, 920px);
+  animation-duration: 36s;
+  animation-direction: reverse;
+}
+.welcome-content {
+  position: relative;
+  z-index: 1;
+  width: min(620px, 100%);
+  text-align: center;
+  animation: welcomeRise 1s .12s both;
+}
+.welcome-kicker {
+  color: #ffd779;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .28em;
+}
+.welcome-emblem {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  margin: 24px auto 18px;
+  border: 1px solid rgba(255, 224, 158, .55);
+  border-radius: 50%;
+  color: #ffe3a0;
+  font-size: 42px;
+  background: rgba(255, 255, 255, .07);
+  box-shadow: 0 0 55px rgba(255, 200, 87, .18), inset 0 0 25px rgba(255,255,255,.06);
+  animation: welcomePulse 3s ease-in-out infinite;
+}
+.welcome-content h1 {
+  margin: 0;
+  color: #fff8e9;
+  font-size: clamp(36px, 7vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  text-shadow: 0 8px 35px rgba(0,0,0,.35);
+}
+.welcome-content p {
+  margin: 17px 0 28px;
+  color: rgba(239, 246, 255, .78);
+  font-size: clamp(14px, 2vw, 18px);
+}
+.start-adventure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-width: 220px;
+  min-height: 58px;
+  padding: 0 28px;
+  border: 1px solid #ffe4a0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe39a, #f4b943);
+  color: #2c1a05;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 12px 35px rgba(0,0,0,.3), 0 0 0 7px rgba(255, 215, 121, .09);
+  transition: transform .2s ease, box-shadow .2s ease;
+  animation: startGlow 2.4s ease-in-out infinite;
+}
+.start-adventure:hover {
+  transform: translateY(-3px) scale(1.025);
+  box-shadow: 0 16px 42px rgba(0,0,0,.35), 0 0 0 10px rgba(255, 215, 121, .12);
+}
+.start-icon { font-size: 13px; }
+.welcome-note {
+  margin-top: 20px;
+  color: rgba(231, 241, 255, .58);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.welcome-snow {
+  position: absolute;
+  color: rgba(255,255,255,.3);
+  pointer-events: none;
+  animation: welcomeFloat 7s ease-in-out infinite;
+}
+.welcome-snow-one { left: 12%; top: 20%; font-size: 34px; }
+.welcome-snow-two { right: 13%; bottom: 19%; font-size: 48px; animation-delay: -3s; }
+@keyframes welcomeFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes welcomeRise { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes welcomePulse { 50% { transform: scale(1.07) rotate(12deg); box-shadow: 0 0 75px rgba(255, 200, 87, .28); } }
+@keyframes welcomeOrbit { to { transform: rotate(360deg); } }
+@keyframes welcomeFloat { 50% { transform: translateY(-22px) rotate(18deg); opacity: .75; } }
+@keyframes startGlow { 50% { box-shadow: 0 12px 35px rgba(0,0,0,.3), 0 0 0 11px rgba(255, 215, 121, .06); } }
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen, .welcome-content, .welcome-emblem, .welcome-snow, .start-adventure,
+  .welcome-screen::before, .welcome-screen::after { animation: none; }
+}
