@@ -6,6 +6,7 @@ import SleighRun from './games/SleighRun'
 import SnowballToss from './games/SnowballToss'
 import GiftMatch from './games/GiftMatch'
 import BuildASnowman from './games/BuildASnowman'
+import ToyDesigner from './games/ToyDesigner'
 import { addStars, loadStars } from './lib/storage'
 
 const MUSIC_URL = 'https://projects.rohansweb.co.uk/viacheslavstarostin-we-wish-you-a-merry-christmas-444573.mp3'
@@ -16,6 +17,7 @@ const GAMES = {
   snowball: { Component: SnowballToss },
   match: { Component: GiftMatch },
   snowman: { Component: BuildASnowman },
+  toy: { Component: ToyDesigner },
 }
 
 export default function App() {
