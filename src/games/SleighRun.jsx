@@ -183,7 +183,7 @@ export default function SleighRun({ onClose, onFinish }) {
   const mountRef = useRef(null)
   const apiRef = useRef(null)
   const steerRef = useRef({ dir: 0 })
-  const [hud, setHud] = useState({ score: 0, time: GAME_TIME })
+  const [hud, setHud] = useState({ score: 0, cargo: 0, time: GAME_TIME })
   const [result, setResult] = useState(null)
 
   useEffect(() => {
@@ -261,7 +261,7 @@ export default function SleighRun({ onClose, onFinish }) {
 
     const gifts = []
     const puffs = []
-    const giftGeo = new THREE.SphereGeometry(1, 10, 8)
+    const carriedGifts = []
 
     const spawnPuff = (position, color = '#ffd45c') => {
       const sprite = makeStarSprite(color, 1)
@@ -272,69 +272,81 @@ export default function SleighRun({ onClose, onFinish }) {
     }
 
     let score = 0
+    let cargo = 0
     let timeLeft = GAME_TIME
     let ended = false
     let targetX = 0
-    let cooldown = 0
+    let spawnTimer = 0.6
     let hudAccum = 0
     let running = true
 
-    const dropGift = () => {
-      if (ended || cooldown > 0) return
-      cooldown = 0.14
-      const gift = makeGift()
-      gift.position.set(sleigh.position.x, SLEIGH_Y - 0.5, 0)
-      scene.add(gift)
-      gifts.push({ mesh: gift, vy: 3.4 })
+    const disposeGift = (gift) => {
+      scene.remove(gift)
+      gift.traverse((o) => {
+        if (o.geometry) o.geometry.dispose()
+        if (o.material) {
+          if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose())
+          else o.material.dispose()
+        }
+      })
     }
 
-    const resolveGift = (gift) => {
-      const gx = gift.mesh.position.x
-      const hit = houses.find(
-        (h) =>
-          !h.userData.filled &&
-          Math.abs(h.position.z + h.userData.chimneyZ) < 2.1 &&
-          Math.abs(gx - (h.position.x + h.userData.chimneyX)) < 1.2,
-      )
-      if (hit) {
-        hit.userData.filled = true
-        score += 1
-        spawnPuff(
-          new THREE.Vector3(hit.position.x + hit.userData.chimneyX, CHIMNEY_TOP + 0.2, hit.position.z + hit.userData.chimneyZ),
-          '#ffd45c',
-        )
-        setHud({ score, time: Math.ceil(timeLeft) })
-      } else {
-        spawnPuff(gift.mesh.position, '#bfe0ff')
-      }
+    const clearCargo = () => {
+      carriedGifts.forEach((gift) => disposeGift(gift))
+      carriedGifts.length = 0
+      cargo = 0
+    }
+
+    const spawnGift = () => {
+      if (ended) return
+      const gift = makeGift()
+      gift.position.set((Math.random() * 2 - 1) * MAX_X, 14, -29 + (Math.random() - 0.5) * 4)
+      scene.add(gift)
+      gifts.push({ mesh: gift, vy: 3.6 })
+    }
+
+    const catchGift = (gift) => {
       scene.remove(gift.mesh)
-      gift.mesh.traverse((o) => {
-        if (o.geometry && o.geometry !== giftGeo) o.geometry.dispose()
-        if (o.material) o.material.dispose()
-      })
+      gift.mesh.position.set(-0.45 + (cargo % 3) * 0.38, 1.02 + Math.floor(cargo / 3) * 0.34, (cargo % 2) ? 0.22 : -0.22)
+      gift.mesh.scale.setScalar(0.72)
+      sleigh.add(gift.mesh)
+      carriedGifts.push(gift.mesh)
+      cargo += 1
+      spawnPuff(new THREE.Vector3(sleigh.position.x, SLEIGH_Y + 0.7, 0), '#8fe3ff')
+      setHud({ score, cargo, time: Math.ceil(timeLeft) })
+    }
+
+    const deliverAtHouse = (house) => {
+      if (house.userData.deliveryChecked || house.position.z < -0.6 || house.position.z > 1.2) return
+      house.userData.deliveryChecked = true
+      if (cargo > 0 && !house.userData.filled && Math.abs(house.position.x - sleigh.position.x) < 3.2) {
+        const delivered = cargo
+        score += delivered
+        house.userData.filled = true
+        spawnPuff(new THREE.Vector3(house.position.x, 4.2, house.position.z), '#ffd45c')
+        clearCargo()
+        setHud({ score, cargo, time: Math.ceil(timeLeft) })
+      }
     }
 
     const reset = () => {
-      gifts.forEach((g) => {
-        scene.remove(g.mesh)
-        g.mesh.traverse((o) => {
-          if (o.geometry) o.geometry.dispose()
-          if (o.material) o.material.dispose()
-        })
-      })
+      gifts.forEach((g) => disposeGift(g.mesh))
       gifts.length = 0
+      clearCargo()
       houses.forEach((h, i) => {
         const side = i % 2 === 0 ? -1 : 1
         h.position.set(side * (3 + Math.random() * 2), 0, -10 - i * HOUSE_SPAN)
         h.userData.filled = false
+        h.userData.deliveryChecked = false
       })
       score = 0
       timeLeft = GAME_TIME
       ended = false
       targetX = 0
+      spawnTimer = 0.6
       sleigh.position.x = 0
       setResult(null)
-      setHud({ score: 0, time: GAME_TIME })
+      setHud({ score: 0, cargo: 0, time: GAME_TIME })
     }
     apiRef.current = { reset }
 
@@ -346,10 +358,6 @@ export default function SleighRun({ onClose, onFinish }) {
         keys.add(e.code)
         e.preventDefault()
       }
-      if (e.code === 'Space') {
-        e.preventDefault()
-        dropGift()
-      }
     }
     const onKeyUp = (e) => keys.delete(e.code)
     const onPointerMove = (e) => {
@@ -360,7 +368,6 @@ export default function SleighRun({ onClose, onFinish }) {
     const onPointerDown = (e) => {
       e.preventDefault()
       onPointerMove(e)
-      dropGift()
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -375,14 +382,17 @@ export default function SleighRun({ onClose, onFinish }) {
       const dt = Math.min(stage.clock.getDelta(), 0.05)
       t += dt
       if (!running) return
-      cooldown = Math.max(0, cooldown - dt)
-
       if (!ended) {
         if (keys.has('ArrowLeft') || keys.has('KeyA')) targetX -= 13 * dt
         if (keys.has('ArrowRight') || keys.has('KeyD')) targetX += 13 * dt
         if (steerRef.current.dir) targetX += steerRef.current.dir * 13 * dt
         targetX = Math.max(-MAX_X, Math.min(MAX_X, targetX))
         timeLeft -= dt
+        spawnTimer -= dt
+        if (spawnTimer <= 0) {
+          spawnGift()
+          spawnTimer = 0.78
+        }
         if (timeLeft <= 0) {
           timeLeft = 0
           ended = true
@@ -406,15 +416,24 @@ export default function SleighRun({ onClose, onFinish }) {
           const side = Math.random() > 0.5 ? -1 : 1
           house.position.x = side * (3 + Math.random() * 2)
           house.userData.filled = false
+          house.userData.deliveryChecked = false
         }
+        deliverAtHouse(house)
       }
 
       for (let i = gifts.length - 1; i >= 0; i--) {
         const gift = gifts[i]
         gift.mesh.position.y -= gift.vy * dt
+        gift.mesh.position.z += WORLD_SPEED * dt
         gift.mesh.rotation.y += dt * 4
-        if (gift.mesh.position.y <= CHIMNEY_TOP) {
-          resolveGift(gift)
+        const nearSleigh = Math.abs(gift.mesh.position.z) < 2.1
+        const atSleighHeight = gift.mesh.position.y <= SLEIGH_Y + 0.65 && gift.mesh.position.y >= SLEIGH_Y - 0.8
+        const aligned = Math.abs(gift.mesh.position.x - sleigh.position.x) < 1.55
+        if (nearSleigh && atSleighHeight && aligned) {
+          catchGift(gift)
+          gifts.splice(i, 1)
+        } else if (gift.mesh.position.y < 3.5 || gift.mesh.position.z > 7) {
+          disposeGift(gift.mesh)
           gifts.splice(i, 1)
         }
       }
@@ -444,7 +463,7 @@ export default function SleighRun({ onClose, onFinish }) {
       hudAccum += dt
       if (hudAccum > 0.2) {
         hudAccum = 0
-        setHud({ score, time: Math.ceil(timeLeft) })
+        setHud({ score, cargo, time: Math.ceil(timeLeft) })
       }
 
       stage.render()
@@ -470,7 +489,7 @@ export default function SleighRun({ onClose, onFinish }) {
       onClose={onClose}
       badge={
         <span className="chip">
-          🎁 <b>{hud.score}</b> delivered · ⏱ {hud.time}s
+          🎁 <b>{hud.cargo}</b> aboard · <b>{hud.score}</b> delivered · ⏱ {hud.time}s
         </span>
       }
     >
@@ -502,10 +521,7 @@ export default function SleighRun({ onClose, onFinish }) {
         ▶
       </button>
       <div className="stage-hint">
-        Hold ◀ ▶ to steer · tap the sky to drop a present
-      </div>
-      <div className="drop-hint">
-        <span className="key">Space</span> drop
+        Steer into falling presents to catch them, then fly over houses to deliver!
       </div>
 
       {result && (
