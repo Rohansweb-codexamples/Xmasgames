@@ -281,7 +281,7 @@ export default function SleighRun({ onClose, onFinish }) {
     let running = true
 
     const disposeGift = (gift) => {
-      scene.remove(gift)
+      gift.parent?.remove(gift)
       gift.traverse((o) => {
         if (o.geometry) o.geometry.dispose()
         if (o.material) {
