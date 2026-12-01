@@ -27,6 +27,7 @@ export default function App() {
   const [stars, setStars] = useState(0)
   const [toast, setToast] = useState(null)
   const [worldName, setWorldName] = useState('Snow Village')
+  const [started, setStarted] = useState(false)
   const [musicOn, setMusicOn] = useState(false)
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
 
@@ -35,16 +36,38 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.volume = 0.3
-    audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
-  }, [])
-
-  useEffect(() => {
     const updateFullscreen = () => setFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', updateFullscreen)
     return () => document.removeEventListener('fullscreenchange', updateFullscreen)
+  }, [])
+
+  // Both requests are made directly inside the start-button gesture.
+  // Browsers require a user gesture before audible playback/fullscreen.
+  const startAdventure = useCallback(async () => {
+    const audio = audioRef.current
+    let musicPromise = Promise.resolve()
+    let fullscreenPromise = Promise.resolve()
+
+    if (audio) {
+      audio.volume = 0.3
+      musicPromise = audio.play()
+    }
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      fullscreenPromise = document.documentElement.requestFullscreen()
+    }
+
+    setStarted(true)
+    try {
+      await musicPromise
+      setMusicOn(true)
+    } catch {
+      setMusicOn(false)
+    }
+    try {
+      await fullscreenPromise
+    } catch {
+      setToast('Full screen was blocked by your browser. You can use the full screen button.')
+    }
   }, [])
 
   const toggleMusic = useCallback(async () => {
@@ -86,9 +109,9 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    worldRef.current?.setPaused(Boolean(active))
+    worldRef.current?.setPaused(!started || Boolean(active))
     if (active) setPrompt(null)
-  }, [active])
+  }, [active, started])
 
   useEffect(() => {
     if (!toast) return
@@ -111,17 +134,36 @@ export default function App() {
     <>
       <audio ref={audioRef} src={MUSIC_URL} loop preload="auto" />
       <div className="world" ref={mountRef} />
-      <Hud
-        stars={stars}
-        prompt={prompt}
-        onEnter={setActive}
-        worldRef={worldRef}
-        worldName={worldName}
-        musicOn={musicOn}
-        onToggleMusic={toggleMusic}
-        fullscreen={fullscreen}
-        onToggleFullscreen={toggleFullscreen}
-      />
+      {!started && (
+        <div className="welcome-screen">
+          <div className="welcome-snow welcome-snow-one">✦</div>
+          <div className="welcome-snow welcome-snow-two">❄</div>
+          <div className="welcome-content">
+            <div className="welcome-kicker">WELCOME TO THE NORTH POLE</div>
+            <div className="welcome-emblem">❄</div>
+            <h1>Santa's Snow Village</h1>
+            <p>A little Christmas magic is waiting for you.</p>
+            <button className="start-adventure" onClick={startAdventure}>
+              <span className="start-icon">▶</span>
+              Click to enter
+            </button>
+            <div className="welcome-note">Enter full screen · Start the game · Play Christmas music</div>
+          </div>
+        </div>
+      )}
+      {started && (
+        <Hud
+          stars={stars}
+          prompt={prompt}
+          onEnter={setActive}
+          worldRef={worldRef}
+          worldName={worldName}
+          musicOn={musicOn}
+          onToggleMusic={toggleMusic}
+          fullscreen={fullscreen}
+          onToggleFullscreen={toggleFullscreen}
+        />
+      )}
       {toast && <div className="toast">{toast}</div>}
       {game && (
         <game.Component
