@@ -1056,3 +1056,66 @@ body {
   .welcome-screen, .welcome-content, .welcome-emblem, .welcome-snow, .start-adventure,
   .welcome-screen::before, .welcome-screen::after { animation: none; }
 }
+
+
+/* Expandable snowflake settings menu */
+.snow-menu-wrap { position: relative; pointer-events: auto; z-index: 20; }
+.snow-menu-trigger {
+  display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
+  border-radius: 50%; color: #eaf6ff; font: inherit; font-size: 27px; cursor: pointer;
+  background: linear-gradient(145deg, rgba(36,77,128,.94), rgba(9,23,51,.96));
+  border: 1px solid rgba(197,228,255,.42);
+  box-shadow: 0 8px 28px rgba(0,0,0,.38), 0 0 24px rgba(117,184,255,.18);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.snow-menu-trigger:hover, .snow-menu-trigger.is-open {
+  transform: rotate(22deg); background: linear-gradient(145deg,#3978b9,#10294f);
+  box-shadow: 0 8px 32px rgba(0,0,0,.4), 0 0 30px rgba(139,205,255,.35);
+}
+.snow-menu-trigger span { filter: drop-shadow(0 0 8px rgba(195,230,255,.8)); }
+.snow-menu {
+  position: absolute; top: 64px; right: 0; width: min(300px,calc(100vw - 28px));
+  padding: 16px; border-radius: 20px; background: rgba(7,18,41,.96);
+  border: 1px solid rgba(193,224,255,.24);
+  box-shadow: 0 22px 60px rgba(0,0,0,.55),0 0 28px rgba(92,159,230,.12);
+  backdrop-filter: blur(22px); transform-origin: top right; animation: snowMenuIn .2s ease-out both;
+}
+.snow-menu-heading { display:flex; align-items:center; gap:12px; padding:2px 2px 5px; }
+.snow-menu-mark {
+  display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px;
+  border-radius:14px; color:#dff2ff; font-size:25px;
+  background:linear-gradient(145deg,rgba(88,155,220,.38),rgba(28,65,112,.3));
+  border:1px solid rgba(197,228,255,.2);
+}
+.snow-menu-heading strong { display:block; color:#f4f8ff; font-size:13px; letter-spacing:.01em; }
+.snow-menu-heading small {
+  display:block; margin-top:4px; color:rgba(226,239,255,.58); font-size:11px;
+  letter-spacing:.12em; text-transform:uppercase;
+}
+.snow-menu-divider { height:1px; margin:13px 0 8px; background:rgba(255,255,255,.1); }
+.snow-menu-option {
+  display:flex; align-items:center; gap:11px; width:100%; min-height:48px; padding:8px 7px;
+  border:0; border-radius:12px; background:transparent; color:#edf5ff; text-align:left;
+  font:inherit; font-size:13px; font-weight:650; cursor:pointer; transition:background .15s ease;
+}
+.snow-menu-option:hover { background:rgba(125,180,235,.13); }
+.snow-menu-option-icon {
+  display:grid; place-items:center; width:30px; height:30px; border-radius:10px;
+  background:rgba(255,255,255,.08); color:#ffda86; font-size:17px;
+}
+.snow-switch {
+  display:flex; align-items:center; width:34px; height:19px; margin-left:auto; padding:2px;
+  border-radius:999px; background:rgba(255,255,255,.2); transition:background .18s ease;
+}
+.snow-switch i { display:block; width:15px; height:15px; border-radius:50%; background:#f4f7ff; transition:transform .18s ease; }
+.snow-switch.is-on { background:#4c9ee7; }
+.snow-switch.is-on i { transform:translateX(15px); }
+.snow-menu-chevron { margin-left:auto; color:rgba(225,240,255,.58); font-size:17px; }
+@keyframes snowMenuIn {
+  from { opacity:0; transform:translateY(-7px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@media (max-width:600px) {
+  .snow-menu-trigger { width:46px; height:46px; font-size:24px; }
+  .snow-menu { top:56px; }
+}
