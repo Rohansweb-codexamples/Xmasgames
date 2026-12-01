@@ -8,6 +8,8 @@ import GiftMatch from './games/GiftMatch'
 import BuildASnowman from './games/BuildASnowman'
 import { addStars, loadStars } from './lib/storage'
 
+const MUSIC_URL = 'https://projects.rohansweb.co.uk/viacheslavstarostin-we-wish-you-a-merry-christmas-444573.mp3'
+
 const GAMES = {
   tree: { Component: DecorateTree },
   sleigh: { Component: SleighRun },
@@ -19,14 +21,55 @@ const GAMES = {
 export default function App() {
   const mountRef = useRef(null)
   const worldRef = useRef(null)
+  const audioRef = useRef(null)
   const [prompt, setPrompt] = useState(null)
   const [active, setActive] = useState(null)
   const [stars, setStars] = useState(0)
   const [toast, setToast] = useState(null)
   const [worldName, setWorldName] = useState('Snow Village')
+  const [musicOn, setMusicOn] = useState(false)
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
 
   useEffect(() => {
     setStars(loadStars())
+  }, [])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.volume = 0.3
+    audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+  }, [])
+
+  useEffect(() => {
+    const updateFullscreen = () => setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', updateFullscreen)
+    return () => document.removeEventListener('fullscreenchange', updateFullscreen)
+  }, [])
+
+  const toggleMusic = useCallback(async () => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (audio.paused) {
+      try {
+        await audio.play()
+        setMusicOn(true)
+      } catch {
+        setMusicOn(false)
+      }
+    } else {
+      audio.pause()
+      setMusicOn(false)
+    }
+  }, [])
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      setToast('Your browser could not enter full screen')
+    }
   }, [])
 
   useEffect(() => {
@@ -66,6 +109,7 @@ export default function App() {
 
   return (
     <>
+      <audio ref={audioRef} src={MUSIC_URL} loop preload="auto" />
       <div className="world" ref={mountRef} />
       <Hud
         stars={stars}
@@ -73,6 +117,10 @@ export default function App() {
         onEnter={setActive}
         worldRef={worldRef}
         worldName={worldName}
+        musicOn={musicOn}
+        onToggleMusic={toggleMusic}
+        fullscreen={fullscreen}
+        onToggleFullscreen={toggleFullscreen}
       />
       {toast && <div className="toast">{toast}</div>}
       {game && (
