@@ -1,18 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Stage, makeSky, makeSnow } from '../three/helpers'
 import GameShell from '../components/GameShell'
 
+const GRID = 4.2
 const TOOLS = [
-  ['Path', 'path', 'Draw a route for your villagers'],
-  ['House', 'house', 'Place a cosy cottage'],
-  ['Santa', 'santa', 'Santa Claus'],
-  ['Elf', 'elf', 'A walking village elf'],
-  ['Reindeer', 'deer', 'A four-legged reindeer'],
-  ['Dog', 'dog', 'A little four-legged dog'],
-  ['Tree', 'tree', 'A decorated fir tree'],
-  ['Snowman', 'snowman', 'A snowy friend'],
-  ['Lamp', 'lamp', 'A warm street lamp'],
+  ['Road', 'path', 'Lay connected cobbled roads', 'Roads'],
+  ['Cottage', 'house', 'A cosy snow-covered home', 'Buildings'], ['Toy Shop', 'toyshop', 'A colourful toy shop', 'Buildings'],
+  ['Bakery', 'bakery', 'A warm village bakery', 'Buildings'], ['Post Office', 'post', 'The North Pole post office', 'Buildings'],
+  ['Workshop', 'workshop', 'Santa’s busy toy workshop', 'Buildings'], ['Town Hall', 'townhall', 'The village town hall', 'Buildings'],
+  ['Inn', 'inn', 'A cosy village inn', 'Buildings'], ['Train Station', 'station', 'A little North Pole station', 'Buildings'],
+  ['Ice Rink', 'rink', 'A frozen skating rink', 'Buildings'], ['Market', 'market', 'A festive market stall', 'Buildings'],
+  ['Tree', 'tree', 'A decorated fir tree', 'Nature'], ['Pine Tree', 'pine', 'A snowy evergreen', 'Nature'],
+  ['Pond', 'pond', 'A frozen village pond', 'Nature'], ['Fountain', 'fountain', 'A festive fountain', 'Nature'],
+  ['Santa', 'santa', 'Santa Claus', 'Characters'], ['Elf', 'elf', 'A village elf', 'Characters'],
+  ['Reindeer', 'deer', 'A four-legged reindeer', 'Characters'], ['Dog', 'dog', 'A little four-legged dog', 'Characters'],
+  ['Snowman', 'snowman', 'A snowy friend', 'Decorations'], ['Lamp', 'lamp', 'A warm street lamp', 'Decorations'],
+  ['Bench', 'bench', 'A place to sit by the road', 'Decorations'], ['Fence', 'fence', 'A wooden fence section', 'Decorations'],
+  ['Signpost', 'sign', 'Village direction signs', 'Decorations'], ['Gazebo', 'gazebo', 'A festive village gazebo', 'Decorations'],
+  ['Candy Arch', 'arch', 'A giant candy-cane entrance', 'Decorations'],
 ]
 const mat = (colour, roughness = .82, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness, ...extra })
 const sphere = new THREE.SphereGeometry(1, 20, 14)
@@ -161,8 +168,48 @@ function makeLamp() {
   part(g, new THREE.ConeGeometry(.34, .3, 8), '#26364a', [0, 2.88, 0])
   return g
 }
+
+function makeSpecial(type) {
+  const g = new THREE.Group()
+  if (['toyshop','bakery','post','workshop','townhall','inn','station'].includes(type)) {
+    const colours={toyshop:'#d6b1d5',bakery:'#e7c99e',post:'#c5d7e8',workshop:'#c4d6bd',townhall:'#d8d0bd',inn:'#d7b49a',station:'#b8cbd7'}
+    const signs={toyshop:'#b54d63',bakery:'#b66a35',post:'#315e9b',workshop:'#32724f',townhall:'#7a6845',inn:'#9c493d',station:'#3f6882'}
+    part(g,new THREE.BoxGeometry(3.35,2.25,3.2),colours[type],[0,1.15,0])
+    part(g,new THREE.ConeGeometry(2.65,1.65,4),'#7b3b48',[0,3.05,0]).rotation.y=Math.PI/4
+    part(g,new THREE.BoxGeometry(3.45,.13,3.3),'#fff8e9',[0,2.1,0])
+    part(g,new THREE.BoxGeometry(.7,1.25,.12),'#65432f',[0,.65,1.63])
+    for(const x of [-1.05,1.05]) part(g,new THREE.BoxGeometry(.68,.7,.1),'#ffdc83',[x,1.55,1.64],[1,1,.2],{emissive:'#a86b20',emissiveIntensity:.3})
+    part(g,new THREE.BoxGeometry(1.7,.42,.12),signs[type],[0,2.65,1.68])
+    if(type==='station') { part(g,new THREE.BoxGeometry(3.6,.18,.65),'#654a36',[0,.55,2.1]); for(const x of [-1.35,1.35]) part(g,new THREE.BoxGeometry(.12,1.1,.12),'#654a36',[x,1.7,1.9]) }
+    if(type==='workshop') for(let i=0;i<3;i++) part(g,new THREE.BoxGeometry(.28,.28,.12),'#e5b84e',[-.5+i*.5,2.65,1.75])
+    if(type==='townhall') part(g,new THREE.ConeGeometry(.42,.85,8),'#d4ad56',[0,4,0])
+    return g
+  }
+  if(type==='rink'||type==='pond') {
+    part(g,new THREE.CylinderGeometry(1.9,1.9,.18,32),type==='rink'?'#e6f6ff':'#a9d6eb',[0,.02,0])
+    part(g,new THREE.CylinderGeometry(1.72,1.72,.035,32),type==='rink'?'#9edbf0':'#78b9d5',[0,.12,0])
+    if(type==='rink') { for(const x of [-1.85,1.85]) part(g,new THREE.BoxGeometry(.13,.45,3.7),'#fff8e9',[x,.28,0]); for(const z of [-1.85,1.85]) part(g,new THREE.BoxGeometry(3.7,.45,.13),'#fff8e9',[0,.28,z]) }
+    return g
+  }
+  if(type==='market') {
+    part(g,new THREE.BoxGeometry(3.2,.22,2.5),'#805b3d',[0,1.25,0])
+    for(const x of [-1.45,1.45]) for(const z of [-1.05,1.05]) part(g,new THREE.CylinderGeometry(.07,.09,2.5,8),'#704b35',[x,1.25,z])
+    part(g,new THREE.ConeGeometry(2.2,1.05,4),'#b43e49',[0,2.85,0]).rotation.y=Math.PI/4
+    part(g,new THREE.BoxGeometry(2.6,.55,.65),'#c78b45',[0,.9,.15]); return g
+  }
+  if(type==='fountain') { part(g,new THREE.CylinderGeometry(1.35,1.45,.45,24),'#91a6b6',[0,.25,0]); part(g,new THREE.CylinderGeometry(.95,.95,.12,24),'#78c5df',[0,.53,0]); part(g,new THREE.CylinderGeometry(.28,.38,1.25,16),'#aebbc4',[0,.95,0]); part(g,new THREE.SphereGeometry(.34,16,12),'#9bdcf0',[0,1.65,0]); return g }
+  if(type==='bench') { part(g,new THREE.BoxGeometry(2.2,.18,.62),'#9a6039',[0,.72,0]); part(g,new THREE.BoxGeometry(2.2,.75,.16),'#9a6039',[0,1.12,-.22]); for(const x of [-.82,.82]) part(g,new THREE.BoxGeometry(.16,.7,.16),'#51423a',[x,.38,0]); return g }
+  if(type==='fence') { part(g,new THREE.BoxGeometry(3.45,.14,.14),'#98633e',[0,.95,0]); part(g,new THREE.BoxGeometry(3.45,.14,.14),'#98633e',[0,.48,0]); for(let x=-1.55;x<=1.56;x+=.78) part(g,new THREE.BoxGeometry(.16,1.2,.18),'#b17a4d',[x,.58,0]); return g }
+  if(type==='sign') { part(g,new THREE.CylinderGeometry(.09,.12,2.3,10),'#785334',[0,1.15,0]); for(let i=0;i<3;i++) part(g,new THREE.BoxGeometry(1.3,.34,.12),['#b7474b','#3e719c','#3d805c'][i],[i%2?-.12:.12,2.05-i*.43,.03]); return g }
+  if(type==='gazebo') { for(const x of [-1,1]) for(const z of [-1,1]) part(g,new THREE.CylinderGeometry(.09,.12,2.35,10),'#81583c',[x,1.18,z]); part(g,new THREE.CylinderGeometry(2.05,2.05,.18,6),'#f2dfbd',[0,2.35,0]); part(g,new THREE.ConeGeometry(2.15,1.2,6),'#3f785d',[0,3.05,0]); return g }
+  if(type==='arch') { for(const x of [-1.35,1.35]) { part(g,new THREE.CylinderGeometry(.25,.32,3.3,12),'#d94a4f',[x,1.65,0]); part(g,new THREE.CylinderGeometry(.27,.27,.16,12),'#fff8e9',[x,2.1,0]) }; part(g,new THREE.BoxGeometry(3.1,.55,.5),'#d94a4f',[0,3.2,0]); part(g,new THREE.BoxGeometry(2.8,.13,.55),'#fff8e9',[0,3.22,.27]); return g }
+  return g
+}
+
 function makeItem(type) {
   if (type === 'house') return makeHouse()
+  if (type === 'pine') { const p=makeTree(); p.scale.setScalar(.88); return p }
+  if (['toyshop','bakery','post','workshop','townhall','inn','station','rink','pond','market','fountain','bench','fence','sign','gazebo','arch'].includes(type)) return makeSpecial(type)
   if (type === 'tree') return makeTree()
   if (type === 'santa') return makeSanta()
   if (type === 'elf') return makeElf()
@@ -173,8 +220,11 @@ function makeItem(type) {
 }
 function makePathTile() {
   const g = new THREE.Group()
-  part(g, new THREE.BoxGeometry(1.9, .12, 1.9), '#b9a18b', [0, .02, 0])
-  part(g, new THREE.BoxGeometry(1.7, .025, 1.7), '#d6c4ad', [0, .09, 0])
+  part(g, new THREE.BoxGeometry(2.85, .13, GRID), '#dce5eb', [0, -.005, 0])
+  part(g, new THREE.BoxGeometry(2.55, .09, GRID - .04), '#586b7d', [0, .07, 0])
+  for (const x of [-1.32, 1.32]) part(g, new THREE.BoxGeometry(.13, .15, GRID), '#f5f8fa', [x, .11, 0])
+  for (let z=-1.5; z<=1.5; z+=1) part(g, new THREE.BoxGeometry(.7,.025,.05), '#d7e0e7', [0,.125,z])
+  for (let z=-1.65; z<=1.65; z+=.55) for (const x of [-.8,-.28,.28,.8]) part(g,new THREE.BoxGeometry(.035,.012,.035),'#8999a7',[x,.125,z])
   return g
 }
 export default function VillageBuilder({ onClose, onFinish }) {
