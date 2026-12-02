@@ -178,7 +178,7 @@ function makePathTile() {
   return g
 }
 export default function VillageBuilder({ onClose, onFinish }) {
-  const mount = useRef(null), stageRef = useRef(null), objects = useRef([]), walkers = useRef([])
+  const mount = useRef(null), stageRef = useRef(null), objects = useRef([]), walkers = useRef([]), routeRef = useRef([]), pathMapRef = useRef(null)
   const selectedRef = useRef('path'), drawing = useRef(false), lastCell = useRef('')
   const [selected, setSelected] = useState('path')
   const [count, setCount] = useState(0)
@@ -212,9 +212,12 @@ export default function VillageBuilder({ onClose, onFinish }) {
     stage.scene.add(snow.points)
     const ray = new THREE.Raycaster(), pointer = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3()
     const el = stage.renderer.domElement
-    const route = []
+    const route = routeRef.current
+    route.length = 0
     const placedPaths = new Map()
+    pathMapRef.current = placedPaths
     const walkersLocal = []
+    walkers.current = walkersLocal
     const getCell = (event) => {
       const rect = el.getBoundingClientRect()
       pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
@@ -292,9 +295,8 @@ export default function VillageBuilder({ onClose, onFinish }) {
       stage?.scene.remove(object)
       object.traverse(node => { node.geometry?.dispose(); if (node.material) (Array.isArray(node.material) ? node.material : [node.material]).forEach(m => m.dispose()) })
     })
-    objects.current = []; walkers.current = []
+    objects.current = []; walkers.current = []; routeRef.current.length = 0; pathMapRef.current?.clear()
     setCount(0); setPathCount(0); setMessage('Village cleared. Draw a fresh path to get started.')
-    // The scene is rebuilt by reopening the designer if you want a completely fresh snowy canvas.
   }
   const activeTool = TOOLS.find(item => item[1] === selected)
   return (
