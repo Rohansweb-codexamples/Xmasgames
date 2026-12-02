@@ -461,7 +461,7 @@ const WORLDS = {
       { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
       { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
       { id: 'toy', label: 'TOY DESIGNER', emoji: '🧸', pos: [0, 0, -24], radius: 3.5, accent: 0xff9ad5 },
-      { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-23, 0, -17], radius: 3.6, accent: 0xffc857 },
+      { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-20, 0, -15], radius: 3.6, accent: 0xffc857 },
       {
         id: 'portal-grove',
         kind: 'portal',
