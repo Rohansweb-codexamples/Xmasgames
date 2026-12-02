@@ -1244,3 +1244,31 @@ body {
  .village-toolbar-actions{flex-direction:row;margin-top:0}
  .village-toolbar-actions button{flex:1;min-height:36px}
 }
+
+
+/* Village grid, categories and explorer controls */
+.village-canvas { position:relative; }
+.village-explore-hint {
+  position:absolute; z-index:3; top:13px; left:50%; transform:translateX(-50%);
+  padding:8px 13px; border:1px solid #ffffff70; border-radius:999px;
+  background:rgba(12,29,51,.72); color:#f4f8ff; font-size:9px; font-weight:850;
+  letter-spacing:.13em; white-space:nowrap; pointer-events:none; backdrop-filter:blur(10px);
+  box-shadow:0 5px 20px #14283b30;
+}
+.village-categories { display:flex; flex-wrap:wrap; gap:5px; }
+.village-categories button {
+  flex:1 1 auto; min-height:29px; padding:5px 8px; border:1px solid #ffffff20;
+  border-radius:8px; background:#ffffff09; color:#b9cbe1; font:inherit;
+  font-size:9px; font-weight:800; cursor:pointer;
+}
+.village-categories button.active { color:#30200b; border-color:#ffe5a5; background:linear-gradient(180deg,#ffe8b5,#e9ba60); }
+.village-toolbar .village-tool-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.village-toolbar .village-tool-grid button { min-height:64px; }
+.village-toolbar-actions button:first-child { border-color:#8ec7f0; background:linear-gradient(145deg,#245b83,#173957); color:#f1f8ff; }
+@media(max-width:720px) {
+  .village-toolbar { max-height:43vh; overflow-y:auto; }
+  .village-categories { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .village-categories button { flex:0 0 auto; }
+  .village-toolbar .village-tool-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .village-explore-hint { top:8px; font-size:8px; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; }
+}
