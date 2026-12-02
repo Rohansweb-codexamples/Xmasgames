@@ -50,6 +50,20 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', updateFullscreen)
   }, [])
 
+  // If the player leaves full screen using the browser controls or Escape,
+  // the next click/tap inside the game asks to enter it again. This must run
+  // from the pointer gesture because browsers only allow gesture-triggered
+  // full-screen requests.
+  useEffect(() => {
+    if (!started) return
+    const restoreFullscreen = () => {
+      if (document.fullscreenElement || !document.documentElement.requestFullscreen) return
+      document.documentElement.requestFullscreen().catch(() => {})
+    }
+    document.addEventListener('pointerdown', restoreFullscreen, true)
+    return () => document.removeEventListener('pointerdown', restoreFullscreen, true)
+  }, [started])
+
   // Both requests are made directly inside the start-button gesture.
   // Browsers require a user gesture before audible playback/fullscreen.
   const startAdventure = useCallback(async () => {
