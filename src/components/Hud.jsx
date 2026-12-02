@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 export default function Hud({
   stars, prompt, onEnter, worldRef, worldName = 'Snow Village',
-  musicOn, onToggleMusic, fullscreen, onToggleFullscreen,
+  musicOn, onToggleMusic, fullscreen, onToggleFullscreen, onCharacterChange,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const hold = (code) => ({
@@ -24,6 +24,14 @@ export default function Hud({
               <div className="snow-menu-heading">
                 <span className="snow-menu-mark">❄</span>
                 <div><strong>Santa's Snow Village</strong><small>{worldName}</small></div>
+              </div>
+              <div className="snow-menu-divider" />
+              <div className="character-customise">
+                <strong>My elf character</strong><small>Choose your outfit</small>
+                <div className="character-swatches">
+                  {[['Ruby','#d83a3a'],['Evergreen','#1f9b65'],['Ice blue','#55bce8'],['Purple','#9864d8'],['Candy pink','#ef83b6'],['Golden','#d7a52b']].map(([name,colour]) => <button key={name} title={name} aria-label={name} style={{'--character-colour':colour}} onClick={() => onCharacterChange?.({outfit:colour})} />)}
+                </div>
+                <div className="character-hats"><button onClick={() => onCharacterChange?.({hat:'elf'})}>Elf hat</button><button onClick={() => onCharacterChange?.({hat:'santa'})}>Santa hat</button><button onClick={() => onCharacterChange?.({hat:'none'})}>No hat</button></div>
               </div>
               <div className="snow-menu-divider" />
               <button className="snow-menu-option" onClick={onToggleMusic}>
