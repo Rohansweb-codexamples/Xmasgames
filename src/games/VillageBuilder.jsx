@@ -324,6 +324,7 @@ export default function VillageBuilder({ onClose, onFinish }) {
         if (placedPaths.has(x + ',' + (z + 1))) dirs.add('s')
         if (placedPaths.has((x - 1) + ',' + z)) dirs.add('w')
         const replacement = makePathTile(existing.userData.pathType, dirs)
+        replacement.userData.pathType = existing.userData.pathType
         replacement.position.copy(existing.position)
         stage.scene.remove(existing)
         const idx = objects.current.indexOf(existing)
