@@ -38,6 +38,7 @@ export default function App() {
   const [started, setStarted] = useState(false)
   const [musicOn, setMusicOn] = useState(false)
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
+  const [characterStyle, setCharacterStyle] = useState(() => { try { return JSON.parse(localStorage.getItem('northPoleCharacter') || '{}') } catch { return {} } })
 
   useEffect(() => {
     setStars(loadStars())
@@ -117,6 +118,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    worldRef.current?.setCharacter(characterStyle)
+  }, [characterStyle])
+
+  useEffect(() => {
     worldRef.current?.setPaused(!started || Boolean(active))
     if (active) setPrompt(null)
   }, [active, started])
@@ -166,7 +171,7 @@ export default function App() {
           onEnter={setActive}
           worldRef={worldRef}
           worldName={worldName}
-      onCharacterChange={(style) => worldRef.current?.setCharacter(style)}
+      onCharacterChange={(style) => setCharacterStyle((previous) => { const next = { ...previous, ...style }; localStorage.setItem('northPoleCharacter', JSON.stringify(next)); return next })}
           musicOn={musicOn}
           onToggleMusic={toggleMusic}
           fullscreen={fullscreen}
