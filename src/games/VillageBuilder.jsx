@@ -5,8 +5,11 @@ import { Stage, makeSky, makeSnow } from '../three/helpers'
 import GameShell from '../components/GameShell'
 
 const GRID = 4.2
+const CELL = GRID / 2
+const BUILDINGS = new Set(['house','toyshop','bakery','post','workshop','townhall','inn','station','rink','market'])
 const TOOLS = [
-  ['Road', 'path', 'Lay connected cobbled roads', 'Roads'],
+  ['Road', 'road', 'Wide cobbled roads that auto-join', 'Roads'],
+  ['Path', 'path', 'Narrow brick paths that auto-join', 'Roads'],
   ['Cottage', 'house', 'A cosy snow-covered home', 'Buildings'], ['Toy Shop', 'toyshop', 'A colourful toy shop', 'Buildings'],
   ['Bakery', 'bakery', 'A warm village bakery', 'Buildings'], ['Post Office', 'post', 'The North Pole post office', 'Buildings'],
   ['Workshop', 'workshop', 'Santa’s busy toy workshop', 'Buildings'], ['Town Hall', 'townhall', 'The village town hall', 'Buildings'],
@@ -218,24 +221,42 @@ function makeItem(type) {
   if (type === 'lamp') return makeLamp()
   return new THREE.Group()
 }
-function makePathTile() {
+function makePathTile(type, connections) {
   const g = new THREE.Group()
-  part(g, new THREE.BoxGeometry(GRID, .13, GRID), '#dce5eb', [0, -.005, 0])
-  part(g, new THREE.BoxGeometry(GRID - .28, .09, GRID - .04), '#586b7d', [0, .07, 0])
-  for (const x of [-(GRID/2-.07), GRID/2-.07]) part(g, new THREE.BoxGeometry(.13, .15, GRID), '#f5f8fa', [x, .11, 0])
-  for (let z=-1.5; z<=1.5; z+=1) part(g, new THREE.BoxGeometry(.7,.025,.05), '#d7e0e7', [0,.125,z])
-  for (let z=-1.65; z<=1.65; z+=.55) for (const x of [-.8,-.28,.28,.8]) part(g,new THREE.BoxGeometry(.035,.012,.035),'#8999a7',[x,.125,z])
+  const road = type === 'road'
+  const width = road ? 1.12 : .62
+  const surface = road ? '#657887' : '#a77a55'
+  const edge = road ? '#dce5eb' : '#e2c49c'
+  // A central rounded junction plus arms in each connected direction.
+  // Rebuilding neighbouring tiles makes straight roads, corners, T-junctions and crossroads.
+  part(g, new THREE.BoxGeometry(CELL, .08, CELL), '#e9f1f5', [0, -.025, 0])
+  part(g, new THREE.CylinderGeometry(width * .72, width * .72, .075, 24), surface, [0, .045, 0])
+  const arms = [
+    ['n', 0, -1], ['e', 1, 0], ['s', 0, 1], ['w', -1, 0],
+  ]
+  for (const [dir, dx, dz] of arms) {
+    if (!connections.has(dir)) continue
+    const length = CELL / 2 + width * .22
+    const arm = part(g, new THREE.BoxGeometry(dir === 'e' || dir === 'w' ? length : width, .075, dir === 'n' || dir === 's' ? length : width), surface, [dx * length * .43, .045, dz * length * .43])
+    arm.rotation.y = 0
+  }
+  // Subtle paving marks make the two surface types easy to distinguish.
+  if (road) {
+    for (const z of [-.32, 0, .32]) part(g, new THREE.BoxGeometry(.055,.012,.18), '#dce5eb', [0,.09,z])
+  } else {
+    for (const z of [-.42, 0, .42]) part(g, new THREE.BoxGeometry(.46,.012,.035), '#d9b58b', [0,.09,z])
+  }
   return g
 }
 export default function VillageBuilder({ onClose, onFinish }) {
   const mount = useRef(null), stageRef = useRef(null), objects = useRef([]), walkers = useRef([]), routeRef = useRef([]), pathMapRef = useRef(null), occupiedRef = useRef(new Set()), orbitRef = useRef(null), exploreRef = useRef(false)
-  const selectedRef = useRef('path'), drawing = useRef(false), lastCell = useRef('')
-  const [selected, setSelected] = useState('path')
+  const selectedRef = useRef('road'), drawing = useRef(false), lastCell = useRef('')
+  const [selected, setSelected] = useState('road')
   const [count, setCount] = useState(0)
   const [pathCount, setPathCount] = useState(0)
   const [exploring, setExploring] = useState(false)
   const [category, setCategory] = useState('Roads')
-  const [message, setMessage] = useState('Choose Path and drag across the snow to draw a walking route.')
+  const [message, setMessage] = useState('Choose Road or Path, then drag to draw. Tiles join automatically.')
   selectedRef.current = selected
   exploreRef.current = exploring
 
@@ -265,7 +286,7 @@ export default function VillageBuilder({ onClose, onFinish }) {
       const mound = new THREE.Mesh(new THREE.SphereGeometry(.8 + Math.random() * 1.6, 12, 8), mat('#f7fbff'))
       mound.position.set(x, -.2, z); mound.scale.y = .18; stage.scene.add(mound)
     }
-    const grid = new THREE.GridHelper(46.2, 11, '#bfd0dc', '#d1dee7')
+    const grid = new THREE.GridHelper(46.2, 22, '#bfd0dc', '#d1dee7')
     grid.position.y = .006
     grid.material.transparent = true; grid.material.opacity = .48
     stage.scene.add(grid)
@@ -284,27 +305,58 @@ export default function VillageBuilder({ onClose, onFinish }) {
       pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
       ray.setFromCamera(pointer, stage.camera)
       if (!ray.ray.intersectPlane(plane, hit) || Math.abs(hit.x) > 22 || Math.abs(hit.z) > 22) return null
-      const x = Math.round(hit.x / GRID), z = Math.round(hit.z / GRID)
+      const x = Math.round(hit.x / CELL), z = Math.round(hit.z / CELL)
       return { x, z, key: x + ',' + z }
     }
     const paintPath = (cell) => {
-      if (!cell || placedPaths.has(cell.key) || occupiedRef.current.has(cell.key)) { if (cell && occupiedRef.current.has(cell.key)) setMessage('That square is occupied. Choose an empty grid square for the road.'); return }
-      const tile = makePathTile()
-      tile.position.set(cell.x * GRID, 0, cell.z * GRID)
-      stage.scene.add(tile); objects.current.push(tile); placedPaths.set(cell.key, tile)
-      route.push({ x: tile.position.x, z: tile.position.z })
-      setPathCount(route.length)
-      setMessage('Lovely! Keep dragging to extend the path. Villagers will follow it.')
+      if (!cell || occupiedRef.current.has(cell.key)) { if (cell && occupiedRef.current.has(cell.key)) setMessage('That square is occupied by a building or decoration.'); return }
+      const type = selectedRef.current
+      if (placedPaths.has(cell.key)) {
+        if (placedPaths.get(cell.key).userData.pathType === type) return
+        setMessage('Roads and paths can cross-connect.'); 
+      }
+      const rebuildTile = (x, z) => {
+        const key = x + ',' + z, existing = placedPaths.get(key)
+        if (!existing) return
+        const dirs = new Set()
+        if (placedPaths.has(x + ',' + (z - 1))) dirs.add('n')
+        if (placedPaths.has((x + 1) + ',' + z)) dirs.add('e')
+        if (placedPaths.has(x + ',' + (z + 1))) dirs.add('s')
+        if (placedPaths.has((x - 1) + ',' + z)) dirs.add('w')
+        const replacement = makePathTile(existing.userData.pathType, dirs)
+        replacement.position.copy(existing.position)
+        stage.scene.remove(existing)
+        const idx = objects.current.indexOf(existing)
+        if (idx >= 0) objects.current[idx] = replacement
+        placedPaths.set(key, replacement)
+        stage.scene.add(replacement)
+        existing.traverse(node => { node.geometry?.dispose(); if (node.material) (Array.isArray(node.material) ? node.material : [node.material]).forEach(m => m.dispose()) })
+      }
+      if (!placedPaths.has(cell.key)) {
+        const tile = makePathTile(type, new Set())
+        tile.position.set(cell.x * CELL, 0, cell.z * CELL)
+        tile.userData.pathType = type
+        stage.scene.add(tile); objects.current.push(tile); placedPaths.set(cell.key, tile)
+        route.push({ x: tile.position.x, z: tile.position.z })
+      }
+      ;[[cell.x,cell.z],[cell.x,cell.z-1],[cell.x+1,cell.z],[cell.x,cell.z+1],[cell.x-1,cell.z]].forEach(([x,z]) => rebuildTile(x,z))
+      setPathCount(placedPaths.size)
+      setMessage('Connected! Add more tiles from any side to make bends, T-junctions and crossroads.')
     }
     const placeObject = (cell) => {
       if (!cell || exploreRef.current) return
       const item = selectedRef.current
-      if (item === 'path') { paintPath(cell); return }
-      if (occupiedRef.current.has(cell.key) || placedPaths.has(cell.key)) { setMessage('That square is already used. Choose an empty grid square so nothing overlaps.'); return }
+      if (item === 'path' || item === 'road') { paintPath(cell); return }
+      const large = BUILDINGS.has(item)
+      const anchorX = large ? Math.round(cell.x / 2) * 2 : cell.x
+      const anchorZ = large ? Math.round(cell.z / 2) * 2 : cell.z
+      const footprint = large ? [[anchorX,anchorZ],[anchorX+1,anchorZ],[anchorX,anchorZ+1],[anchorX+1,anchorZ+1]] : [[anchorX,anchorZ]]
+      if (footprint.some(([x,z]) => occupiedRef.current.has(x+','+z) || placedPaths.has(x+','+z))) { setMessage(large ? 'That large building needs a clear 2 × 2 area.' : 'That small square is already used.'); return }
       const object = makeItem(item)
-      object.position.set(cell.x * GRID, 0, cell.z * GRID)
-      occupiedRef.current.add(cell.key)
-      object.rotation.y = item === 'house' ? 0 : Math.random() * Math.PI * 2
+      object.position.set((anchorX + (large ? .5 : 0)) * CELL, 0, (anchorZ + (large ? .5 : 0)) * CELL)
+      if (!large) object.scale.setScalar(['santa','elf','deer','dog'].includes(item) ? .68 : .5)
+      footprint.forEach(([x,z]) => occupiedRef.current.add(x+','+z))
+      object.rotation.y = large ? 0 : Math.random() * Math.PI * 2
       stage.scene.add(object); objects.current.push(object)
       setCount(v => v + 1)
       if (item === 'santa' || item === 'elf' || item === 'deer' || item === 'dog') walkersLocal.push({ object, offset: 0 })
@@ -313,11 +365,11 @@ export default function VillageBuilder({ onClose, onFinish }) {
     const pointerDown = (event) => {
       if (exploreRef.current) return
       const cell = getCell(event)
-      if (selectedRef.current === 'path') { drawing.current = true; el.setPointerCapture?.(event.pointerId); lastCell.current = cell?.key || ''; paintPath(cell) }
+      if (selectedRef.current === 'path' || selectedRef.current === 'road') { drawing.current = true; el.setPointerCapture?.(event.pointerId); lastCell.current = cell?.key || ''; paintPath(cell) }
       else placeObject(cell)
     }
     const pointerMove = (event) => {
-      if (exploreRef.current || !drawing.current || selectedRef.current !== 'path') return
+      if (exploreRef.current || !drawing.current || !(selectedRef.current === 'path' || selectedRef.current === 'road')) return
       const cell = getCell(event)
       if (cell && cell.key !== lastCell.current) { lastCell.current = cell.key; paintPath(cell) }
     }
@@ -377,7 +429,7 @@ export default function VillageBuilder({ onClose, onFinish }) {
           <div className="village-toolbar-heading"><strong>Village workshop</strong><small>BUILD YOUR OWN NORTH POLE</small></div>
           <div className="village-categories">{categories.map(name => <button key={name} className={category === name ? 'active' : ''} onClick={() => { setCategory(name); const first=TOOLS.find(t=>t[3]===name); if(first){setSelected(first[1]);setMessage(first[2])} }}>{name}</button>)}</div>
           <div className="village-tool-grid">
-            {visibleTools.map(([label, id]) => <button key={id} className={selected === id ? 'selected' : ''} onClick={() => { setSelected(id); setMessage(id === 'path' ? 'Drag across the grid to lay a connected road.' : 'Tap an empty grid square to place ' + label.toLowerCase() + '.') }}><span>{id === 'path' ? '▰' : id === 'house' ? '⌂' : id === 'santa' ? '🎅' : id === 'elf' ? '🧝' : id === 'deer' ? '🦌' : id === 'dog' ? '🐕' : id === 'tree' || id === 'pine' ? '🎄' : id === 'snowman' ? '☃' : id === 'toyshop' ? '🧸' : id === 'bakery' ? '🥐' : id === 'post' ? '✉' : id === 'workshop' ? '🛠' : id === 'station' ? '🚂' : id === 'rink' ? '❄' : id === 'pond' ? '◉' : id === 'fountain' ? '♒' : id === 'bench' ? '▤' : id === 'fence' ? '╫' : id === 'sign' ? '↗' : '✧'}</span>{label}</button>)}
+            {visibleTools.map(([label, id]) => <button key={id} className={selected === id ? 'selected' : ''} onClick={() => { setSelected(id); setMessage(id === 'path' || id === 'road' ? 'Drag across the small grid squares. Roads automatically form curves and junctions.' : 'Tap an empty grid square to place ' + label.toLowerCase() + '.') }}><span>{id === 'path' || id === 'road' ? '▰' : id === 'house' ? '⌂' : id === 'santa' ? '🎅' : id === 'elf' ? '🧝' : id === 'deer' ? '🦌' : id === 'dog' ? '🐕' : id === 'tree' || id === 'pine' ? '🎄' : id === 'snowman' ? '☃' : id === 'toyshop' ? '🧸' : id === 'bakery' ? '🥐' : id === 'post' ? '✉' : id === 'workshop' ? '🛠' : id === 'station' ? '🚂' : id === 'rink' ? '❄' : id === 'pond' ? '◉' : id === 'fountain' ? '♒' : id === 'bench' ? '▤' : id === 'fence' ? '╫' : id === 'sign' ? '↗' : '✧'}</span>{label}</button>)}
           </div>
           <div className="village-instructions"><span className="village-instruction-icon">✦</span><div><strong>{activeTool?.[0]}</strong><p>{message}</p></div></div>
           <div className="village-toolbar-actions"><button onClick={() => { const next=!exploring; setExploring(next); if(orbitRef.current) orbitRef.current.enabled=next; drawing.current=false; setMessage(next ? "Explore mode: drag to orbit and scroll to zoom." : "Build mode restored. Tap an empty grid square to place items.") }}>{exploring ? "Return to build" : "Explore 3D village"}</button><button onClick={clear}>Clear build</button><button className="village-finish" onClick={() => onFinish(Math.min(10, Math.max(1, Math.floor((count + pathCount) / 3))))}>Finish village</button></div>
