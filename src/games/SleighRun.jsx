@@ -386,6 +386,7 @@ export default function SleighRun({ onClose, onFinish }) {
         if (keys.has('ArrowLeft') || keys.has('KeyA')) targetX -= 13 * dt
         if (keys.has('ArrowRight') || keys.has('KeyD')) targetX += 13 * dt
         if (steerRef.current.dir) targetX += steerRef.current.dir * 13 * dt
+        if (Number.isFinite(steerRef.current.targetX)) targetX = steerRef.current.targetX
         targetX = Math.max(-MAX_X, Math.min(MAX_X, targetX))
         timeLeft -= dt
         spawnTimer -= dt
@@ -428,7 +429,7 @@ export default function SleighRun({ onClose, onFinish }) {
         gift.mesh.rotation.y += dt * 4
         const nearSleigh = Math.abs(gift.mesh.position.z) < 2.1
         const atSleighHeight = gift.mesh.position.y <= SLEIGH_Y + 0.65 && gift.mesh.position.y >= SLEIGH_Y - 0.8
-        const aligned = Math.abs(gift.mesh.position.x - sleigh.position.x) < 1.55
+        const aligned = Math.abs(gift.mesh.position.x - sleigh.position.x) < 2.25
         if (nearSleigh && atSleighHeight && aligned) {
           catchGift(gift)
           gifts.splice(i, 1)
@@ -520,9 +521,8 @@ export default function SleighRun({ onClose, onFinish }) {
       >
         ▶
       </button>
-      <div className="stage-hint">
-        Steer into falling presents to catch them, then fly over houses to deliver!
-      </div>
+      <div className="stage-hint">Move the sleigh under presents, then line up with a house to deliver.</div>
+      <div className="sleigh-touch-control" aria-label="Touch steering"><span>STEER YOUR SLEIGH</span><input type="range" min="-6" max="6" step="0.1" defaultValue="0" aria-label="Move sleigh left and right" onInput={(e) => { steerRef.current.targetX=Number(e.currentTarget.value) }} onChange={(e) => { steerRef.current.targetX=Number(e.currentTarget.value) }}/><div><span>◀ LEFT</span><span>RIGHT ▶</span></div></div>
 
       {result && (
         <ResultCard
