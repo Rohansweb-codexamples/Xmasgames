@@ -7,6 +7,9 @@ import SnowballToss from './games/SnowballToss'
 import GiftMatch from './games/GiftMatch'
 import BuildASnowman from './games/BuildASnowman'
 import ToyDesigner from './games/ToyDesigner'
+import VillageBuilder from './games/VillageBuilder'
+import CandyCatch from './games/CandyCatch'
+import GumdropPairs from './games/GumdropPairs'
 import { addStars, loadStars } from './lib/storage'
 
 const MUSIC_URL = 'https://projects.rohansweb.co.uk/viacheslavstarostin-we-wish-you-a-merry-christmas-444573.mp3'
@@ -18,6 +21,9 @@ const GAMES = {
   match: { Component: GiftMatch },
   snowman: { Component: BuildASnowman },
   toy: { Component: ToyDesigner },
+  builder: { Component: VillageBuilder },
+  candycatch: { Component: CandyCatch },
+  gumdrops: { Component: GumdropPairs },
 }
 
 export default function App() {
@@ -160,6 +166,7 @@ export default function App() {
           onEnter={setActive}
           worldRef={worldRef}
           worldName={worldName}
+      onCharacterChange={(style) => worldRef.current?.setCharacter(style)}
           musicOn={musicOn}
           onToggleMusic={toggleMusic}
           fullscreen={fullscreen}
