@@ -194,7 +194,7 @@ function makeSpecial(type) {
   if(type==='market') {
     part(g,new THREE.BoxGeometry(3.2,.22,2.5),'#805b3d',[0,1.25,0])
     for(const x of [-1.45,1.45]) for(const z of [-1.05,1.05]) part(g,new THREE.CylinderGeometry(.07,.09,2.5,8),'#704b35',[x,1.25,z])
-    part(g,new THREE.ConeGeometry(2.2,1.05,4),'#b43e49',[0,2.85,0]).rotation.y=Math.PI/4
+    part(g,new THREE.ConeGeometry(1.9,1.05,4),'#b43e49',[0,2.85,0]).rotation.y=Math.PI/4
     part(g,new THREE.BoxGeometry(2.6,.55,.65),'#c78b45',[0,.9,.15]); return g
   }
   if(type==='fountain') { part(g,new THREE.CylinderGeometry(1.35,1.45,.45,24),'#91a6b6',[0,.25,0]); part(g,new THREE.CylinderGeometry(.95,.95,.12,24),'#78c5df',[0,.53,0]); part(g,new THREE.CylinderGeometry(.28,.38,1.25,16),'#aebbc4',[0,.95,0]); part(g,new THREE.SphereGeometry(.34,16,12),'#9bdcf0',[0,1.65,0]); return g }
@@ -220,9 +220,9 @@ function makeItem(type) {
 }
 function makePathTile() {
   const g = new THREE.Group()
-  part(g, new THREE.BoxGeometry(2.85, .13, GRID), '#dce5eb', [0, -.005, 0])
-  part(g, new THREE.BoxGeometry(2.55, .09, GRID - .04), '#586b7d', [0, .07, 0])
-  for (const x of [-1.32, 1.32]) part(g, new THREE.BoxGeometry(.13, .15, GRID), '#f5f8fa', [x, .11, 0])
+  part(g, new THREE.BoxGeometry(GRID, .13, GRID), '#dce5eb', [0, -.005, 0])
+  part(g, new THREE.BoxGeometry(GRID - .28, .09, GRID - .04), '#586b7d', [0, .07, 0])
+  for (const x of [-(GRID/2-.07), GRID/2-.07]) part(g, new THREE.BoxGeometry(.13, .15, GRID), '#f5f8fa', [x, .11, 0])
   for (let z=-1.5; z<=1.5; z+=1) part(g, new THREE.BoxGeometry(.7,.025,.05), '#d7e0e7', [0,.125,z])
   for (let z=-1.65; z<=1.65; z+=.55) for (const x of [-.8,-.28,.28,.8]) part(g,new THREE.BoxGeometry(.035,.012,.035),'#8999a7',[x,.125,z])
   return g
@@ -265,6 +265,10 @@ export default function VillageBuilder({ onClose, onFinish }) {
       const mound = new THREE.Mesh(new THREE.SphereGeometry(.8 + Math.random() * 1.6, 12, 8), mat('#f7fbff'))
       mound.position.set(x, -.2, z); mound.scale.y = .18; stage.scene.add(mound)
     }
+    const grid = new THREE.GridHelper(46.2, 11, '#bfd0dc', '#d1dee7')
+    grid.position.y = .006
+    grid.material.transparent = true; grid.material.opacity = .48
+    stage.scene.add(grid)
     const snow = makeSnow({ count: 420, area: 48, height: 20, size: .11 })
     stage.scene.add(snow.points)
     const ray = new THREE.Raycaster(), pointer = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3()
