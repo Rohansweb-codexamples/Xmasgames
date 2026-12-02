@@ -461,6 +461,7 @@ const WORLDS = {
       { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
       { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
       { id: 'toy', label: 'TOY DESIGNER', emoji: '🧸', pos: [0, 0, -24], radius: 3.5, accent: 0xff9ad5 },
+      { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-23, 0, -17], radius: 3.6, accent: 0xffc857 },
       {
         id: 'portal-grove',
         kind: 'portal',
@@ -481,6 +482,10 @@ const WORLDS = {
     spawn: [0, 0, 13],
     rink: { x: 0, z: -4, r: 6.4 },
     stations: [
+      {
+        id: 'candycatch', label: 'CANDY CATCH', emoji: '🍬', pos: [-13, 0, -5], radius: 3.3, accent: 0xff79c8,
+      },
+      { id: 'gumdrops', label: 'GUMDROP MATCH', emoji: '🍭', pos: [13, 0, -5], radius: 3.3, accent: 0x9d83ff },
       {
         id: 'portal-village',
         kind: 'portal',
@@ -788,6 +793,9 @@ export class World {
       else if (station.id === 'snowball') prop = makeSnowman({ scarfColor: 0x4aa8ff })
       else if (station.id === 'snowman') prop = makeSnowman({ scarfColor: 0xff9ad5 })
       else if (station.id === 'toy') prop = makeGiftPile()
+      else if (station.id === 'builder') prop = makeHouse({ width: 3.2, height: 2.4, wall: 0xe6b9e8, roof: 0x8a4caa })
+      else if (station.id === 'candycatch') prop = makeCandyTree()
+      else if (station.id === 'gumdrops') prop = makeGumdrop(0xff79c8)
       else prop = makeGiftPile()
       g.add(prop)
 
@@ -869,8 +877,22 @@ export class World {
 
     g.userData.armL = armL
     g.userData.armR = armR
+    g.userData.outfitMaterial = red
+    g.userData.hatMaterial = green
+    g.userData.hatMesh = hat
+    g.userData.hatPom = pom
     this.scene.add(g)
     return g
+  }
+
+  setCharacter(style = {}) {
+    if (style.outfit && this.player?.userData.outfitMaterial) this.player.userData.outfitMaterial.color.set(style.outfit)
+    if (style.hat && this.player?.userData.hatMesh) {
+      const hat=this.player.userData.hatMesh, pom=this.player.userData.hatPom
+      hat.visible=style.hat!=='none'; pom.visible=style.hat!=='none'
+      if(style.hat==='santa'){this.player.userData.hatMaterial.color.set('#d93436');pom.material.color.set('#ffffff')}
+      if(style.hat==='elf'){this.player.userData.hatMaterial.color.set('#238b55');pom.material.color.set('#ffd45c')}
+    }
   }
 
   bindInput() {
