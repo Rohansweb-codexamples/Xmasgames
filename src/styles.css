@@ -1212,3 +1212,35 @@ body {
 .gumdrop-grid button{border:1px solid #ffffff55;border-radius:15px;background:linear-gradient(145deg,#ff9ad5,#8959ca);color:white;font-size:clamp(20px,4vw,36px);cursor:pointer;box-shadow:0 6px 15px #17072c55}
 .gumdrop-grid button.revealed{background:#fff2fb;color:#45204e}
 @media(max-width:700px){.village-builder{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.builder-tools{padding:10px;gap:8px;border-left:0;border-top:1px solid #ffffff20}.builder-items{grid-template-columns:repeat(4,minmax(0,1fr))}.builder-items button{padding:8px 4px;font-size:10px}.builder-tools p{margin:0;font-size:10px}.builder-actions{flex-direction:row}.builder-actions button{flex:1}.gumdrop-grid{width:min(360px,92%);gap:7px}}
+
+
+/* Rebuilt village designer */
+.village-builder-v2{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;background:#0b1930;min-height:0}
+.village-canvas{position:relative;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(160deg,#9fc8e5,#e7f3f8)}
+.village-canvas canvas{display:block;width:100%;height:100%;touch-action:none}
+.village-toolbar{display:flex;flex-direction:column;gap:13px;min-height:0;overflow:auto;padding:17px;background:linear-gradient(180deg,#132544,#09152a);border-left:1px solid #ffffff1b;color:#f4f7ff}
+.village-toolbar-heading strong{display:block;font-size:15px;letter-spacing:.01em}
+.village-toolbar-heading small{display:block;margin-top:4px;color:#8fa8c8;font-size:9px;font-weight:800;letter-spacing:.18em}
+.village-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.village-tool-grid button{display:flex;min-width:0;min-height:69px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 3px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff08;color:#eaf2ff;font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+.village-tool-grid button span{font-size:23px;line-height:1.1}
+.village-tool-grid button.selected{background:linear-gradient(145deg,#ffe7ad,#e9b95e);border-color:#ffe7ad;color:#30200b;box-shadow:0 4px 16px #f4c66c25}
+.village-instructions{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #8fbce52b;border-radius:13px;background:#7db5e411}
+.village-instruction-icon{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:9px;background:#f3c86d20;color:#ffd77e}
+.village-instructions strong{font-size:11px;color:#ffe2a0}
+.village-instructions p{margin:4px 0 0;color:#b7c8df;font-size:11px;line-height:1.45}
+.village-toolbar-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.village-toolbar-actions button{min-height:40px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff0a;color:#edf4ff;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.village-toolbar-actions .village-finish{border-color:#ffe0a0;background:linear-gradient(180deg,#ffe5a5,#eeb94f);color:#30200b}
+@media(max-width:720px){
+ .village-builder-v2{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .village-toolbar{gap:8px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));border-left:0;border-top:1px solid #ffffff1b;overflow:visible}
+ .village-toolbar-heading{display:none}
+ .village-tool-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .village-tool-grid button{min-height:54px;padding:5px 2px;font-size:9px;border-radius:9px}
+ .village-tool-grid button span{font-size:19px}
+ .village-instructions{padding:7px 9px;gap:7px}
+ .village-instructions p{font-size:10px;margin-top:2px}
+ .village-toolbar-actions{flex-direction:row;margin-top:0}
+ .village-toolbar-actions button{flex:1;min-height:36px}
+}
