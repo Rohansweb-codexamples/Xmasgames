@@ -333,9 +333,11 @@ export default function VillageBuilder({ onClose, onFinish }) {
       orbit.update()
       snow.update(dt)
       if (route.length > 1) {
+        const movingCount = Math.min(walkersLocal.length, Math.max(1, Math.floor(route.length * .6)))
         walkersLocal.forEach((walker, index) => {
-          const spacing = 1 / Math.max(1, walkersLocal.length)
-          const travel = ((stage.clock.elapsedTime * .045 + index * spacing) % 1) * route.length
+          if (index >= movingCount) return
+          const spacing = 1 / movingCount
+          const travel = (stage.clock.elapsedTime * .18 + index * (route.length / movingCount)) % route.length
           const a = Math.floor(travel) % route.length, b = (a + 1) % route.length, t = travel - Math.floor(travel)
           const from = route[a], to = route[b]
           walker.object.position.set(THREE.MathUtils.lerp(from.x, to.x, t), 0, THREE.MathUtils.lerp(from.z, to.z, t))
