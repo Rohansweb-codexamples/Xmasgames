@@ -228,17 +228,24 @@ function makePathTile() {
   return g
 }
 export default function VillageBuilder({ onClose, onFinish }) {
-  const mount = useRef(null), stageRef = useRef(null), objects = useRef([]), walkers = useRef([]), routeRef = useRef([]), pathMapRef = useRef(null)
+  const mount = useRef(null), stageRef = useRef(null), objects = useRef([]), walkers = useRef([]), routeRef = useRef([]), pathMapRef = useRef(null), occupiedRef = useRef(new Set()), orbitRef = useRef(null), exploreRef = useRef(false)
   const selectedRef = useRef('path'), drawing = useRef(false), lastCell = useRef('')
   const [selected, setSelected] = useState('path')
   const [count, setCount] = useState(0)
   const [pathCount, setPathCount] = useState(0)
+  const [exploring, setExploring] = useState(false)
+  const [category, setCategory] = useState('Roads')
   const [message, setMessage] = useState('Choose Path and drag across the snow to draw a walking route.')
   selectedRef.current = selected
+  exploreRef.current = exploring
 
   useEffect(() => {
     const stage = new Stage(mount.current, { fov: 43, position: [18, 23, 25], lookAt: [0, 0, 0] })
     stageRef.current = stage
+    const orbit = new OrbitControls(stage.camera, stage.renderer.domElement)
+    orbit.target.set(0, 0, 0); orbit.enableDamping = true; orbit.dampingFactor = .07
+    orbit.minDistance = 12; orbit.maxDistance = 58; orbit.maxPolarAngle = Math.PI * .48
+    orbit.enabled = false; orbitRef.current = orbit
     stage.scene.background = makeSky('#12294d', '#b8d9ed')
     stage.scene.fog = new THREE.Fog('#b8d9ed', 32, 75)
     stage.scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x7b8790, 2))
@@ -272,38 +279,41 @@ export default function VillageBuilder({ onClose, onFinish }) {
       const rect = el.getBoundingClientRect()
       pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
       ray.setFromCamera(pointer, stage.camera)
-      if (!ray.ray.intersectPlane(plane, hit) || Math.abs(hit.x) > 19 || Math.abs(hit.z) > 19) return null
-      const x = Math.round(hit.x / 1.9), z = Math.round(hit.z / 1.9)
+      if (!ray.ray.intersectPlane(plane, hit) || Math.abs(hit.x) > 22 || Math.abs(hit.z) > 22) return null
+      const x = Math.round(hit.x / GRID), z = Math.round(hit.z / GRID)
       return { x, z, key: x + ',' + z }
     }
     const paintPath = (cell) => {
-      if (!cell || placedPaths.has(cell.key)) return
+      if (!cell || placedPaths.has(cell.key) || occupiedRef.current.has(cell.key)) { if (cell && occupiedRef.current.has(cell.key)) setMessage('That square is occupied. Choose an empty grid square for the road.'); return }
       const tile = makePathTile()
-      tile.position.set(cell.x * 1.9, 0, cell.z * 1.9)
+      tile.position.set(cell.x * GRID, 0, cell.z * GRID)
       stage.scene.add(tile); objects.current.push(tile); placedPaths.set(cell.key, tile)
       route.push({ x: tile.position.x, z: tile.position.z })
       setPathCount(route.length)
       setMessage('Lovely! Keep dragging to extend the path. Villagers will follow it.')
     }
     const placeObject = (cell) => {
-      if (!cell) return
+      if (!cell || exploreRef.current) return
       const item = selectedRef.current
       if (item === 'path') { paintPath(cell); return }
+      if (occupiedRef.current.has(cell.key) || placedPaths.has(cell.key)) { setMessage('That square is already used. Choose an empty grid square so nothing overlaps.'); return }
       const object = makeItem(item)
-      object.position.set(cell.x * 1.9, 0, cell.z * 1.9)
+      object.position.set(cell.x * GRID, 0, cell.z * GRID)
+      occupiedRef.current.add(cell.key)
       object.rotation.y = item === 'house' ? 0 : Math.random() * Math.PI * 2
       stage.scene.add(object); objects.current.push(object)
       setCount(v => v + 1)
-      if (item === 'santa' || item === 'elf' || item === 'deer' || item === 'dog') walkersLocal.push({ object, offset: Math.random() })
+      if (item === 'santa' || item === 'elf' || item === 'deer' || item === 'dog') walkersLocal.push({ object, offset: 0 })
       setMessage(item === 'santa' || item === 'elf' || item === 'deer' || item === 'dog' ? 'Your character will walk along your paths.' : 'Placed! Add more decorations to your village.')
     }
     const pointerDown = (event) => {
+      if (exploreRef.current) return
       const cell = getCell(event)
       if (selectedRef.current === 'path') { drawing.current = true; el.setPointerCapture?.(event.pointerId); lastCell.current = cell?.key || ''; paintPath(cell) }
       else placeObject(cell)
     }
     const pointerMove = (event) => {
-      if (!drawing.current || selectedRef.current !== 'path') return
+      if (exploreRef.current || !drawing.current || selectedRef.current !== 'path') return
       const cell = getCell(event)
       if (cell && cell.key !== lastCell.current) { lastCell.current = cell.key; paintPath(cell) }
     }
@@ -316,16 +326,18 @@ export default function VillageBuilder({ onClose, onFinish }) {
       if (!alive) return
       frame = requestAnimationFrame(animate)
       const dt = Math.min(stage.clock.getDelta(), .05)
+      orbit.update()
       snow.update(dt)
       if (route.length > 1) {
         walkersLocal.forEach((walker, index) => {
-          const travel = ((stage.clock.elapsedTime * .22 + walker.offset) % 1) * route.length
+          const spacing = 1 / Math.max(1, walkersLocal.length)
+          const travel = ((stage.clock.elapsedTime * .045 + index * spacing) % 1) * route.length
           const a = Math.floor(travel) % route.length, b = (a + 1) % route.length, t = travel - Math.floor(travel)
           const from = route[a], to = route[b]
           walker.object.position.set(THREE.MathUtils.lerp(from.x, to.x, t), 0, THREE.MathUtils.lerp(from.z, to.z, t))
           const dx = to.x - from.x, dz = to.z - from.z
           if (dx || dz) walker.object.rotation.y = Math.atan2(dx, dz)
-          walker.object.position.y = Math.abs(Math.sin(stage.clock.elapsedTime * 7 + index)) * .035
+          walker.object.position.y = Math.abs(Math.sin(stage.clock.elapsedTime * 2.5 + index)) * .035
         })
       }
       stage.render()
@@ -335,7 +347,7 @@ export default function VillageBuilder({ onClose, onFinish }) {
       alive = false; cancelAnimationFrame(frame)
       el.removeEventListener('pointerdown', pointerDown); el.removeEventListener('pointermove', pointerMove)
       window.removeEventListener('pointerup', pointerUp)
-      stage.dispose(); stageRef.current = null; objects.current = []; walkers.current = []
+      orbit.dispose(); orbitRef.current = null; stage.dispose(); stageRef.current = null; objects.current = []; walkers.current = []; occupiedRef.current.clear()
     }
   }, [])
 
@@ -345,21 +357,24 @@ export default function VillageBuilder({ onClose, onFinish }) {
       stage?.scene.remove(object)
       object.traverse(node => { node.geometry?.dispose(); if (node.material) (Array.isArray(node.material) ? node.material : [node.material]).forEach(m => m.dispose()) })
     })
-    objects.current = []; walkers.current = []; routeRef.current.length = 0; pathMapRef.current?.clear()
+    objects.current = []; walkers.current = []; routeRef.current.length = 0; pathMapRef.current?.clear(); occupiedRef.current.clear()
     setCount(0); setPathCount(0); setMessage('Village cleared. Draw a fresh path to get started.')
   }
   const activeTool = TOOLS.find(item => item[1] === selected)
+  const categories = ['Roads','Buildings','Nature','Characters','Decorations']
+  const visibleTools = TOOLS.filter(item => item[3] === category)
   return (
     <GameShell title="Build your Christmas Village" emoji="🏘️" onClose={onClose} badge={<span className="chip">{count} items · {pathCount} path tiles</span>}>
       <div className="village-builder-v2">
-        <div className="village-canvas" ref={mount} />
+        <div className="village-canvas" ref={mount}><div className="village-explore-hint">{exploring ? "EXPLORE MODE · Drag to look around · Scroll to zoom" : "BUILD MODE · Choose an item, then tap a grid square"}</div></div>
         <aside className="village-toolbar">
           <div className="village-toolbar-heading"><strong>Village workshop</strong><small>BUILD YOUR OWN NORTH POLE</small></div>
+          <div className="village-categories">{categories.map(name => <button key={name} className={category === name ? 'active' : ''} onClick={() => { setCategory(name); const first=TOOLS.find(t=>t[3]===name); if(first){setSelected(first[1]);setMessage(first[2])} }}>{name}</button>)}</div>
           <div className="village-tool-grid">
-            {TOOLS.map(([label, id]) => <button key={id} className={selected === id ? 'selected' : ''} onClick={() => { setSelected(id); setMessage(id === 'path' ? 'Drag across the snow to draw a path for your villagers.' : 'Tap the snowy ground to place ' + label.toLowerCase() + '.') }}><span>{id === 'path' ? '↗' : id === 'house' ? '⌂' : id === 'santa' ? '🎅' : id === 'elf' ? '🧝' : id === 'deer' ? '🦌' : id === 'dog' ? '🐕' : id === 'tree' ? '🎄' : id === 'snowman' ? '☃' : '✧'}</span>{label}</button>)}
+            {visibleTools.map(([label, id]) => <button key={id} className={selected === id ? 'selected' : ''} onClick={() => { setSelected(id); setMessage(id === 'path' ? 'Drag across the grid to lay a connected road.' : 'Tap an empty grid square to place ' + label.toLowerCase() + '.') }}><span>{id === 'path' ? '▰' : id === 'house' ? '⌂' : id === 'santa' ? '🎅' : id === 'elf' ? '🧝' : id === 'deer' ? '🦌' : id === 'dog' ? '🐕' : id === 'tree' || id === 'pine' ? '🎄' : id === 'snowman' ? '☃' : id === 'toyshop' ? '🧸' : id === 'bakery' ? '🥐' : id === 'post' ? '✉' : id === 'workshop' ? '🛠' : id === 'station' ? '🚂' : id === 'rink' ? '❄' : id === 'pond' ? '◉' : id === 'fountain' ? '♒' : id === 'bench' ? '▤' : id === 'fence' ? '╫' : id === 'sign' ? '↗' : '✧'}</span>{label}</button>)}
           </div>
           <div className="village-instructions"><span className="village-instruction-icon">✦</span><div><strong>{activeTool?.[0]}</strong><p>{message}</p></div></div>
-          <div className="village-toolbar-actions"><button onClick={clear}>Clear build</button><button className="village-finish" onClick={() => onFinish(Math.min(10, Math.max(1, Math.floor((count + pathCount) / 3))))}>Finish village</button></div>
+          <div className="village-toolbar-actions"><button onClick={() => { const next=!exploring; setExploring(next); if(orbitRef.current) orbitRef.current.enabled=next; drawing.current=false; setMessage(next ? "Explore mode: drag to orbit and scroll to zoom." : "Build mode restored. Tap an empty grid square to place items.") }}>{exploring ? "Return to build" : "Explore 3D village"}</button><button onClick={clear}>Clear build</button><button className="village-finish" onClick={() => onFinish(Math.min(10, Math.max(1, Math.floor((count + pathCount) / 3))))}>Finish village</button></div>
         </aside>
       </div>
     </GameShell>
