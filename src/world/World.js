@@ -461,6 +461,7 @@ const WORLDS = {
       { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
       { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
       { id: 'toy', label: 'TOY DESIGNER', emoji: '🧸', pos: [0, 0, -24], radius: 3.5, accent: 0xff9ad5 },
+      { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [21, 0, -19], radius: 3.8, accent: 0xffd45c },
       { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-20, 0, -15], radius: 3.6, accent: 0xffc857 },
       {
         id: 'portal-grove',
@@ -794,6 +795,23 @@ export class World {
       else if (station.id === 'snowman') prop = makeSnowman({ scarfColor: 0xff9ad5 })
       else if (station.id === 'toy') prop = makeGiftPile()
       else if (station.id === 'builder') prop = makeHouse({ width: 3.2, height: 2.4, wall: 0xe6b9e8, roof: 0x8a4caa })
+      else if (station.id === 'jamband') {
+        prop = new THREE.Group()
+        const platform = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.4, .38, 32), mat(0x713c45, { metalness: .25 }))
+        platform.position.y = .2; prop.add(platform)
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.12, .12, 32), mat(0xd6a84e, { metalness: .55, roughness: .3 }))
+        top.position.y = .43; prop.add(top)
+        for (const x of [-1.45, 1.45]) {
+          const speaker = new THREE.Mesh(new THREE.BoxGeometry(.62, 1.25, .5), mat(0x17253b, { metalness: .35 }))
+          speaker.position.set(x, 1.02, -.55); prop.add(speaker)
+          const cone = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .08, 20), mat(0xffd45c, { emissive: 0x9a5c12, emissiveIntensity: .45 }))
+          cone.rotation.x = Math.PI / 2; cone.position.set(x, 1.05, -.27); prop.add(cone)
+        }
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(2.1, .55, .14), mat(0x173b36, { emissive: 0x0c3929, emissiveIntensity: .4 }))
+        sign.position.set(0, 2.15, -.7); prop.add(sign)
+        const note = makeLabel('♫')
+        note.position.set(0, 2.9, -.65); prop.add(note)
+      }
       else if (station.id === 'candycatch') prop = makeCandyTree()
       else if (station.id === 'gumdrops') prop = makeGumdrop(0xff79c8)
       else prop = makeGiftPile()
