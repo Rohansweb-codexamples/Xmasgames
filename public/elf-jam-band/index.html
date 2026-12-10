@@ -127,14 +127,22 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  async function startTrackLive(id){
   if(!playing||!selected.has(id)||liveSources.has(id))return;
   try{
+   // Keep the shared AudioContext running while the new loop is fetched/decoded.
+   if(ctx.state!=='running')await ctx.resume();
    const buffer=await getBuffer(tracks[id][currentPattern]);
+   if(!playing||!selected.has(id)||liveSources.has(id))return;
+   if(ctx.state!=='running')await ctx.resume();
    if(!playing||!selected.has(id)||liveSources.has(id))return;
    const source=ctx.createBufferSource(),gain=ctx.createGain();
    source.buffer=buffer;source.loop=true;source.playbackRate.value=1;
-   const now=ctx.currentTime,elapsed=Math.max(0,now-startAt),offset=elapsed%buffer.duration;
-   gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(tracks[id].gain,now+.12);
-   source.connect(gain);gain.connect(master);source.start(now+.02,offset);
+   const now=ctx.currentTime,elapsed=Math.max(0,now-startAt);
+   const offset=elapsed%buffer.duration,when=now+.035;
+   gain.gain.setValueAtTime(0,when);
+   gain.gain.linearRampToValueAtTime(tracks[id].gain,when+.12);
+   source.connect(gain);gain.connect(master);
+   source.start(when,offset);
    liveSources.set(id,{source,gain,buffer});sources.push(source);
+   source.onended=()=>{const active=liveSources.get(id);if(active&&active.source===source)liveSources.delete(id);};
    status.textContent=tracks[id].name+' joined while the band kept playing.';
   }catch(error){status.textContent='Could not add '+tracks[id].name+' live: '+error.message;}
  }
