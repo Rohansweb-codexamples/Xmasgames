@@ -12,7 +12,7 @@ body{min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#31456b 0,#1
 button,input{font:inherit}.page{max-width:1200px;margin:auto;padding:clamp(18px,4vw,42px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:12px;letter-spacing:.2em;color:#b9d6f4;font-weight:800}.back{color:#dce8fa;text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:99px;font-size:13px}
 header{text-align:center;padding:30px 0 22px}h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-.06em;margin:8px 0 14px}.subtitle{color:var(--muted);font-size:clamp(14px,2vw,17px);margin:0}
-.stage{position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:28px;padding:clamp(18px,4vw,38px);background:linear-gradient(180deg,#24395b 0%,#1b2946 48%,#17213a 100%);box-shadow:0 28px 80px #0006}
+.stage{position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:28px;padding:clamp(18px,4vw,38px);background:linear-gradient(180deg,#24395bcc 0%,#1b2946df 48%,#17213a 100%),url('https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/background-trees.svg') center bottom/cover no-repeat;box-shadow:0 28px 80px #0006}.stage:after{content:'';position:absolute;inset:auto 0 0;height:88px;background:url('https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/crowd1.svg') center bottom/auto 100% repeat-x;opacity:.42;pointer-events:none}.stage>*{z-index:1}.google-prop{display:block;width:90px;height:65px;object-fit:contain;margin:-5px auto 4px;filter:drop-shadow(0 5px 7px #0006)}
 .stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#fff2,transparent 58%),linear-gradient(90deg,transparent 10%,#fff1 50%,transparent 90%);pointer-events:none}
 .stage-lights{position:absolute;top:0;left:8%;right:8%;height:8px;background:linear-gradient(90deg,#ffcf68,#f58aa5,#8bd8ef,#b4e69c,#ffcf68);border-radius:0 0 9px 9px;box-shadow:0 0 25px #fff8}
 .band{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,20px);align-items:end;min-height:310px;padding-top:26px}
@@ -43,10 +43,10 @@ header{text-align:center;padding:30px 0 22px}h1{font-size:clamp(38px,7vw,76px);l
  <main class="stage">
   <div class="stage-lights"></div>
   <section class="band" aria-label="Choose your elf musicians">
-   <button class="member active" data-id="bells" aria-pressed="true" style="--coat:#c84450"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair"></i><i class="hat"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">JINGLE BELLS</div><div class="role">Pip · Percussion</div><span class="switch">ON</span></button>
-   <button class="member active" data-id="bass" aria-pressed="true" style="--coat:#287e70"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#b47a39"></i><i class="hat" style="background:#277d70"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">BASS</div><div class="role">Merry · Low notes</div><span class="switch">ON</span></button>
-   <button class="member active" data-id="guitar" aria-pressed="true" style="--coat:#526cb4"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#e5d2a5"></i><i class="hat" style="background:#526cb4"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">GUITAR</div><div class="role">Tinsel · Chords</div><span class="switch">ON</span></button>
-   <button class="member active" data-id="keys" aria-pressed="true" style="--coat:#a45b9c"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#49342f"></i><i class="hat" style="background:#a45b9c"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">KEYBOARD</div><div class="role">Holly · Melody</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="bells" aria-pressed="true" style="--coat:#c84450"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair"></i><i class="hat"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker bell instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/bell.svg"><div class="instrument">JINGLE BELLS</div><div class="role">Pip · Percussion</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="bass" aria-pressed="true" style="--coat:#287e70"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#b47a39"></i><i class="hat" style="background:#277d70"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker bass instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/bass.svg"><div class="instrument">BASS</div><div class="role">Merry · Low notes</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="guitar" aria-pressed="true" style="--coat:#526cb4"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#e5d2a5"></i><i class="hat" style="background:#526cb4"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker guitar instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/guitar.svg"><div class="instrument">GUITAR</div><div class="role">Tinsel · Chords</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="keys" aria-pressed="true" style="--coat:#a45b9c"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#49342f"></i><i class="hat" style="background:#a45b9c"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker synth instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/synth.svg"><div class="instrument">KEYBOARD</div><div class="role">Holly · Melody</div><span class="switch">ON</span></button>
   </section>
   <div class="stage-foot" id="status">All four elves are ready to play</div>
  </main>
@@ -56,12 +56,22 @@ header{text-align:center;padding:30px 0 22px}h1{font-size:clamp(38px,7vw,76px);l
   <button class="back" id="all">Select all elves</button>
  </section>
  <p class="hint">Tap an elf to add or remove their part. Start the band to hear the loop. Works with your device speakers.</p>
- <p class="credit">Original Rohan's Web game and CSS elf artwork. Inspired by the festive elf-band idea in <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker's Elf Jam Band</a>. Not affiliated with or endorsed by Google.</p>
+ <p class="credit">Google Santa Tracker artwork and instrument preview sounds used under CC BY 4.0. Assets: <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker Elf Jam Band</a> and <a href="https://github.com/google/santa-tracker-web/tree/main/static/audio" target="_blank" rel="noreferrer">Santa Tracker audio library</a>. Changes: adapted artwork layout and integrated instrument preview samples into this original Rohan's Web game. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Not affiliated with or endorsed by Google.</p>
 </div>
 <script>
 (() => {
  const members=[...document.querySelectorAll('.member')], play=document.getElementById('play'), tempo=document.getElementById('tempo'), bpm=document.getElementById('bpm'), status=document.getElementById('status');
  const enabled=new Set(['bells','bass','guitar','keys']); let ctx=null,timer=null,step=0,isPlaying=false;
+ const googleSamples={
+  bells:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5920_ec77087dec5a553a4fef213fd321e659_sfx_jamband_preview_bell.mp3',
+  bass:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5917_5b7c475b5ccde7db73bfa94b1336bdbc_sfx_jamband_preview_bass.mp3',
+  guitar:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5925_1050289eb7dcebac5d0687829fe92d37_sfx_jamband_preview_guitar.mp3',
+  keys:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5916_bdd62a51f337d1d4338fad8aaec347c1_sfx_jamband_preview_synth.mp3'
+ };
+ function playGoogleSample(id){
+  const audio=new Audio(googleSamples[id]);audio.volume=id==='bass'?.75:.62;
+  audio.play().catch(()=>{status.textContent='Tap Start the band again if your browser blocked audio.'});
+ }
  const patterns={
   bells:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
   bass:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
@@ -78,7 +88,7 @@ header{text-align:center;padding:30px 0 22px}h1{font-size:clamp(38px,7vw,76px);l
   const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buffer;g.gain.value=volume;src.connect(g);g.connect(ctx.destination);src.start();
  }
  function playPart(id){
-  const beat=step%16;
+  const beat=step%16;playGoogleSample(id);
   if(id==='bells'){tone(beat%4===0?1568:1318,.22,'sine',.08);tone(beat%4===0?2093:1760,.15,'sine',.035,.025)}
   if(id==='bass'){const notes=[110,110,146.83,130.81];tone(notes[Math.floor(beat/4)],.28,'triangle',.16)}
   if(id==='guitar'){const chords=[[196,246.94,293.66],[174.61,220,261.63],[146.83,185,220],[164.81,207.65,246.94]];chords[Math.floor(beat/4)].forEach((f,i)=>tone(f,.24,'triangle',.045,i*.012))}
