@@ -14,12 +14,12 @@ button,input{font:inherit}.page{max-width:1500px;margin:auto;padding:18px clamp(
 header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);letter-spacing:-.055em;margin:4px 0 4px;text-shadow:0 4px 0 #0005}.sub{color:#d6e8f7;margin:0;font-size:14px}
 .scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/8.5;min-height:390px;max-height:720px;overflow:hidden;border-radius:20px;background:linear-gradient(#092d57 0%,#174e78 62%,#0b3152 100%);box-shadow:0 22px 70px #0009;border:1px solid #ffffff40}
 .mountains,.trees,.crowd,.stage-art{position:absolute;pointer-events:none}
-.mountains{inset:0;background:url('google-assets/background-mountains.svg') center top/100% auto no-repeat;z-index:0}
-.trees{left:0;right:0;bottom:7%;height:62%;background:url('google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
-.crowd{left:0;right:0;bottom:-2%;height:37%;background:url('google-assets/crowd1.svg') center bottom/auto 100% repeat-x;z-index:3}
+.mountains{inset:0;background:url('./google-assets/background-mountains.svg') center top/100% auto no-repeat;z-index:0}
+.trees{left:0;right:0;bottom:7%;height:62%;background:url('./google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
+.crowd{left:0;right:0;bottom:-2%;height:37%;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;z-index:3}.crowd-one{background-image:url('./google-assets/crowd1.svg')}.crowd-two{background-image:url('./google-assets/crowd2.svg');opacity:.55;animation:crowdHop .65s ease-in-out infinite alternate}@keyframes crowdHop{to{transform:translateY(-5px)}}
 .stage-art{left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;z-index:2}
 .stage-glow{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 25%,#00172c38 100%)}
-.band{position:absolute;z-index:5;left:3%;right:3%;bottom:17%;height:66%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:end;gap:0;pointer-events:none}
+.band{position:absolute;z-index:5;left:3%;right:3%;bottom:17%;height:66%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:0;pointer-events:none}
 .elf-slot{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;transition:filter .2s,opacity .2s,transform .2s}
 .elf-slot.off{opacity:.42;filter:grayscale(.8);transform:translateY(10px)}
 .elf-slot img{height:100%;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 8px 6px #00101c88);transform-origin:50% 100%}
@@ -40,7 +40,7 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
 .random,.stopall{background:transparent;color:#e8f3ff;border:1px solid #ffffff4a;border-radius:30px;padding:11px 15px;cursor:pointer;font-size:12px;font-weight:800}
 .status{text-align:center;color:#d8e8f7;font-size:12px;min-height:18px;margin:10px 0 0}
 .credit{text-align:center;color:#9fb6ca;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:900px}.credit a{color:#d5e8f8}
-@media(max-width:800px){.mixer{grid-template-columns:repeat(3,minmax(0,1fr))}.scene{min-height:390px;aspect-ratio:4/3}.band{left:2%;right:2%;bottom:16%;height:70%;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr;align-items:end}.elf-slot img{height:94%}.stage-art{height:68%}.trees{bottom:8%;height:60%}}
+@media(max-width:800px){.mixer{grid-template-columns:repeat(3,minmax(0,1fr))}.scene{min-height:390px;aspect-ratio:4/3}.band{left:2%;right:2%;bottom:16%;height:70%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1fr 1fr;align-items:end}.elf-slot img{height:94%}.stage-art{height:68%}.trees{bottom:8%;height:60%}}
 @media(max-width:520px){.page{padding:12px 9px 20px}.scene{min-height:340px;aspect-ratio:1/1.04;border-radius:13px}.band{left:0;right:0;bottom:17%;height:68%;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr}.elf-slot img{max-width:100%;height:92%}.mixer{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track{padding:7px}.track img{width:27px;height:32px}.track .track-name{font-size:10px}.controls{gap:10px;padding:11px}.play{width:100%}.tempo{order:2;flex-basis:100%}.random,.stopall{flex:1}}
 </style>
 </head>
@@ -50,129 +50,175 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
  <header><h1>Elf Jam Band</h1><p class="sub">Choose the original Santa Tracker elf musicians and build a proper little band.</p></header>
  <main class="scene" id="scene">
   <div class="mountains"></div><div class="trees"></div>
-  <img class="stage-art" src="google-assets/stage.svg" alt="">
+  <img class="stage-art" src="./google-assets/stage.svg" alt="">
   <div class="band" id="band">
-   <div class="elf-slot" data-id="bass"><img src="google-assets/bass.svg" alt="Original Google Santa Tracker elf playing bass"></div>
-   <div class="elf-slot" data-id="drums"><img src="google-assets/drums.svg" alt="Original Google Santa Tracker elf playing drums"></div>
-   <div class="elf-slot" data-id="bell"><img src="google-assets/bell.svg" alt="Original Google Santa Tracker elf playing bells"></div>
-   <div class="elf-slot" data-id="guitar"><img src="google-assets/guitar.svg" alt="Original Google Santa Tracker elf playing guitar"></div>
-   <div class="elf-slot" data-id="synth"><img src="google-assets/synth.svg" alt="Original Google Santa Tracker elf playing synth"></div>
-   <div class="elf-slot off" data-id="sax"><img src="google-assets/sax.svg" alt="Original Google Santa Tracker elf playing saxophone"></div>
-   <div class="elf-slot off" data-id="boombox"><img src="google-assets/boombox.svg" alt="Original Google Santa Tracker elf with boombox"></div>
-   <div class="elf-slot off" data-id="rap"><img src="google-assets/rap.svg" alt="Original Google Santa Tracker rap elf"></div>
-   <div class="elf-slot off" data-id="tamb"><img src="google-assets/tamb.svg" alt="Original Google Santa Tracker elf playing tambourine"></div>
-   <div class="elf-slot off" data-id="xylo"><img src="google-assets/xylo.svg" alt="Original Google Santa Tracker elf playing xylophone"></div>
+   <div class="elf-slot" data-id="bass"><img src="./google-assets/bass.svg" alt="Original Google Santa Tracker elf playing bass"></div>
+   <div class="elf-slot" data-id="drums"><img src="./google-assets/drums.svg" alt="Original Google Santa Tracker elf playing drums"></div>
+   <div class="elf-slot" data-id="bell"><img src="./google-assets/bell.svg" alt="Original Google Santa Tracker elf playing bells"></div>
+   <div class="elf-slot" data-id="guitar"><img src="./google-assets/guitar.svg" alt="Original Google Santa Tracker elf playing guitar"></div>
+   <div class="elf-slot" data-id="synth"><img src="./google-assets/synth.svg" alt="Original Google Santa Tracker elf playing synth"></div>
+   <div class="elf-slot off" data-id="sax"><img src="./google-assets/sax.svg" alt="Original Google Santa Tracker elf playing saxophone"></div>
+   <div class="elf-slot off" data-id="boombox"><img src="./google-assets/boombox.svg" alt="Original Google Santa Tracker elf with boombox"></div>
+   <div class="elf-slot off" data-id="rap"><img src="./google-assets/rap.svg" alt="Original Google Santa Tracker rap elf"></div>
+   <div class="elf-slot off" data-id="tamb"><img src="./google-assets/tamb.svg" alt="Original Google Santa Tracker elf playing tambourine"></div>
+   <div class="elf-slot off" data-id="xylo"><img src="./google-assets/xylo.svg" alt="Original Google Santa Tracker elf playing xylophone"></div>
   </div>
-  <div class="crowd"></div><div class="lights"></div>
+  <div class="elf-slot off" data-id="vox"><img src="./google-assets/rap.svg" alt="Original Santa Tracker elf representing the voice part"></div>
+  <div class="crowd crowd-one"></div><div class="crowd crowd-two"></div><div class="lights"></div>
   <div class="stage-caption"><span>THE NORTH POLE LIVE STAGE</span><span id="stageState">BAND READY</span></div>
   <div class="stage-glow"></div>
  </main>
  <section class="mixer" id="mixer" aria-label="Choose musicians">
-  <button class="track" data-id="bass" aria-pressed="true"><img src="google-assets/bass.svg" alt=""><span><span class="track-name">BASS</span><small>Low groove</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="drums" aria-pressed="true"><img src="google-assets/drums.svg" alt=""><span><span class="track-name">DRUMS</span><small>Beat</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="bell" aria-pressed="true"><img src="google-assets/bell.svg" alt=""><span><span class="track-name">BELLS</span><small>Jingle rhythm</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="guitar" aria-pressed="true"><img src="google-assets/guitar.svg" alt=""><span><span class="track-name">GUITAR</span><small>Chords</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="synth" aria-pressed="true"><img src="google-assets/synth.svg" alt=""><span><span class="track-name">SYNTH</span><small>Melody</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="sax" aria-pressed="false"><img src="google-assets/sax.svg" alt=""><span><span class="track-name">SAX</span><small>Horn</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="boombox" aria-pressed="false"><img src="google-assets/boombox.svg" alt=""><span><span class="track-name">BOOMBOX</span><small>Electronic</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="rap" aria-pressed="false"><img src="google-assets/rap.svg" alt=""><span><span class="track-name">RAP</span><small>Vocal rhythm</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="tamb" aria-pressed="false"><img src="google-assets/tamb.svg" alt=""><span><span class="track-name">TAMBOURINE</span><small>Percussion</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="xylo" aria-pressed="false"><img src="google-assets/xylo.svg" alt=""><span><span class="track-name">XYLOPHONE</span><small>High notes</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="bass" aria-pressed="true"><img src="./google-assets/bass.svg" alt=""><span><span class="track-name">BASS</span><small>Low groove</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="drums" aria-pressed="true"><img src="./google-assets/drums.svg" alt=""><span><span class="track-name">DRUMS</span><small>Beat</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="bell" aria-pressed="true"><img src="./google-assets/bell.svg" alt=""><span><span class="track-name">BELLS</span><small>Jingle rhythm</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="guitar" aria-pressed="true"><img src="./google-assets/guitar.svg" alt=""><span><span class="track-name">GUITAR</span><small>Chords</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="synth" aria-pressed="true"><img src="./google-assets/synth.svg" alt=""><span><span class="track-name">SYNTH</span><small>Melody</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="sax" aria-pressed="false"><img src="./google-assets/sax.svg" alt=""><span><span class="track-name">SAX</span><small>Horn</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="boombox" aria-pressed="false"><img src="./google-assets/boombox.svg" alt=""><span><span class="track-name">BOOMBOX</span><small>Electronic</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="rap" aria-pressed="false"><img src="./google-assets/rap.svg" alt=""><span><span class="track-name">RAP</span><small>Vocal rhythm</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="tamb" aria-pressed="false"><img src="./google-assets/tamb.svg" alt=""><span><span class="track-name">TAMBOURINE</span><small>Percussion</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="vox" aria-pressed="true"><img src="./google-assets/rap.svg" alt=""><span><span class="track-name">VOX / CHOIR</span><small>Voice loop</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="xylo" aria-pressed="false"><img src="./google-assets/xylo.svg" alt=""><span><span class="track-name">XYLOPHONE</span><small>High notes</small></span><i class="lamp"></i></button>
  </section>
  <section class="controls">
   <button class="play" id="play">▶ START THE BAND</button>
   <label class="tempo">TEMPO <input id="tempo" type="range" min="80" max="150" value="112"><span class="bpm" id="bpm">112 BPM</span></label>
+  <button class="random" id="trumpetAccent">Trumpet accent</button>
   <button class="random" id="random">Random band</button>
   <button class="stopall" id="stopall">Clear band</button>
  </section>
  <p class="status" id="status" aria-live="polite">Five musicians are ready. Switch instruments on or off, then start the band.</p>
- <p class="credit">Original Google Santa Tracker Elf Jam Band artwork and instrument preview sounds, used under CC BY 4.0. Source: <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker Jam Band</a> and <a href="https://github.com/google/santa-tracker-web/tree/main/static/audio" target="_blank" rel="noreferrer">audio library</a>. Adapted for Rohan's Web with a new layout and synchronized sample mixer. Source code licensed under Apache 2.0; image/audio assets credited to Google under CC BY 4.0. Not affiliated with or endorsed by Google.</p>
+ <p class="credit">Original Google Santa Tracker Elf Jam Band artwork and instrument preview sounds, used under CC BY 4.0. Source: <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker Jam Band</a> and <a href="https://github.com/google/santa-tracker-web/tree/main/static/audio" target="_blank" rel="noreferrer">audio library</a>. Adapted for Rohan's Web with a new layout and synchronized loop mixer using the original L1/L2 instrument parts. The original Jam Band does not include a trumpet loop; a separate trumpet accent is provided from the Santa Tracker audio library. Source code licensed under Apache 2.0; image/audio assets credited to Google under CC BY 4.0. Not affiliated with or endorsed by Google.</p>
 </div>
 <script>
-(()=>{
- const audioFiles={
-  bass:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5917_5b7c475b5ccde7db73bfa94b1336bdbc_sfx_jamband_preview_bass.mp3',
-  drums:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5921_c067d17732aeca46d2499092611b6b0f_sfx_jamband_preview_drums.mp3',
-  bell:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5920_ec77087dec5a553a4fef213fd321e659_sfx_jamband_preview_bell.mp3',
-  guitar:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5925_1050289eb7dcebac5d0687829fe92d37_sfx_jamband_preview_guitar.mp3',
-  synth:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5916_bdd62a51f337d1d4338fad8aaec347c1_sfx_jamband_preview_synth.mp3',
-  sax:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5918_96e220620f216bc332fb1f75f312e86a_sfx_jamband_preview_sax.mp3',
-  boombox:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5922_8b57a1ec30f25b6d21e5254a3657dfb8_sfx_jamband_preview_boombox.mp3',
-  rap:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5923_fee1e4bc51c3f85d7379f58ca4fb1029_sfx_jamband_preview_rap.mp3',
-  tamb:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5924_18297b1c4609118905fcc1050946aa0b_sfx_jamband_preview_tamb.mp3',
-  xylo:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5919_24c656af90e576acd2719d1820fa7d13_sfx_jamband_preview_xylo.mp3'
+(()=> {
+ const root='./google-assets/';
+ const tracks={
+  bass:{name:'Bass',image:'bass.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5469_fc17cd99c39aba934722dda14b329f26_Bass_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5470_a82a213d001413af42aba3a0050bcbaa_Bass_L2.mp3',gain:.64},
+  drums:{name:'Drums',image:'drums.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5462_f7a34af9e36a8e137e228d01e8c6b520_Drums_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5461_6cead2b520f9f16e7855e60d6891b368_Drums_L2.mp3',gain:.68},
+  bell:{name:'Bells',image:'bell.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5464_8cc289293e5b066b0f09b55a70c871af_Bell_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5463_0e27f3886dd6df4e3bb1661e74629f00_Bell_L2.mp3',gain:.42},
+  guitar:{name:'Guitar',image:'guitar.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5458_312c2b2bfc928ecb0362bf87f262b6d0_Guitar_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5457_3d992c18b70d9893cb209ce54176e063_Guitar_L2.mp3',gain:.45},
+  synth:{name:'Synth',image:'synth.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5472_69a83a4b4126cc355a60d334261207e4_Synth_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5471_884c41e9a4824b6945daaec53e7bcd76_Synth_L2.mp3',gain:.40},
+  sax:{name:'Saxophone',image:'sax.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5467_100717afd2325b5479ff3e1a168c7515_Sax_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5468_5d8ac9a54a2f8e846aae1ea97a7b9834_Sax_L2.mp3',gain:.42},
+  rap:{name:'Rap vocals',image:'rap.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5452_d6fc257990df215f7f22321a2b7f5b7c_Rap_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5451_61bfa36e498ef3c1e035ec156dc9718f_Rap_L2.mp3',gain:.38},
+  tamb:{name:'Tambourine',image:'tamb.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5454_1264dec7fcc75d772054eee1c4de02d6_Tamb_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5453_fad3f2601408b85cc8776bf67a2dfbd8_Tamb_L2.mp3',gain:.38},
+  xylo:{name:'Xylophone',image:'xylo.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5466_d021a67d010aece11e6032ce11e057bf_Xylo_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5465_2e21c5886ecb1721c6fc09129fd2e9e7_Xylo_L2.mp3',gain:.38},
+  vox:{name:'Choir / voice',image:'rap.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5455_3aba93f3f6c4051722d87c83cb761d83_Vox_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5456_6330597dae3dd91019a2dae49e0aa13c_Vox_L2.mp3',gain:.34}
  };
- const patterns={bass:[0,8],drums:[0,4,8,12],bell:[2,6,10,14],guitar:[0,4,8,12],synth:[2,6,10,14],sax:[4,12],boombox:[0,8],rap:[4,12],tamb:[2,6,10,14],xylo:[1,5,9,13]};
- const selected=new Set(['bass','drums','bell','guitar','synth']);
- const buttons=[...document.querySelectorAll('.track')],slots=[...document.querySelectorAll('.elf-slot')];
- const play=document.getElementById('play'),status=document.getElementById('status'),scene=document.getElementById('scene'),stageState=document.getElementById('stageState'),tempo=document.getElementById('tempo'),bpm=document.getElementById('bpm');
- let ctx=null,master=null,buffers={},loading=null,playing=false,step=0,nextTime=0,clock=null,voices=[];
- const stepDuration=()=>60/Number(tempo.value)/4;
- async function loadSounds(){
-  if(loading)return loading;
-  loading=(async()=>{
-   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.82;master.connect(ctx.destination);}
-   const ids=[...selected];
-   const results=await Promise.all(ids.map(async id=>{
-    if(buffers[id])return true;
-    const response=await fetch(audioFiles[id]);
-    if(!response.ok)throw new Error('Could not load the '+id+' sound.');
-    buffers[id]=await ctx.decodeAudioData(await response.arrayBuffer());return true;
-   }));
-   return results;
+ const selected=new Set(['bass','drums','bell','guitar','synth','sax','vox']);
+ const audioCache=new Map();
+ const buttons=[...document.querySelectorAll('.track')];
+ const scene=document.getElementById('scene'),play=document.getElementById('play');
+ const status=document.getElementById('status'),stageState=document.getElementById('stageState');
+ const tempo=document.getElementById('tempo'),bpm=document.getElementById('bpm');
+ let ctx=null,master=null,compressor=null,playing=false,loading=false,sources=[],pattern='a',startAt=0,tempoValue=120;
+ const trumpetUrl='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/12799_3a4159238f15d676d5468eeafec329d3_undo_trumpet.mp3';
+ let trumpetBuffer=null,trumpetTimer=null;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function getBuffer(url){
+  if(audioCache.has(url))return audioCache.get(url);
+  const promise=(async()=>{
+   const response=await fetch(url,{mode:'cors',cache:'force-cache'});
+   if(!response.ok)throw new Error('A Google instrument audio file could not be loaded ('+response.status+').');
+   return ctx.decodeAudioData(await response.arrayBuffer());
   })();
-  try{return await loading;}finally{loading=null;}
+  audioCache.set(url,promise);
+  try{return await promise;}catch(e){audioCache.delete(url);throw e;}
  }
- function schedule(id,when){
-  const buffer=buffers[id];if(!buffer)return;
-  const source=ctx.createBufferSource(),gain=ctx.createGain();
-  source.buffer=buffer;gain.gain.value=({bass:.75,drums:.56,bell:.48,guitar:.58,synth:.5,sax:.5,boombox:.5,rap:.45,tamb:.42,xylo:.48})[id]||.5;
-  source.connect(gain);gain.connect(master);source.start(when);voices.push(source);
-  source.onended=()=>{voices=voices.filter(v=>v!==source)};
- }
- function scheduler(){
-  while(nextTime<ctx.currentTime+.12){
-   for(const id of selected){if(patterns[id].includes(step))schedule(id,nextTime);}
-   step=(step+1)%16;nextTime+=stepDuration();
+ async function setupAudio(){
+  if(!ctx){
+   ctx=new (window.AudioContext||window.webkitAudioContext)();
+   compressor=ctx.createDynamicsCompressor();
+   compressor.threshold.value=-18;compressor.knee.value=18;compressor.ratio.value=4;
+   compressor.attack.value=.004;compressor.release.value=.18;
+   master=ctx.createGain();master.gain.value=.82;
+   master.connect(compressor);compressor.connect(ctx.destination);
   }
+  await ctx.resume();
+ }
+ function clearSources(){
+  sources.forEach(s=>{try{s.stop()}catch(e){}});
+  sources=[];
+  if(trumpetTimer){clearInterval(trumpetTimer);trumpetTimer=null;}
  }
  async function start(){
-  if(playing)return;
-  play.disabled=true;status.textContent='Loading the original Google instrument sounds…';
+  if(playing||loading)return;
+  loading=true;play.disabled=true;status.textContent='Loading the original instrument loops…';
   try{
-   await loadSounds();await ctx.resume();
-   if(!selected.size){status.textContent='Choose at least one elf first.';return;}
-   playing=true;step=0;nextTime=ctx.currentTime+.08;scheduler();clock=setInterval(scheduler,25);
-   play.textContent='Ⅱ STOP THE BAND';scene.classList.add('jamming');stageState.textContent='NOW PLAYING';status.textContent='The instruments are synchronized and mixing together.';
-   slots.forEach(s=>s.classList.toggle('playing',selected.has(s.dataset.id)));
-  }catch(e){status.textContent=e.message+' Check your connection and try again.';}
-  finally{play.disabled=false;}
+   await setupAudio();
+   if(!selected.size)throw new Error('Choose at least one musician first.');
+   const ids=[...selected];
+   const loaded=await Promise.all(ids.map(async id=>[id,await getBuffer(tracks[id][pattern])]));
+   // All loops begin at the same AudioContext time. Use the shared shortest loop
+   // boundary so no instrument drifts away from the others.
+   const loopLength=Math.min(...loaded.map(([,buffer])=>buffer.duration));
+   if(!Number.isFinite(loopLength)||loopLength<.25)throw new Error('The instrument loops were not valid audio.');
+   startAt=ctx.currentTime+.35;
+   const rate=Number(tempo.value)/120;
+   loaded.forEach(([id,buffer])=>{
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=loopLength;
+    source.playbackRate.value=rate;gain.gain.value=tracks[id].gain;
+    source.connect(gain);gain.connect(master);source.start(startAt);
+    sources.push(source);
+   });
+   playing=true;
+   play.textContent='Ⅱ STOP THE BAND';scene.classList.add('jamming');
+   stageState.textContent='NOW PLAYING';
+   document.querySelectorAll('.elf-slot').forEach(el=>el.classList.toggle('playing',selected.has(el.dataset.id)));
+   status.textContent='All selected parts started together on the same audio clock.';
+  }catch(error){status.textContent=error.message+' Try again after checking your connection.';}
+  finally{loading=false;play.disabled=false;}
  }
  function stop(){
-  playing=false;clearInterval(clock);clock=null;
-  voices.forEach(v=>{try{v.stop()}catch(e){}});voices=[];
-  if(master&&ctx)master.gain.setTargetAtTime(.0001,ctx.currentTime,.025);
-  if(ctx&&master){setTimeout(()=>{if(!playing&&master)master.gain.setTargetAtTime(.82,ctx.currentTime,.02)},100)}
-  play.textContent='▶ START THE BAND';scene.classList.remove('jamming');stageState.textContent='BAND READY';slots.forEach(s=>s.classList.remove('playing'));
-  status.textContent='Band stopped. Change the lineup and start again.';
+  playing=false;clearSources();
+  play.textContent='▶ START THE BAND';scene.classList.remove('jamming');
+  stageState.textContent='BAND READY';
+  document.querySelectorAll('.elf-slot').forEach(el=>el.classList.remove('playing'));
+  status.textContent='Band stopped.';
  }
  function refresh(){
-  buttons.forEach(b=>{const on=selected.has(b.dataset.id);b.setAttribute('aria-pressed',String(on));});
-  slots.forEach(s=>{const on=selected.has(s.dataset.id);s.classList.toggle('off',!on);});
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(selected.has(button.dataset.id))));
+  document.querySelectorAll('.elf-slot').forEach(el=>el.classList.toggle('off',!selected.has(el.dataset.id)));
  }
- buttons.forEach(b=>b.addEventListener('click',()=>{
-  const id=b.dataset.id;
-  if(selected.has(id))selected.delete(id);else selected.add(id);
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+  const id=button.dataset.id;
+  selected.has(id)?selected.delete(id):selected.add(id);
   refresh();
   if(playing){stop();start();}
-  else status.textContent=selected.size+' instruments selected.';
+  else status.textContent=selected.size+' musicians selected.';
  }));
  play.addEventListener('click',()=>playing?stop():start());
  document.getElementById('random').addEventListener('click',()=>{
-  selected.clear();const ids=Object.keys(audioFiles).sort(()=>Math.random()-.5).slice(0,5+Math.floor(Math.random()*4));ids.forEach(id=>selected.add(id));refresh();if(playing){stop();start()}else status.textContent='A new band has been picked.';
+  const ids=Object.keys(tracks).sort(()=>Math.random()-.5).slice(0,6+Math.floor(Math.random()*4));
+  selected.clear();ids.forEach(id=>selected.add(id));refresh();
+  if(playing){stop();start();}else status.textContent='A new band has been selected.';
  });
- document.getElementById('stopall').addEventListener('click',()=>{if(playing)stop();selected.clear();refresh();status.textContent='Stage cleared. Pick your musicians.';});
- tempo.addEventListener('input',()=>{bpm.textContent=tempo.value+' BPM';});
+ document.getElementById('stopall').addEventListener('click',()=>{
+  if(playing)stop();selected.clear();refresh();status.textContent='Stage cleared. Choose your musicians.';
+ });
+ tempo.addEventListener('input',()=>{
+  bpm.textContent=tempo.value+' BPM';
+  if(playing){
+   const rate=Number(tempo.value)/120;
+   sources.forEach(source=>source.playbackRate.setTargetAtTime(rate,ctx.currentTime,.03));
+  }
+ });
+ // The source Jam Band has no trumpet loop. This adds its actual Santa Tracker
+ // trumpet sting as a timed accent, rather than pretending it is a full loop.
+ const trumpetButton=document.getElementById('trumpetAccent');
+ if(trumpetButton){
+  trumpetButton.addEventListener('click',async()=>{
+   try{
+    await setupAudio();
+    if(!trumpetBuffer)trumpetBuffer=await getBuffer(trumpetUrl);
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=trumpetBuffer;gain.gain.value=.32;source.connect(gain);gain.connect(master);source.start();
+    status.textContent='Trumpet accent played.';
+   }catch(e){status.textContent='Trumpet accent could not load. '+e.message;}
+  });
+ }
  refresh();
 })();
 </script>
