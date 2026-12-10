@@ -180,7 +180,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
   const barSeconds=2;
   return Math.ceil((ctx.currentTime+0.025)/barSeconds)*barSeconds;
  }
- async function startTrackLive(id){
+ async async function startTrackLive(id){
   if(!playing||!selected.has(id)||liveSources.has(id))return;
   const item=performers.querySelector('[data-id="'+id+'"]');
   const token=(item._joinToken||0)+1;item._joinToken=token;
