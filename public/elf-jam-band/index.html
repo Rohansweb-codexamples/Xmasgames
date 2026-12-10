@@ -94,7 +94,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  const scene=document.getElementById('scene'),play=document.getElementById('play');
  const status=document.getElementById('status'),stageState=document.getElementById('stageState');
  const fullscreenButton=document.getElementById('fullscreen');
- let ctx=null,master=null,compressor=null,playing=false,loading=false,sources=[],startAt=0;
+ let ctx=null,master=null,compressor=null,playing=false,loading=false,sources=[],liveSources=new Map(),startAt=0,currentPattern='a';
  const trumpetUrl='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/12799_3a4159238f15d676d5468eeafec329d3_undo_trumpet.mp3';
  let trumpetBuffer=null,trumpetTimer=null;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -121,8 +121,30 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  }
  function clearSources(){
   sources.forEach(s=>{try{s.stop()}catch(e){}});
-  sources=[];
+  sources=[];liveSources.clear();
   if(trumpetTimer){clearInterval(trumpetTimer);trumpetTimer=null;}
+ }
+ async function startTrackLive(id){
+  if(!playing||!selected.has(id)||liveSources.has(id))return;
+  try{
+   const buffer=await getBuffer(tracks[id][currentPattern]);
+   if(!playing||!selected.has(id)||liveSources.has(id))return;
+   const source=ctx.createBufferSource(),gain=ctx.createGain();
+   source.buffer=buffer;source.loop=true;source.playbackRate.value=1;
+   const now=ctx.currentTime,elapsed=Math.max(0,now-startAt),offset=elapsed%buffer.duration;
+   gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(tracks[id].gain,now+.12);
+   source.connect(gain);gain.connect(master);source.start(now+.02,offset);
+   liveSources.set(id,{source,gain,buffer});sources.push(source);
+   status.textContent=tracks[id].name+' joined while the band kept playing.';
+  }catch(error){status.textContent='Could not add '+tracks[id].name+' live: '+error.message;}
+ }
+ function removeTrackLive(id){
+  const active=liveSources.get(id);if(!active)return;
+  const now=ctx.currentTime;active.gain.gain.cancelScheduledValues(now);
+  active.gain.gain.setValueAtTime(active.gain.gain.value,now);
+  active.gain.gain.linearRampToValueAtTime(0,now+.08);
+  try{active.source.stop(now+.1);}catch(e){}
+  liveSources.delete(id);
  }
  async function start(){
   if(playing||loading)return;
@@ -131,7 +153,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
    await setupAudio();
    if(!selected.size)throw new Error('Choose at least one musician first.');
    const ids=[...selected];
-   const arrangementPattern=selected.size%2?'a':'b';
+   const arrangementPattern=selected.size%2?'a':'b';currentPattern=arrangementPattern;
    const loaded=await Promise.all(ids.map(async id=>[id,await getBuffer(tracks[id][arrangementPattern])]));
    // All loops begin at the same AudioContext time. Use the shared shortest loop
    // boundary so no instrument drifts away from the others.
@@ -139,11 +161,12 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
    startAt=ctx.currentTime+.35;
    const rate=1;
    loaded.forEach(([id,buffer])=>{
+    if(!selected.has(id))return;
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     source.buffer=buffer;source.loop=true;
     source.playbackRate.value=rate;gain.gain.value=tracks[id].gain;
     source.connect(gain);gain.connect(master);source.start(startAt);
-    sources.push(source);
+    sources.push(source);liveSources.set(id,{source,gain,buffer});
    });
    playing=true;
    play.textContent='Ⅱ STOP THE BAND';scene.classList.add('jamming');
@@ -170,11 +193,11 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
   const label=document.createElement('span');label.textContent=tracks[id].name;
   item.append(img,label);performers.append(item);
   item.addEventListener('click',()=>removePerformer(id));
-  refresh();if(playing){stop();start();}else status.textContent=tracks[id].name+' joined the band.';
+  refresh();if(playing){status.textContent=tracks[id].name+' joining without stopping the music…';addTrackLive(id);}else status.textContent=tracks[id].name+' joined the band.';
 }
 function removePerformer(id){
   selected.delete(id);const item=performers.querySelector('[data-id="'+id+'"]');if(item)item.remove();
-  refresh();if(playing){stop();start();}else status.textContent=tracks[id].name+' returned to the drawer.';
+  if(playing)removeTrackLive(id);refresh();status.textContent=tracks[id].name+' returned to the drawer.';
 }
 function refresh(){
   buttons.forEach(button=>button.classList.toggle('in-stage',selected.has(button.dataset.id)));
