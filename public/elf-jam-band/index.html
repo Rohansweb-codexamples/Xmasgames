@@ -17,8 +17,8 @@ header{text-align:center;padding:8px 0 14px}h1{font-size:clamp(34px,6vw,64px);le
 .mountains,.trees,.crowd,.stage-art{position:absolute;pointer-events:none}.mountains{inset:0;background:url('./google-assets/background-mountains.svg') center top/cover no-repeat;z-index:0}
 .trees{left:0;right:0;bottom:7%;height:62%;background:url('./google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
 .crowd{left:0;right:0;bottom:-2%;height:37%;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;z-index:5}.crowd-one{background-image:url('./google-assets/crowd1.svg')}.crowd-two{background-image:url('./google-assets/crowd2.svg');opacity:.5;animation:hop .7s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-5px)}}
-.stage-art{position:absolute;left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;pointer-events:none}.stage-back{z-index:2}.stage-front{z-index:4}
-.performers{position:absolute;z-index:3;left:8%;right:8%;top:38%;bottom:26%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:end;justify-items:center;gap:0 1%;pointer-events:none}
+.stage-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}.stage-back{z-index:2}.stage-front{z-index:4}
+.performers{position:absolute;z-index:3;left:18%;right:14%;top:20%;bottom:49%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:end;justify-items:center;gap:0 1%;pointer-events:none}
 .performer{width:100%;height:100%;min-width:0;max-width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;pointer-events:auto;cursor:grab;touch-action:none;animation:arrive .28s ease-out;border:0;background:transparent;padding:0}.performer:active{cursor:grabbing}.drag-ghost{position:fixed;z-index:99999;left:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#10283eef;border:1px solid #ffe18a;color:white;font-weight:900;pointer-events:none;will-change:transform}.drag-ghost img{width:44px;height:54px;object-fit:contain}
 .performer img{display:block;max-width:100%;width:auto;height:100%;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #00101c99);transform-origin:50% 100%;pointer-events:none}
 .performer.playing img{animation:bop .32s ease-in-out infinite alternate}@keyframes bop{to{transform:translateY(-7px) rotate(2deg)}}@keyframes arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
@@ -36,9 +36,9 @@ header{text-align:center;padding:8px 0 14px}h1{font-size:clamp(34px,6vw,64px);le
 .play{border:0;border-radius:30px;background:linear-gradient(135deg,#ffe18a,#f4ad43);color:#30200a;font-weight:900;padding:13px 22px;min-width:175px;box-shadow:0 5px 16px #0004}
 .action{background:#102d45;color:#f5e8c9;border:1px solid #ffffff48;border-radius:30px;padding:11px 15px;font-size:12px;font-weight:800}
 .status{text-align:center;color:#d8e8f7;font-size:12px;min-height:18px;margin:10px 0 0}.credit{text-align:center;color:#9fb6ca;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:900px}.credit a{color:#d5e8f8}
-body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,body.fullscreen .top,body.fullscreen .credit{display:none}body.fullscreen .scene{height:calc(100vh - 210px);max-height:none}body.fullscreen .performers{top:38%;bottom:26%;height:auto;left:5%;right:5%}body.fullscreen .drawer{margin:8px 0}body.fullscreen .track{min-height:86px}
+body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,body.fullscreen .top,body.fullscreen .credit{display:none}body.fullscreen .scene{height:calc(100vh - 210px);max-height:none}body.fullscreen .performers{top:20%;bottom:49%;height:auto;left:18%;right:14%}body.fullscreen .drawer{margin:8px 0}body.fullscreen .track{min-height:86px}
 @media(max-width:1050px){.mixer{grid-template-columns:repeat(6,minmax(0,1fr))}.track{min-height:90px}}
-@media(max-width:620px){.page{padding:10px 8px 18px}.scene{height:460px;max-height:none;min-height:380px;border-radius:14px}.performers{left:3%;right:3%;top:38%;bottom:26%;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}.performer{max-width:100%;}.performer img{max-width:100%;height:100%;max-height:100%}.performer span{font-size:8px}.mixer{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.track{min-height:84px}.track img{height:49px}.controls{gap:8px;padding:10px}.play{width:100%}.action{flex:1}.drawer-head small{font-size:10px}body.fullscreen .scene{height:calc(100vh - 255px)}body.fullscreen .performers{top:38%;bottom:26%;height:auto;left:3%;right:3%}}
+@media(max-width:620px){.page{padding:10px 8px 18px}.scene{height:460px;max-height:none;min-height:380px;border-radius:14px}.performers{left:18%;right:14%;top:20%;bottom:49%;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}.performer{max-width:100%;}.performer img{max-width:100%;height:100%;max-height:100%}.performer span{font-size:8px}.mixer{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.track{min-height:84px}.track img{height:49px}.controls{gap:8px;padding:10px}.play{width:100%}.action{flex:1}.drawer-head small{font-size:10px}body.fullscreen .scene{height:calc(100vh - 255px)}body.fullscreen .performers{top:20%;bottom:49%;height:auto;left:18%;right:14%}}
 </style>
 </head>
 <body>
@@ -215,7 +215,7 @@ document.addEventListener('pointerup',e=>{
  document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('fullscreen',!!document.fullscreenElement);fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'⛶ Fullscreen';});
  document.getElementById('random').addEventListener('click',()=>{
   if(playing)stop();
-  const ids=Object.keys(tracks).sort(()=>Math.random()-.5).slice(0,6+Math.floor(Math.random()*4));
+  const ids=Object.keys(tracks).sort(()=>Math.random()-.5).slice(0,6);
   selected.clear();performers.replaceChildren();ids.forEach(id=>addPerformer(id));refresh();
   if(playing){stop();start();}else status.textContent='A new band has been selected.';
  });
