@@ -266,7 +266,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
   const label=document.createElement('span');label.textContent=tracks[id].name;
   item.append(art,label);performers.append(item);
   item.addEventListener('click',()=>removePerformer(id));
-  refresh();if(playing){status.textContent=tracks[id].name+' joining at the next bar…';addTrackLive(id);}else status.textContent=tracks[id].name+' joined the band.';
+  refresh();if(playing){status.textContent=tracks[id].name+' joining at the next bar…';startTrackLive(id);}else status.textContent=tracks[id].name+' joined the band.';
 }
 function removePerformer(id){
   selected.delete(id);const item=performers.querySelector('[data-id="'+id+'"]');if(item)item.remove();
