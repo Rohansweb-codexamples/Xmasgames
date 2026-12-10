@@ -32,6 +32,7 @@ export default function App() {
   const mountRef = useRef(null)
   const worldRef = useRef(null)
   const audioRef = useRef(null)
+  const resumeVillageMusicRef = useRef(false)
   const [prompt, setPrompt] = useState(null)
   const [active, setActive] = useState(null)
   const [stars, setStars] = useState(0)
@@ -140,6 +141,25 @@ export default function App() {
   useEffect(() => {
     worldRef.current?.setPaused(!started || Boolean(active))
     if (active) setPrompt(null)
+  }, [active, started])
+
+  // Pause the village soundtrack while a station game is open. Only resume
+  // it on return if it was playing before the player entered the game.
+  useEffect(() => {
+    const audio = audioRef.current
+    if (active) {
+      resumeVillageMusicRef.current = Boolean(audio && !audio.paused)
+      if (audio && !audio.paused) {
+        audio.pause()
+        setMusicOn(false)
+      }
+      return
+    }
+
+    if (resumeVillageMusicRef.current && started && audio) {
+      resumeVillageMusicRef.current = false
+      audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+    }
   }, [active, started])
 
   useEffect(() => {
