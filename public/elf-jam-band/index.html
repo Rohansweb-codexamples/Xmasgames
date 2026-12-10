@@ -188,14 +188,14 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
   playing=false;clearSources();
   play.textContent='▶ START THE BAND';scene.classList.remove('jamming');
   stageState.textContent='BAND READY';
-  document.querySelectorAll('.elf-slot').forEach(el=>el.classList.remove('playing'));
+  document.querySelectorAll('.performer').forEach(el=>el.classList.remove('playing'));
   status.textContent='Band stopped.';
  }
  function addPerformer(id){
   if(selected.has(id))return;
   if(selected.size>=MAX_PERFORMERS){status.textContent='All six stage spaces are full! Remove an elf before adding another.';return;}
   selected.add(id);
-  const item=document.createElement('button');item.type='button';item.className='performer';item.dataset.id=id;
+  const item=document.createElement('button');item.type='button';item.className='performer'+(playing?' playing':'');item.dataset.id=id;
   item.setAttribute('aria-label','Return '+tracks[id].name+' to the drawer');
   const img=document.createElement('img');img.src=root+tracks[id].image;img.alt=tracks[id].name;
   const label=document.createElement('span');label.textContent=tracks[id].name;
