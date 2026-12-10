@@ -99,6 +99,8 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
   <button class="action" id="stopall">Clear stage</button>
   <button class="action" id="fullscreen">⛶ Fullscreen</button>
   <button class="action" id="trumpetAccent">Trumpet accent</button>
+  <button class="action" id="recordButton">● Record song</button>
+  <button class="action" id="downloadRecording" disabled>Download recording</button>
  </section>
  <p class="status" id="status" aria-live="polite">All eleven original music parts are ready. Mute any part you do not want.</p>
  <p class="credit">Original Google Santa Tracker Elf Jam Band artwork and instrument preview sounds, used under CC BY 4.0. Source: <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker Jam Band</a> and <a href="https://github.com/google/santa-tracker-web/tree/main/static/audio" target="_blank" rel="noreferrer">audio library</a>. Adapted for Rohan's Web with a new layout and synchronized loop mixer using the original L1/L2 instrument parts. The original Jam Band does not include a trumpet loop; a separate trumpet accent is provided from the Santa Tracker audio library. Source code licensed under Apache 2.0; image/audio assets credited to Google under CC BY 4.0. Not affiliated with or endorsed by Google.</p>
@@ -145,7 +147,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  const scene=document.getElementById('scene'),play=document.getElementById('play');
  const status=document.getElementById('status'),stageState=document.getElementById('stageState');
  const fullscreenButton=document.getElementById('fullscreen');
- let ctx=null,master=null,compressor=null,playing=false,loading=false,sources=[],liveSources=new Map(),startAt=0,currentPattern='a';
+ let ctx=null,master=null,compressor=null,recordDestination=null,mediaRecorder=null,recordedChunks=[],recordingBlob=null,recordingUrl=null,playing=false,loading=false,sources=[],liveSources=new Map(),startAt=0,currentPattern='a';
  const trumpetUrl='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/12799_3a4159238f15d676d5468eeafec329d3_undo_trumpet.mp3';
  let trumpetBuffer=null,trumpetTimer=null;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -167,6 +169,8 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
    compressor.attack.value=.004;compressor.release.value=.18;
    master=ctx.createGain();master.gain.value=.82;
    master.connect(compressor);compressor.connect(ctx.destination);
+   // Capture the complete mixed master output.
+   recordDestination=ctx.createMediaStreamDestination();compressor.connect(recordDestination);
   }
   await ctx.resume();
  }
@@ -319,6 +323,42 @@ document.addEventListener('pointerup',e=>{
   if(playing)stop();selected.clear();performers.replaceChildren();refresh();status.textContent='Stage cleared. Tap or drag musicians from the drawer.';
  });
 
+
+ // Record the complete band mix and export it as a downloadable audio file.
+ const recordButton=document.getElementById('recordButton');
+ const downloadButton=document.getElementById('downloadRecording');
+ function clearRecordingUrl(){if(recordingUrl){URL.revokeObjectURL(recordingUrl);recordingUrl=null;}}
+ recordButton.addEventListener('click',async()=>{
+  if(mediaRecorder&&mediaRecorder.state==='recording'){
+   mediaRecorder.stop();recordButton.textContent='● Record song';status.textContent='Finishing your recording…';return;
+  }
+  try{
+   await setupAudio();
+   if(!window.MediaRecorder)throw new Error('Audio recording is not supported in this browser.');
+   const mimeTypes=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+   const mimeType=mimeTypes.find(type=>MediaRecorder.isTypeSupported(type));
+   mediaRecorder=new MediaRecorder(recordDestination.stream,mimeType?{mimeType}:undefined);
+   recordedChunks=[];recordingBlob=null;clearRecordingUrl();downloadButton.disabled=true;
+   mediaRecorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)recordedChunks.push(event.data);});
+   mediaRecorder.addEventListener('stop',()=>{
+    const type=mediaRecorder.mimeType||'audio/webm';
+    recordingBlob=new Blob(recordedChunks,{type});recordingUrl=URL.createObjectURL(recordingBlob);
+    const extension=type.includes('ogg')?'ogg':'webm';
+    downloadButton.dataset.filename='elf-jam-band-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+extension;
+    downloadButton.disabled=!recordingBlob.size;
+    status.textContent=recordingBlob.size?'Recording ready. Download your song.':'No audio was captured. Play the band while recording.';
+   });
+   mediaRecorder.start(250);recordButton.textContent='■ Stop recording';
+   status.textContent=playing?'Recording the live band mix…':'Recording started. Start the band to capture your song.';
+  }catch(error){status.textContent='Could not start recording: '+error.message;}
+ });
+ downloadButton.addEventListener('click',()=>{
+  if(!recordingUrl||!recordingBlob)return;
+  const link=document.createElement('a');link.href=recordingUrl;
+  link.download=downloadButton.dataset.filename||'elf-jam-band.webm';
+  document.body.append(link);link.click();link.remove();
+ });
+ window.addEventListener('beforeunload',clearRecordingUrl);
  // The source Jam Band has no trumpet loop. This adds its actual Santa Tracker
  // trumpet sting as a timed accent, rather than pretending it is a full loop.
  const trumpetButton=document.getElementById('trumpetAccent');
