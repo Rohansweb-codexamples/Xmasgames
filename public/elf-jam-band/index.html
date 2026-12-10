@@ -19,7 +19,7 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
 .crowd{left:0;right:0;bottom:-2%;height:37%;background:url('google-assets/crowd1.svg') center bottom/auto 100% repeat-x;z-index:3}
 .stage-art{left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;z-index:2}
 .stage-glow{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 25%,#00172c38 100%)}
-.band{position:absolute;z-index:5;left:6%;right:6%;bottom:17%;height:66%;display:flex;align-items:flex-end;justify-content:space-around;gap:1%;pointer-events:none}
+.band{position:absolute;z-index:5;left:3%;right:3%;bottom:17%;height:66%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:end;gap:0;pointer-events:none}
 .elf-slot{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;transition:filter .2s,opacity .2s,transform .2s}
 .elf-slot.off{opacity:.42;filter:grayscale(.8);transform:translateY(10px)}
 .elf-slot img{height:100%;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 8px 6px #00101c88);transform-origin:50% 100%}
@@ -40,8 +40,8 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
 .random,.stopall{background:transparent;color:#e8f3ff;border:1px solid #ffffff4a;border-radius:30px;padding:11px 15px;cursor:pointer;font-size:12px;font-weight:800}
 .status{text-align:center;color:#d8e8f7;font-size:12px;min-height:18px;margin:10px 0 0}
 .credit{text-align:center;color:#9fb6ca;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:900px}.credit a{color:#d5e8f8}
-@media(max-width:800px){.mixer{grid-template-columns:repeat(3,minmax(0,1fr))}.scene{min-height:350px;aspect-ratio:4/3}.band{left:2%;right:2%;bottom:18%;height:59%}.stage-art{height:68%}.trees{bottom:8%;height:60%}}
-@media(max-width:520px){.page{padding:12px 9px 20px}.scene{min-height:300px;aspect-ratio:1/1.04;border-radius:13px}.band{left:0;right:0;bottom:19%;height:54%;gap:0}.elf-slot img{max-width:100%}.mixer{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track{padding:7px}.track img{width:27px;height:32px}.track .track-name{font-size:10px}.controls{gap:10px;padding:11px}.play{width:100%}.tempo{order:2;flex-basis:100%}.random,.stopall{flex:1}}
+@media(max-width:800px){.mixer{grid-template-columns:repeat(3,minmax(0,1fr))}.scene{min-height:390px;aspect-ratio:4/3}.band{left:2%;right:2%;bottom:16%;height:70%;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr;align-items:end}.elf-slot img{height:94%}.stage-art{height:68%}.trees{bottom:8%;height:60%}}
+@media(max-width:520px){.page{padding:12px 9px 20px}.scene{min-height:340px;aspect-ratio:1/1.04;border-radius:13px}.band{left:0;right:0;bottom:17%;height:68%;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr}.elf-slot img{max-width:100%;height:92%}.mixer{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track{padding:7px}.track img{width:27px;height:32px}.track .track-name{font-size:10px}.controls{gap:10px;padding:11px}.play{width:100%}.tempo{order:2;flex-basis:100%}.random,.stopall{flex:1}}
 </style>
 </head>
 <body>
@@ -52,11 +52,16 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
   <div class="mountains"></div><div class="trees"></div>
   <img class="stage-art" src="google-assets/stage.svg" alt="">
   <div class="band" id="band">
-   <div class="elf-slot" data-id="bass"><img src="google-assets/bass.svg" alt="Elf playing bass"></div>
-   <div class="elf-slot" data-id="drums"><img src="google-assets/drums.svg" alt="Elf playing drums"></div>
-   <div class="elf-slot" data-id="bell"><img src="google-assets/bell.svg" alt="Elf playing bells"></div>
-   <div class="elf-slot" data-id="guitar"><img src="google-assets/guitar.svg" alt="Elf playing guitar"></div>
-   <div class="elf-slot" data-id="synth"><img src="google-assets/synth.svg" alt="Elf playing keyboard"></div>
+   <div class="elf-slot" data-id="bass"><img src="google-assets/bass.svg" alt="Original Google Santa Tracker elf playing bass"></div>
+   <div class="elf-slot" data-id="drums"><img src="google-assets/drums.svg" alt="Original Google Santa Tracker elf playing drums"></div>
+   <div class="elf-slot" data-id="bell"><img src="google-assets/bell.svg" alt="Original Google Santa Tracker elf playing bells"></div>
+   <div class="elf-slot" data-id="guitar"><img src="google-assets/guitar.svg" alt="Original Google Santa Tracker elf playing guitar"></div>
+   <div class="elf-slot" data-id="synth"><img src="google-assets/synth.svg" alt="Original Google Santa Tracker elf playing synth"></div>
+   <div class="elf-slot off" data-id="sax"><img src="google-assets/sax.svg" alt="Original Google Santa Tracker elf playing saxophone"></div>
+   <div class="elf-slot off" data-id="boombox"><img src="google-assets/boombox.svg" alt="Original Google Santa Tracker elf with boombox"></div>
+   <div class="elf-slot off" data-id="rap"><img src="google-assets/rap.svg" alt="Original Google Santa Tracker rap elf"></div>
+   <div class="elf-slot off" data-id="tamb"><img src="google-assets/tamb.svg" alt="Original Google Santa Tracker elf playing tambourine"></div>
+   <div class="elf-slot off" data-id="xylo"><img src="google-assets/xylo.svg" alt="Original Google Santa Tracker elf playing xylophone"></div>
   </div>
   <div class="crowd"></div><div class="lights"></div>
   <div class="stage-caption"><span>THE NORTH POLE LIVE STAGE</span><span id="stageState">BAND READY</span></div>
