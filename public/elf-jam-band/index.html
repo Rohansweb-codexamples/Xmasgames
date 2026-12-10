@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark;--gold:#ffd66b;--cream:#fff5df}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#07172b;color:var(--cream)}
-body{background:radial-gradient(ellipse at 50% -10%,#315b76 0,#102c43 42%,#061326 100%);min-height:100vh}
+body{background:radial-gradient(ellipse at 18% 0%,#6d382d 0,transparent 34%),radial-gradient(ellipse at 85% 5%,#235344 0,transparent 38%),linear-gradient(145deg,#182a3a,#071626 60%,#1b172b);min-height:100vh}
 button{font:inherit;cursor:pointer}.page{max-width:1500px;margin:auto;padding:16px clamp(10px,3vw,34px) 26px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.18em;font-size:12px;color:#ffe4a0}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:30px;padding:9px 14px;font-size:13px}
 header{text-align:center;padding:8px 0 14px}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.055em;margin:4px 0;text-shadow:0 4px 0 #0006}.sub{color:#d8e8f4;margin:0;font-size:14px}
@@ -129,7 +129,8 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
    await setupAudio();
    if(!selected.size)throw new Error('Choose at least one musician first.');
    const ids=[...selected];
-   const loaded=await Promise.all(ids.map(async id=>[id,await getBuffer(tracks[id].a)]));
+   const arrangementPattern=selected.size%2?'a':'b';
+   const loaded=await Promise.all(ids.map(async id=>[id,await getBuffer(tracks[id][arrangementPattern])]));
    // All loops begin at the same AudioContext time. Use the shared shortest loop
    // boundary so no instrument drifts away from the others.
    if(loaded.some(([,buffer])=>!Number.isFinite(buffer.duration)||buffer.duration<.25))throw new Error('The instrument loops were not valid audio.');
@@ -187,6 +188,7 @@ scene.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.get
  fullscreenButton.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){status.textContent='Fullscreen is not available in this browser.';}});
  document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('fullscreen',!!document.fullscreenElement);fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'⛶ Fullscreen';});
  document.getElementById('random').addEventListener('click',()=>{
+  if(playing)stop();
   const ids=Object.keys(tracks).sort(()=>Math.random()-.5).slice(0,6+Math.floor(Math.random()*4));
   selected.clear();performers.replaceChildren();ids.forEach(id=>addPerformer(id));refresh();
   if(playing){stop();start();}else status.textContent='A new band has been selected.';
