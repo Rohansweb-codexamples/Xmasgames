@@ -16,11 +16,11 @@ header{text-align:center;padding:8px 0 14px}h1{font-size:clamp(34px,6vw,64px);le
 .scene{position:relative;isolation:isolate;width:100%;height:clamp(410px,55vw,680px);max-height:calc(100vh - 245px);min-height:400px;overflow:hidden;border-radius:22px;background:#163b57 url('./google-assets/background-mountains.svg') center top/cover no-repeat;box-shadow:0 22px 70px #0009;border:1px solid #ffffff55}
 .mountains,.trees,.crowd,.stage-art{position:absolute;pointer-events:none}.mountains{inset:0;background:url('./google-assets/background-mountains.svg') center top/cover no-repeat;z-index:0}
 .trees{left:0;right:0;bottom:7%;height:62%;background:url('./google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
-.crowd{left:0;right:0;bottom:-2%;height:37%;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;z-index:3}.crowd-one{background-image:url('./google-assets/crowd1.svg')}.crowd-two{background-image:url('./google-assets/crowd2.svg');opacity:.5;animation:hop .7s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-5px)}}
-.stage-art{left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;z-index:2}
-.performers{position:absolute;z-index:5;left:10%;right:10%;bottom:19.3%;height:43%;display:flex;flex-flow:row nowrap;align-items:flex-end;justify-content:center;gap:.25%;pointer-events:none}
-.performer{flex:1 1 0;width:0;max-width:9%;height:100%;min-width:0;display:flex;align-items:flex-end;justify-content:center;position:relative;pointer-events:auto;cursor:grab;touch-action:pan-y;animation:arrive .28s ease-out;border:0;background:transparent;padding:0}.performer:active{cursor:grabbing}.drag-ghost{position:fixed;z-index:99999;left:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#10283eef;border:1px solid #ffe18a;color:white;font-weight:900;pointer-events:none;will-change:transform}.drag-ghost img{width:44px;height:54px;object-fit:contain}
-.performer img{display:block;max-width:100%;width:auto;height:auto;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #00101c99);transform-origin:50% 100%;pointer-events:none}
+.crowd{left:0;right:0;bottom:-2%;height:37%;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;z-index:5}.crowd-one{background-image:url('./google-assets/crowd1.svg')}.crowd-two{background-image:url('./google-assets/crowd2.svg');opacity:.5;animation:hop .7s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-5px)}}
+.stage-art{position:absolute;left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;pointer-events:none}.stage-back{z-index:2}.stage-front{z-index:4}
+.performers{position:absolute;z-index:3;left:8%;right:8%;top:38%;bottom:26%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-items:end;justify-items:center;gap:0 1%;pointer-events:none}.performer:nth-child(-n+6){grid-row:2}.performer:nth-child(n+7){grid-row:1}
+.performer{width:100%;height:100%;min-width:0;max-width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;pointer-events:auto;cursor:grab;touch-action:none;animation:arrive .28s ease-out;border:0;background:transparent;padding:0}.performer:active{cursor:grabbing}.drag-ghost{position:fixed;z-index:99999;left:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#10283eef;border:1px solid #ffe18a;color:white;font-weight:900;pointer-events:none;will-change:transform}.drag-ghost img{width:44px;height:54px;object-fit:contain}
+.performer img{display:block;max-width:100%;width:auto;height:100%;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #00101c99);transform-origin:50% 100%;pointer-events:none}
 .performer.playing img{animation:bop .32s ease-in-out infinite alternate}@keyframes bop{to{transform:translateY(-7px) rotate(2deg)}}@keyframes arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 .performer span{position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.08em;background:#071a2bdc;padding:4px 7px;border-radius:20px;white-space:nowrap;color:#fff}
 .stage-empty{position:absolute;z-index:5;top:24%;left:0;right:0;text-align:center;color:#fff4d4;text-shadow:0 2px 8px #000;font-size:clamp(15px,2vw,22px);font-weight:900;letter-spacing:.08em;pointer-events:none}
@@ -29,7 +29,7 @@ header{text-align:center;padding:8px 0 14px}h1{font-size:clamp(34px,6vw,64px);le
 .drawer{margin:15px 0 12px;padding:13px 14px 15px;border:1px solid #ffffff36;border-radius:18px;background:linear-gradient(135deg,#132f45ed,#0b2035ed);box-shadow:0 12px 32px #0005}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.drawer-head strong{font-size:12px;letter-spacing:.15em;color:#ffe2a1}.drawer-head small{color:#c3d5e3;font-size:11px}
 .mixer{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px}
-.track{min-width:0;min-height:100px;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #ffffff2e;border-radius:13px;background:linear-gradient(180deg,#25445a,#10283e);padding:8px 4px;color:#fff;transition:transform .15s,border-color .15s,background .15s;touch-action:pan-y}
+.track{min-width:0;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #ffffff2e;border-radius:13px;background:linear-gradient(180deg,#25445a,#10283e);padding:8px 4px;color:#fff;transition:transform .15s,border-color .15s,background .15s;touch-action:none}
 .track:hover,.track:focus-visible{transform:translateY(-4px);border-color:var(--gold);background:linear-gradient(180deg,#456077,#19364c);outline:none}.track.in-stage{opacity:.3;filter:grayscale(1);border-style:dashed}
 .track img{width:100%;height:58px;object-fit:contain;flex:none;pointer-events:none}.track .track-name{font-size:9px;font-weight:900;letter-spacing:.04em;text-align:center;line-height:1.2}
 .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #ffffff30;border-radius:16px;background:#071a2edb;padding:12px 14px}
@@ -47,8 +47,9 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  <header><h1>Elf Jam Band</h1><p class="sub">Choose the original Santa Tracker elf musicians and build a proper little band.</p></header>
  <main class="scene" id="scene">
   <div class="mountains"></div><div class="trees"></div>
-  <img class="stage-art" src="./google-assets/stage.svg" alt="">
+  <img class="stage-art stage-back" src="./google-assets/stage.svg" alt="">
   <div class="performers" id="performers"></div>
+  <img class="stage-art stage-front" src="./google-assets/stage-front.svg" alt="">
   <div class="stage-empty" id="stageEmpty">DRAG YOUR ELVES HERE TO START THE SHOW</div>
   <div class="crowd crowd-one"></div><div class="crowd crowd-two"></div><div class="lights"></div>
   <div class="stage-caption"><span>THE NORTH POLE LIVE STAGE</span><span id="stageState">STAGE READY</span></div>
@@ -86,9 +87,9 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
   vox:{name:'Choir / voice',image:'voice.svg',a:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5455_3aba93f3f6c4051722d87c83cb761d83_Vox_L1.mp3',b:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5456_6330597dae3dd91019a2dae49e0aa13c_Vox_L2.mp3',gain:.34}
  };
  const selected=new Set();
- const MAX_PERFORMERS=Object.keys(tracks).length;
  const audioCache=new Map();
  const buttons=[...document.querySelectorAll('.track')];
+ const MAX_PERFORMERS=buttons.length;
  const performers=document.getElementById('performers'),stageEmpty=document.getElementById('stageEmpty');
  const scene=document.getElementById('scene'),play=document.getElementById('play');
  const status=document.getElementById('status'),stageState=document.getElementById('stageState');
