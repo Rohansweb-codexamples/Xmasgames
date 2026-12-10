@@ -12,9 +12,9 @@ body{background:radial-gradient(ellipse at 50% 0,#174a71 0,#08233e 54%,#041326 1
 button,input{font:inherit}.page{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,36px) 28px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.18em;font-size:12px;color:#bfe8ff}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:30px;padding:10px 15px;font-size:13px}
 header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);letter-spacing:-.055em;margin:4px 0 4px;text-shadow:0 4px 0 #0005}.sub{color:#d6e8f7;margin:0;font-size:14px}
-.scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/8.5;min-height:390px;max-height:720px;overflow:hidden;border-radius:20px;background:linear-gradient(#092d57 0%,#174e78 62%,#0b3152 100%);box-shadow:0 22px 70px #0009;border:1px solid #ffffff40}
+.scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/8.5;min-height:390px;max-height:720px;overflow:hidden;border-radius:20px;background:#123b60 url('./google-assets/background-mountains.svg') center top/cover no-repeat;box-shadow:0 22px 70px #0009;border:1px solid #ffffff40}
 .mountains,.trees,.crowd,.stage-art{position:absolute;pointer-events:none}
-.mountains{inset:0;background:url('./google-assets/background-mountains.svg') center top/100% auto no-repeat;z-index:0}
+.mountains{inset:0;background:url('./google-assets/background-mountains.svg') center top/cover no-repeat;z-index:0}
 .trees{left:0;right:0;bottom:7%;height:62%;background:url('./google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
 .crowd{left:0;right:0;bottom:-2%;height:37%;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;z-index:3}.crowd-one{background-image:url('./google-assets/crowd1.svg')}.crowd-two{background-image:url('./google-assets/crowd2.svg');opacity:.55;animation:crowdHop .65s ease-in-out infinite alternate}@keyframes crowdHop{to{transform:translateY(-5px)}}
 .stage-art{left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;z-index:2}
@@ -36,12 +36,12 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
 .track img{width:34px;height:38px;object-fit:contain;flex:none}.track .track-name{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track small{display:block;color:#bed1e2;font-size:9px;margin-top:2px}.lamp{width:8px;height:8px;border-radius:50%;background:#52677a;margin-left:auto;flex:none}.track[aria-pressed=true] .lamp{background:#ffdf70;box-shadow:0 0 10px #ffdf70}
 .controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid #ffffff30;border-radius:16px;background:#061a30;padding:14px 16px}
 .play{border:0;border-radius:30px;background:var(--gold);color:#30220a;font-weight:900;padding:13px 22px;cursor:pointer;min-width:170px}.play:disabled{opacity:.65;cursor:wait}
-.tempo{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:900;letter-spacing:.12em;color:#d9e8f5;flex:1;min-width:180px}.tempo input{flex:1;accent-color:var(--gold);min-width:70px}.bpm{color:var(--gold);min-width:56px;font-size:12px;letter-spacing:0}
+
 .random,.stopall{background:transparent;color:#e8f3ff;border:1px solid #ffffff4a;border-radius:30px;padding:11px 15px;cursor:pointer;font-size:12px;font-weight:800}
 .status{text-align:center;color:#d8e8f7;font-size:12px;min-height:18px;margin:10px 0 0}
 .credit{text-align:center;color:#9fb6ca;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:900px}.credit a{color:#d5e8f8}
 @media(max-width:800px){.mixer{grid-template-columns:repeat(3,minmax(0,1fr))}.scene{min-height:390px;aspect-ratio:4/3}.band{left:2%;right:2%;bottom:16%;height:70%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1fr 1fr;align-items:end}.elf-slot img{height:94%}.stage-art{height:68%}.trees{bottom:8%;height:60%}}
-@media(max-width:520px){.page{padding:12px 9px 20px}.scene{min-height:340px;aspect-ratio:1/1.04;border-radius:13px}.band{left:0;right:0;bottom:17%;height:68%;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr}.elf-slot img{max-width:100%;height:92%}.mixer{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track{padding:7px}.track img{width:27px;height:32px}.track .track-name{font-size:10px}.controls{gap:10px;padding:11px}.play{width:100%}.tempo{order:2;flex-basis:100%}.random,.stopall{flex:1}}
+@media(max-width:520px){.page{padding:12px 9px 20px}.scene{min-height:340px;aspect-ratio:1/1.04;border-radius:13px}.band{left:0;right:0;bottom:17%;height:68%;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr}.elf-slot img{max-width:100%;height:92%}.mixer{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track{padding:7px}.track img{width:27px;height:32px}.track .track-name{font-size:10px}.controls{gap:10px;padding:11px}.play{width:100%}.random,.stopall{flex:1}}
 </style>
 </head>
 <body>
@@ -62,7 +62,7 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
    <div class="elf-slot off" data-id="rap"><img src="./google-assets/rap.svg" alt="Original Google Santa Tracker rap elf"></div>
    <div class="elf-slot off" data-id="tamb"><img src="./google-assets/tamb.svg" alt="Original Google Santa Tracker elf playing tambourine"></div>
    <div class="elf-slot off" data-id="xylo"><img src="./google-assets/xylo.svg" alt="Original Google Santa Tracker elf playing xylophone"></div>
-     <div class="elf-slot" data-id="vox"><img src="./google-assets/rap.svg" alt="Original Santa Tracker elf representing the voice part"></div>
+     <div class="elf-slot" data-id="vox"><img src="./google-assets/voice.svg" alt="Microphone symbol for the voice and choir part"></div>
   </div>
   <div class="crowd crowd-one"></div><div class="crowd crowd-two"></div><div class="lights"></div>
   <div class="stage-caption"><span>THE NORTH POLE LIVE STAGE</span><span id="stageState">BAND READY</span></div>
@@ -78,12 +78,11 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
   <button class="track" data-id="boombox" aria-pressed="true"><img src="./google-assets/boombox.svg" alt=""><span><span class="track-name">BOOMBOX</span><small>Electronic</small></span><i class="lamp"></i></button>
   <button class="track" data-id="rap" aria-pressed="true"><img src="./google-assets/rap.svg" alt=""><span><span class="track-name">RAP</span><small>Vocal rhythm</small></span><i class="lamp"></i></button>
   <button class="track" data-id="tamb" aria-pressed="true"><img src="./google-assets/tamb.svg" alt=""><span><span class="track-name">TAMBOURINE</span><small>Percussion</small></span><i class="lamp"></i></button>
-  <button class="track" data-id="vox" aria-pressed="true"><img src="./google-assets/rap.svg" alt=""><span><span class="track-name">VOX / CHOIR</span><small>Voice loop</small></span><i class="lamp"></i></button>
+  <button class="track voice-track" data-id="vox" aria-pressed="true"><img src="./google-assets/voice.svg" alt="Microphone"><span><span class="track-name">VOX / CHOIR</span><small>Voice loop</small></span><i class="lamp"></i></button>
   <button class="track" data-id="xylo" aria-pressed="true"><img src="./google-assets/xylo.svg" alt=""><span><span class="track-name">XYLOPHONE</span><small>High notes</small></span><i class="lamp"></i></button>
  </section>
  <section class="controls">
   <button class="play" id="play">▶ START THE BAND</button>
-  <label class="tempo">TEMPO <input id="tempo" type="range" min="80" max="150" value="112"><span class="bpm" id="bpm">112 BPM</span></label>
   <button class="random" id="trumpetAccent">Trumpet accent</button>
   <button class="random" id="random">Random band</button>
   <button class="stopall" id="stopall">Clear band</button>
@@ -156,7 +155,7 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
    const loopLength=Math.min(...loaded.map(([,buffer])=>buffer.duration));
    if(!Number.isFinite(loopLength)||loopLength<.25)throw new Error('The instrument loops were not valid audio.');
    startAt=ctx.currentTime+.35;
-   const rate=Number(tempo.value)/120;
+   const rate=1;
    loaded.forEach(([id,buffer])=>{
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=loopLength;
@@ -199,13 +198,7 @@ header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);l
  document.getElementById('stopall').addEventListener('click',()=>{
   if(playing)stop();selected.clear();refresh();status.textContent='Stage cleared. Choose your musicians.';
  });
- tempo.addEventListener('input',()=>{
-  bpm.textContent=tempo.value+' BPM';
-  if(playing){
-   const rate=Number(tempo.value)/120;
-   sources.forEach(source=>source.playbackRate.setTargetAtTime(rate,ctx.currentTime,.03));
-  }
- });
+
  // The source Jam Band has no trumpet loop. This adds its actual Santa Tracker
  // trumpet sting as a timed accent, rather than pretending it is a full loop.
  const trumpetButton=document.getElementById('trumpetAccent');
