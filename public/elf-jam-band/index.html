@@ -18,7 +18,7 @@ header{text-align:center;padding:8px 0 14px}h1{font-size:clamp(34px,6vw,64px);le
 .trees{left:0;right:0;bottom:7%;height:62%;background:url('./google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
 .crowd{left:0;right:0;bottom:-2%;height:37%;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;z-index:5}.crowd-one{background-image:url('./google-assets/crowd1.svg')}.crowd-two{background-image:url('./google-assets/crowd2.svg');opacity:.5;animation:hop .7s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-5px)}}
 .stage-art{position:absolute;left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;pointer-events:none}.stage-back{z-index:2}.stage-front{z-index:4}
-.performers{position:absolute;z-index:3;left:8%;right:8%;top:38%;bottom:26%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-items:end;justify-items:center;gap:0 1%;pointer-events:none}.performer:nth-child(-n+6){grid-row:2}.performer:nth-child(n+7){grid-row:1}
+.performers{position:absolute;z-index:3;left:8%;right:8%;top:38%;bottom:26%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:end;justify-items:center;gap:0 1%;pointer-events:none}
 .performer{width:100%;height:100%;min-width:0;max-width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;pointer-events:auto;cursor:grab;touch-action:none;animation:arrive .28s ease-out;border:0;background:transparent;padding:0}.performer:active{cursor:grabbing}.drag-ghost{position:fixed;z-index:99999;left:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#10283eef;border:1px solid #ffe18a;color:white;font-weight:900;pointer-events:none;will-change:transform}.drag-ghost img{width:44px;height:54px;object-fit:contain}
 .performer img{display:block;max-width:100%;width:auto;height:100%;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #00101c99);transform-origin:50% 100%;pointer-events:none}
 .performer.playing img{animation:bop .32s ease-in-out infinite alternate}@keyframes bop{to{transform:translateY(-7px) rotate(2deg)}}@keyframes arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
@@ -89,7 +89,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  const selected=new Set();
  const audioCache=new Map();
  const buttons=[...document.querySelectorAll('.track')];
- const MAX_PERFORMERS=buttons.length;
+ const MAX_PERFORMERS=Math.min(6,buttons.length);
  const performers=document.getElementById('performers'),stageEmpty=document.getElementById('stageEmpty');
  const scene=document.getElementById('scene'),play=document.getElementById('play');
  const status=document.getElementById('status'),stageState=document.getElementById('stageState');
@@ -162,7 +162,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  }
  function addPerformer(id){
   if(selected.has(id))return;
-  if(selected.size>=MAX_PERFORMERS){status.textContent='The stage is full! Remove an elf before adding another.';return;}
+  if(selected.size>=MAX_PERFORMERS){status.textContent='All six stage spaces are full! Remove an elf before adding another.';return;}
   selected.add(id);
   const item=document.createElement('button');item.type='button';item.className='performer';item.dataset.id=id;
   item.setAttribute('aria-label','Return '+tracks[id].name+' to the drawer');
