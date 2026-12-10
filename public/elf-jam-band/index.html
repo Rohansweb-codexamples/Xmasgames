@@ -3,105 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10152b">
+<meta name="theme-color" content="#061b35">
 <title>Elf Jam Band | Rohan's Web Christmas</title>
 <style>
-:root{color-scheme:dark;--ink:#f8f5ed;--muted:#b8c4d8;--gold:#ffd36b;--panel:#18213b;--line:#ffffff20}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#10152b;color:var(--ink)}
-body{min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#31456b 0,#18233e 38%,#0d1225 78%);overflow-x:hidden}
-button,input{font:inherit}.page{max-width:1200px;margin:auto;padding:clamp(18px,4vw,42px)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:12px;letter-spacing:.2em;color:#b9d6f4;font-weight:800}.back{color:#dce8fa;text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:99px;font-size:13px}
-header{text-align:center;padding:30px 0 22px}h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-.06em;margin:8px 0 14px}.subtitle{color:var(--muted);font-size:clamp(14px,2vw,17px);margin:0}
-.stage{position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:28px;padding:clamp(18px,4vw,38px);background:linear-gradient(180deg,#24395bcc 0%,#1b2946df 48%,#17213a 100%),url('https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/background-trees.svg') center bottom/cover no-repeat;box-shadow:0 28px 80px #0006}.stage:after{content:'';position:absolute;inset:auto 0 0;height:88px;background:url('https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/crowd1.svg') center bottom/auto 100% repeat-x;opacity:.42;pointer-events:none}.stage>*{z-index:1}.google-prop{display:block;width:90px;height:65px;object-fit:contain;margin:-5px auto 4px;filter:drop-shadow(0 5px 7px #0006)}
-.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#fff2,transparent 58%),linear-gradient(90deg,transparent 10%,#fff1 50%,transparent 90%);pointer-events:none}
-.stage-lights{position:absolute;top:0;left:8%;right:8%;height:8px;background:linear-gradient(90deg,#ffcf68,#f58aa5,#8bd8ef,#b4e69c,#ffcf68);border-radius:0 0 9px 9px;box-shadow:0 0 25px #fff8}
-.band{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,20px);align-items:end;min-height:310px;padding-top:26px}
-.member{border:1px solid #ffffff20;border-radius:22px;background:#101a31a8;padding:14px 10px 16px;text-align:center;cursor:pointer;transition:.2s;min-width:0;color:inherit}
-.member:hover{transform:translateY(-5px);background:#263b5e}.member.active{border-color:var(--gold);box-shadow:0 0 0 2px #ffd36b33,0 12px 30px #0003;background:#31496c}
-.elf{height:145px;position:relative;margin:0 auto 8px;width:120px;max-width:100%}
-.ear{position:absolute;top:46px;width:30px;height:22px;background:#e9b99c;border:3px solid #a76d62;z-index:1}.ear.left{left:1px;clip-path:polygon(100% 0,0 50%,100% 100%)}.ear.right{right:1px;clip-path:polygon(0 0,100% 50%,0 100%)}
-.face{position:absolute;z-index:2;left:25px;top:22px;width:70px;height:78px;border-radius:45% 45% 48% 48%;background:linear-gradient(145deg,#f7d0ad,#d99c7e);border:3px solid #a76d62}
-.hair{position:absolute;z-index:3;left:23px;top:14px;width:74px;height:34px;background:#713d2d;border-radius:55% 55% 25% 25%;clip-path:polygon(0 65%,8% 15%,30% 25%,48% 0,67% 24%,94% 10%,100% 75%,78% 55%,61% 76%,43% 55%,23% 83%)}
-.eye{position:absolute;top:34px;width:6px;height:8px;border-radius:50%;background:#27354b}.eye.one{left:18px}.eye.two{right:18px}.smile{position:absolute;left:28px;top:52px;width:14px;height:8px;border-bottom:2px solid #9e514e;border-radius:0 0 50% 50%}
-.hat{position:absolute;z-index:4;left:28px;top:0;width:64px;height:34px;background:#c84450;border-radius:70% 70% 8px 8px;transform:rotate(-8deg);border-bottom:5px solid #f4eee1}.hat:after{content:"";position:absolute;right:-6px;top:-5px;width:16px;height:16px;background:#fff4e7;border-radius:50%}
-.body{position:absolute;z-index:1;left:22px;top:88px;width:76px;height:57px;border-radius:22px 22px 10px 10px;background:var(--coat);border:3px solid #ffffff40}.body:after{content:"";position:absolute;left:33px;top:0;height:52px;border-left:3px solid #ffffff66}
-.arm{position:absolute;z-index:0;top:98px;width:45px;height:13px;background:var(--coat);border:3px solid #ffffff40;border-radius:12px}.arm.l{left:0;transform:rotate(24deg)}.arm.r{right:0;transform:rotate(-24deg)}
-.instrument{font-weight:800;font-size:13px;margin:8px 0 4px}.role{font-size:11px;color:#b9c9df}.switch{display:inline-block;margin-top:10px;border-radius:99px;padding:5px 10px;background:#ffffff16;color:#cbd8eb;font-size:10px;font-weight:800;letter-spacing:.1em}.active .switch{background:var(--gold);color:#33260d}
-.stage-foot{position:relative;text-align:center;margin-top:24px;color:#c6d4e8;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin-top:20px;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:#111a30}
-.play{border:0;border-radius:99px;background:var(--gold);color:#2a210f;font-weight:900;padding:14px 24px;cursor:pointer;min-width:130px}.play:hover{filter:brightness(1.08)}
-.tempo{display:flex;align-items:center;gap:12px;color:#d6e1f1;font-size:13px}.tempo input{width:100%;accent-color:var(--gold)}.bpm{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:900;min-width:52px}
-.hint{text-align:center;color:#9fb0c9;font-size:12px;margin:16px 0 0}.credit{text-align:center;color:#8799b5;font-size:11px;margin:28px 0 4px}.credit a{color:#c7d9f1}
-@media(max-width:650px){.band{grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}.elf{height:130px}.controls{grid-template-columns:1fr;justify-items:stretch}.play{width:100%}.tempo{width:100%}.stage{padding:16px}.member{padding:10px 6px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{color-scheme:dark;--gold:#ffda65;--white:#fff8e9;--muted:#d5e4f4}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#06182d;color:var(--white)}
+body{background:radial-gradient(ellipse at 50% 0,#174a71 0,#08233e 54%,#041326 100%);min-height:100vh}
+button,input{font:inherit}.page{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,36px) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.18em;font-size:12px;color:#bfe8ff}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:30px;padding:10px 15px;font-size:13px}
+header{text-align:center;padding:10px 0 16px}h1{font-size:clamp(34px,6vw,66px);letter-spacing:-.055em;margin:4px 0 4px;text-shadow:0 4px 0 #0005}.sub{color:#d6e8f7;margin:0;font-size:14px}
+.scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/8.5;min-height:390px;max-height:720px;overflow:hidden;border-radius:20px;background:linear-gradient(#092d57 0%,#174e78 62%,#0b3152 100%);box-shadow:0 22px 70px #0009;border:1px solid #ffffff40}
+.mountains,.trees,.crowd,.stage-art{position:absolute;pointer-events:none}
+.mountains{inset:0;background:url('google-assets/background-mountains.svg') center top/100% auto no-repeat;z-index:0}
+.trees{left:0;right:0;bottom:7%;height:62%;background:url('google-assets/background-trees.svg') center bottom/100% auto no-repeat;z-index:1}
+.crowd{left:0;right:0;bottom:-2%;height:37%;background:url('google-assets/crowd1.svg') center bottom/auto 100% repeat-x;z-index:3}
+.stage-art{left:0;right:0;bottom:0;width:100%;height:76%;object-fit:contain;object-position:center bottom;z-index:2}
+.stage-glow{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 25%,#00172c38 100%)}
+.band{position:absolute;z-index:5;left:6%;right:6%;bottom:17%;height:66%;display:flex;align-items:flex-end;justify-content:space-around;gap:1%;pointer-events:none}
+.elf-slot{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;transition:filter .2s,opacity .2s,transform .2s}
+.elf-slot.off{opacity:.42;filter:grayscale(.8);transform:translateY(10px)}
+.elf-slot img{height:100%;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 8px 6px #00101c88);transform-origin:50% 100%}
+.elf-slot.playing img{animation:bop .32s ease-in-out infinite alternate}
+@keyframes bop{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+.stage-caption{position:absolute;z-index:7;top:12px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.stage-caption span{font-size:10px;letter-spacing:.17em;font-weight:900;color:#fff;text-shadow:0 2px 5px #001}
+.lights{position:absolute;z-index:6;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(110deg,transparent 20%,#ff386a22 38%,transparent 49%),linear-gradient(250deg,transparent 35%,#27d8ff22 53%,transparent 65%)}
+.scene.jamming .lights{opacity:1;animation:flash 2s linear infinite alternate}
+@keyframes flash{to{filter:hue-rotate(90deg);opacity:.8}}
+.mixer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}
+.track{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid #ffffff35;border-radius:12px;background:#0b2743;padding:9px 10px;color:#fff;cursor:pointer;text-align:left;transition:.15s}
+.track:hover{background:#174568}.track[aria-pressed=true]{border-color:var(--gold);background:#214a66;box-shadow:inset 0 0 0 1px #ffda6544}
+.track img{width:34px;height:38px;object-fit:contain;flex:none}.track .track-name{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track small{display:block;color:#bed1e2;font-size:9px;margin-top:2px}.lamp{width:8px;height:8px;border-radius:50%;background:#52677a;margin-left:auto;flex:none}.track[aria-pressed=true] .lamp{background:#ffdf70;box-shadow:0 0 10px #ffdf70}
+.controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid #ffffff30;border-radius:16px;background:#061a30;padding:14px 16px}
+.play{border:0;border-radius:30px;background:var(--gold);color:#30220a;font-weight:900;padding:13px 22px;cursor:pointer;min-width:170px}.play:disabled{opacity:.65;cursor:wait}
+.tempo{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:900;letter-spacing:.12em;color:#d9e8f5;flex:1;min-width:180px}.tempo input{flex:1;accent-color:var(--gold);min-width:70px}.bpm{color:var(--gold);min-width:56px;font-size:12px;letter-spacing:0}
+.random,.stopall{background:transparent;color:#e8f3ff;border:1px solid #ffffff4a;border-radius:30px;padding:11px 15px;cursor:pointer;font-size:12px;font-weight:800}
+.status{text-align:center;color:#d8e8f7;font-size:12px;min-height:18px;margin:10px 0 0}
+.credit{text-align:center;color:#9fb6ca;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:900px}.credit a{color:#d5e8f8}
+@media(max-width:800px){.mixer{grid-template-columns:repeat(3,minmax(0,1fr))}.scene{min-height:350px;aspect-ratio:4/3}.band{left:2%;right:2%;bottom:18%;height:59%}.stage-art{height:68%}.trees{bottom:8%;height:60%}}
+@media(max-width:520px){.page{padding:12px 9px 20px}.scene{min-height:300px;aspect-ratio:1/1.04;border-radius:13px}.band{left:0;right:0;bottom:19%;height:54%;gap:0}.elf-slot img{max-width:100%}.mixer{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track{padding:7px}.track img{width:27px;height:32px}.track .track-name{font-size:10px}.controls{gap:10px;padding:11px}.play{width:100%}.tempo{order:2;flex-basis:100%}.random,.stopall{flex:1}}
 </style>
 </head>
 <body>
 <div class="page">
  <div class="top"><div class="brand">ROHAN'S WEB · CHRISTMAS</div><a class="back" href="../../">Back to Snow Village</a></div>
- <header><div class="brand">THE NORTH POLE SOUND STAGE</div><h1>Elf Jam Band</h1><p class="subtitle">Build your own elf band. Pick the players, switch on the music and make some Christmas noise.</p></header>
- <main class="stage">
-  <div class="stage-lights"></div>
-  <section class="band" aria-label="Choose your elf musicians">
-   <button class="member active" data-id="bells" aria-pressed="true" style="--coat:#c84450"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair"></i><i class="hat"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker bell instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/bell.svg"><div class="instrument">JINGLE BELLS</div><div class="role">Pip · Percussion</div><span class="switch">ON</span></button>
-   <button class="member active" data-id="bass" aria-pressed="true" style="--coat:#287e70"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#b47a39"></i><i class="hat" style="background:#277d70"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker bass instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/bass.svg"><div class="instrument">BASS</div><div class="role">Merry · Low notes</div><span class="switch">ON</span></button>
-   <button class="member active" data-id="guitar" aria-pressed="true" style="--coat:#526cb4"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#e5d2a5"></i><i class="hat" style="background:#526cb4"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker guitar instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/guitar.svg"><div class="instrument">GUITAR</div><div class="role">Tinsel · Chords</div><span class="switch">ON</span></button>
-   <button class="member active" data-id="keys" aria-pressed="true" style="--coat:#a45b9c"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#49342f"></i><i class="hat" style="background:#a45b9c"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><img class="google-prop" alt="Google Santa Tracker synth instrument artwork" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/jamband/img/instruments/synth.svg"><div class="instrument">KEYBOARD</div><div class="role">Holly · Melody</div><span class="switch">ON</span></button>
-  </section>
-  <div class="stage-foot" id="status">All four elves are ready to play</div>
+ <header><h1>Elf Jam Band</h1><p class="sub">Choose the original Santa Tracker elf musicians and build a proper little band.</p></header>
+ <main class="scene" id="scene">
+  <div class="mountains"></div><div class="trees"></div>
+  <img class="stage-art" src="google-assets/stage.svg" alt="">
+  <div class="band" id="band">
+   <div class="elf-slot" data-id="bass"><img src="google-assets/bass.svg" alt="Elf playing bass"></div>
+   <div class="elf-slot" data-id="drums"><img src="google-assets/drums.svg" alt="Elf playing drums"></div>
+   <div class="elf-slot" data-id="bell"><img src="google-assets/bell.svg" alt="Elf playing bells"></div>
+   <div class="elf-slot" data-id="guitar"><img src="google-assets/guitar.svg" alt="Elf playing guitar"></div>
+   <div class="elf-slot" data-id="synth"><img src="google-assets/synth.svg" alt="Elf playing keyboard"></div>
+  </div>
+  <div class="crowd"></div><div class="lights"></div>
+  <div class="stage-caption"><span>THE NORTH POLE LIVE STAGE</span><span id="stageState">BAND READY</span></div>
+  <div class="stage-glow"></div>
  </main>
- <section class="controls" aria-label="Band controls">
-  <button class="play" id="play">▶ Start the band</button>
-  <label class="tempo">TEMPO <input id="tempo" type="range" min="70" max="160" value="112"><span class="bpm" id="bpm">112 BPM</span></label>
-  <button class="back" id="all">Select all elves</button>
+ <section class="mixer" id="mixer" aria-label="Choose musicians">
+  <button class="track" data-id="bass" aria-pressed="true"><img src="google-assets/bass.svg" alt=""><span><span class="track-name">BASS</span><small>Low groove</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="drums" aria-pressed="true"><img src="google-assets/drums.svg" alt=""><span><span class="track-name">DRUMS</span><small>Beat</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="bell" aria-pressed="true"><img src="google-assets/bell.svg" alt=""><span><span class="track-name">BELLS</span><small>Jingle rhythm</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="guitar" aria-pressed="true"><img src="google-assets/guitar.svg" alt=""><span><span class="track-name">GUITAR</span><small>Chords</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="synth" aria-pressed="true"><img src="google-assets/synth.svg" alt=""><span><span class="track-name">SYNTH</span><small>Melody</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="sax" aria-pressed="false"><img src="google-assets/sax.svg" alt=""><span><span class="track-name">SAX</span><small>Horn</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="boombox" aria-pressed="false"><img src="google-assets/boombox.svg" alt=""><span><span class="track-name">BOOMBOX</span><small>Electronic</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="rap" aria-pressed="false"><img src="google-assets/rap.svg" alt=""><span><span class="track-name">RAP</span><small>Vocal rhythm</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="tamb" aria-pressed="false"><img src="google-assets/tamb.svg" alt=""><span><span class="track-name">TAMBOURINE</span><small>Percussion</small></span><i class="lamp"></i></button>
+  <button class="track" data-id="xylo" aria-pressed="false"><img src="google-assets/xylo.svg" alt=""><span><span class="track-name">XYLOPHONE</span><small>High notes</small></span><i class="lamp"></i></button>
  </section>
- <p class="hint">Tap an elf to add or remove their part. Start the band to hear the loop. Works with your device speakers.</p>
- <p class="credit">Google Santa Tracker artwork and instrument preview sounds used under CC BY 4.0. Assets: <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker Elf Jam Band</a> and <a href="https://github.com/google/santa-tracker-web/tree/main/static/audio" target="_blank" rel="noreferrer">Santa Tracker audio library</a>. Changes: adapted artwork layout and integrated instrument preview samples into this original Rohan's Web game. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Not affiliated with or endorsed by Google.</p>
+ <section class="controls">
+  <button class="play" id="play">▶ START THE BAND</button>
+  <label class="tempo">TEMPO <input id="tempo" type="range" min="80" max="150" value="112"><span class="bpm" id="bpm">112 BPM</span></label>
+  <button class="random" id="random">Random band</button>
+  <button class="stopall" id="stopall">Clear band</button>
+ </section>
+ <p class="status" id="status" aria-live="polite">Five musicians are ready. Switch instruments on or off, then start the band.</p>
+ <p class="credit">Original Google Santa Tracker Elf Jam Band artwork and instrument preview sounds, used under CC BY 4.0. Source: <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker Jam Band</a> and <a href="https://github.com/google/santa-tracker-web/tree/main/static/audio" target="_blank" rel="noreferrer">audio library</a>. Adapted for Rohan's Web with a new layout and synchronized sample mixer. Source code licensed under Apache 2.0; image/audio assets credited to Google under CC BY 4.0. Not affiliated with or endorsed by Google.</p>
 </div>
 <script>
-(() => {
- const members=[...document.querySelectorAll('.member')], play=document.getElementById('play'), tempo=document.getElementById('tempo'), bpm=document.getElementById('bpm'), status=document.getElementById('status');
- const enabled=new Set(['bells','bass','guitar','keys']); let ctx=null,timer=null,step=0,isPlaying=false;
- const googleSamples={
-  bells:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5920_ec77087dec5a553a4fef213fd321e659_sfx_jamband_preview_bell.mp3',
+(()=>{
+ const audioFiles={
   bass:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5917_5b7c475b5ccde7db73bfa94b1336bdbc_sfx_jamband_preview_bass.mp3',
+  drums:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5921_c067d17732aeca46d2499092611b6b0f_sfx_jamband_preview_drums.mp3',
+  bell:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5920_ec77087dec5a553a4fef213fd321e659_sfx_jamband_preview_bell.mp3',
   guitar:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5925_1050289eb7dcebac5d0687829fe92d37_sfx_jamband_preview_guitar.mp3',
-  keys:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5916_bdd62a51f337d1d4338fad8aaec347c1_sfx_jamband_preview_synth.mp3'
+  synth:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5916_bdd62a51f337d1d4338fad8aaec347c1_sfx_jamband_preview_synth.mp3',
+  sax:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5918_96e220620f216bc332fb1f75f312e86a_sfx_jamband_preview_sax.mp3',
+  boombox:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5922_8b57a1ec30f25b6d21e5254a3657dfb8_sfx_jamband_preview_boombox.mp3',
+  rap:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5923_fee1e4bc51c3f85d7379f58ca4fb1029_sfx_jamband_preview_rap.mp3',
+  tamb:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5924_18297b1c4609118905fcc1050946aa0b_sfx_jamband_preview_tamb.mp3',
+  xylo:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/5919_24c656af90e576acd2719d1820fa7d13_sfx_jamband_preview_xylo.mp3'
  };
- function playGoogleSample(id){
-  const audio=new Audio(googleSamples[id]);audio.volume=id==='bass'?.75:.62;
-  audio.play().catch(()=>{status.textContent='Tap Start the band again if your browser blocked audio.'});
+ const patterns={bass:[0,8],drums:[0,4,8,12],bell:[2,6,10,14],guitar:[0,4,8,12],synth:[2,6,10,14],sax:[4,12],boombox:[0,8],rap:[4,12],tamb:[2,6,10,14],xylo:[1,5,9,13]};
+ const selected=new Set(['bass','drums','bell','guitar','synth']);
+ const buttons=[...document.querySelectorAll('.track')],slots=[...document.querySelectorAll('.elf-slot')];
+ const play=document.getElementById('play'),status=document.getElementById('status'),scene=document.getElementById('scene'),stageState=document.getElementById('stageState'),tempo=document.getElementById('tempo'),bpm=document.getElementById('bpm');
+ let ctx=null,master=null,buffers={},loading=null,playing=false,step=0,nextTime=0,clock=null,voices=[];
+ const stepDuration=()=>60/Number(tempo.value)/4;
+ async function loadSounds(){
+  if(loading)return loading;
+  loading=(async()=>{
+   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.82;master.connect(ctx.destination);}
+   const ids=[...selected];
+   const results=await Promise.all(ids.map(async id=>{
+    if(buffers[id])return true;
+    const response=await fetch(audioFiles[id]);
+    if(!response.ok)throw new Error('Could not load the '+id+' sound.');
+    buffers[id]=await ctx.decodeAudioData(await response.arrayBuffer());return true;
+   }));
+   return results;
+  })();
+  try{return await loading;}finally{loading=null;}
  }
- const patterns={
-  bells:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
-  bass:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
-  guitar:[1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0],
-  keys:[1,0,1,0,0,1,0,0,1,0,1,0,0,1,0,0]
- };
- function tone(freq,duration,type='sine',volume=.12,when=0){
-  if(!ctx)return;const now=ctx.currentTime+when,osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.03);
+ function schedule(id,when){
+  const buffer=buffers[id];if(!buffer)return;
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=buffer;gain.gain.value=({bass:.75,drums:.56,bell:.48,guitar:.58,synth:.5,sax:.5,boombox:.5,rap:.45,tamb:.42,xylo:.48})[id]||.5;
+  source.connect(gain);gain.connect(master);source.start(when);voices.push(source);
+  source.onended=()=>{voices=voices.filter(v=>v!==source)};
  }
- function noise(duration,volume=.08){
-  if(!ctx)return;const n=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,n,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);
-  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buffer;g.gain.value=volume;src.connect(g);g.connect(ctx.destination);src.start();
+ function scheduler(){
+  while(nextTime<ctx.currentTime+.12){
+   for(const id of selected){if(patterns[id].includes(step))schedule(id,nextTime);}
+   step=(step+1)%16;nextTime+=stepDuration();
+  }
  }
- function playPart(id){
-  const beat=step%16;playGoogleSample(id);
-  if(id==='bells'){tone(beat%4===0?1568:1318,.22,'sine',.08);tone(beat%4===0?2093:1760,.15,'sine',.035,.025)}
-  if(id==='bass'){const notes=[110,110,146.83,130.81];tone(notes[Math.floor(beat/4)],.28,'triangle',.16)}
-  if(id==='guitar'){const chords=[[196,246.94,293.66],[174.61,220,261.63],[146.83,185,220],[164.81,207.65,246.94]];chords[Math.floor(beat/4)].forEach((f,i)=>tone(f,.24,'triangle',.045,i*.012))}
-  if(id==='keys'){const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];tone(notes[Math.floor(beat/2)%8],.3,'sine',.08)}
+ async function start(){
+  if(playing)return;
+  play.disabled=true;status.textContent='Loading the original Google instrument sounds…';
+  try{
+   await loadSounds();await ctx.resume();
+   if(!selected.size){status.textContent='Choose at least one elf first.';return;}
+   playing=true;step=0;nextTime=ctx.currentTime+.08;scheduler();clock=setInterval(scheduler,25);
+   play.textContent='Ⅱ STOP THE BAND';scene.classList.add('jamming');stageState.textContent='NOW PLAYING';status.textContent='The instruments are synchronized and mixing together.';
+   slots.forEach(s=>s.classList.toggle('playing',selected.has(s.dataset.id)));
+  }catch(e){status.textContent=e.message+' Check your connection and try again.';}
+  finally{play.disabled=false;}
  }
- function tick(){for(const id of enabled){if(patterns[id][step])playPart(id)}if(enabled.has('bells')&&step%4===2)noise(.035,.018);step=(step+1)%16}
- function start(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();if(isPlaying)return;isPlaying=true;step=0;tick();timer=setInterval(tick,60000/Number(tempo.value)/4);play.textContent='Ⅱ Stop the band';status.textContent='The elves are jamming!'}
- function stop(){clearInterval(timer);timer=null;isPlaying=false;play.textContent='▶ Start the band';status.textContent=enabled.size?enabled.size+' elf parts selected':'Choose an elf to start your band'}
- function refresh(){members.forEach(el=>{const on=enabled.has(el.dataset.id);el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.querySelector('.switch').textContent=on?'ON':'OFF'});status.textContent=enabled.size+' of 4 elves selected'}
- members.forEach(el=>el.addEventListener('click',()=>{const id=el.dataset.id;if(enabled.has(id))enabled.delete(id);else enabled.add(id);refresh();if(isPlaying){stop();start()}else if(ctx){ctx.resume();if(enabled.has(id)){const old=step;playPart(id);step=old}}}));
- play.addEventListener('click',()=>isPlaying?stop():start());
- tempo.addEventListener('input',()=>{bpm.textContent=tempo.value+' BPM';if(isPlaying){clearInterval(timer);timer=setInterval(tick,60000/Number(tempo.value)/4)}});
- document.getElementById('all').addEventListener('click',()=>{['bells','bass','guitar','keys'].forEach(x=>enabled.add(x));refresh();if(isPlaying){stop();start()}});
+ function stop(){
+  playing=false;clearInterval(clock);clock=null;
+  voices.forEach(v=>{try{v.stop()}catch(e){}});voices=[];
+  if(master&&ctx)master.gain.setTargetAtTime(.0001,ctx.currentTime,.025);
+  if(ctx&&master){setTimeout(()=>{if(!playing&&master)master.gain.setTargetAtTime(.82,ctx.currentTime,.02)},100)}
+  play.textContent='▶ START THE BAND';scene.classList.remove('jamming');stageState.textContent='BAND READY';slots.forEach(s=>s.classList.remove('playing'));
+  status.textContent='Band stopped. Change the lineup and start again.';
+ }
+ function refresh(){
+  buttons.forEach(b=>{const on=selected.has(b.dataset.id);b.setAttribute('aria-pressed',String(on));});
+  slots.forEach(s=>{const on=selected.has(s.dataset.id);s.classList.toggle('off',!on);});
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.id;
+  if(selected.has(id))selected.delete(id);else selected.add(id);
+  refresh();
+  if(playing){stop();start();}
+  else status.textContent=selected.size+' instruments selected.';
+ }));
+ play.addEventListener('click',()=>playing?stop():start());
+ document.getElementById('random').addEventListener('click',()=>{
+  selected.clear();const ids=Object.keys(audioFiles).sort(()=>Math.random()-.5).slice(0,5+Math.floor(Math.random()*4));ids.forEach(id=>selected.add(id));refresh();if(playing){stop();start()}else status.textContent='A new band has been picked.';
+ });
+ document.getElementById('stopall').addEventListener('click',()=>{if(playing)stop();selected.clear();refresh();status.textContent='Stage cleared. Pick your musicians.';});
+ tempo.addEventListener('input',()=>{bpm.textContent=tempo.value+' BPM';});
  refresh();
 })();
 </script>
