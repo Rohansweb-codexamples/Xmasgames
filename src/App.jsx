@@ -10,6 +10,7 @@ import ToyDesigner from './games/ToyDesigner'
 import VillageBuilder from './games/VillageBuilder'
 import CandyCatch from './games/CandyCatch'
 import GumdropPairs from './games/GumdropPairs'
+import ElfJamBand from './games/ElfJamBand'
 import { addStars, loadStars } from './lib/storage'
 
 const MUSIC_URL = 'https://projects.rohansweb.co.uk/viacheslavstarostin-we-wish-you-a-merry-christmas-444573.mp3'
@@ -24,6 +25,7 @@ const GAMES = {
   builder: { Component: VillageBuilder },
   candycatch: { Component: CandyCatch },
   gumdrops: { Component: GumdropPairs },
+  jamband: { Component: ElfJamBand },
 }
 
 export default function App() {
