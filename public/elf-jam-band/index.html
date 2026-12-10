@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10152b">
+<title>Elf Jam Band | Rohan's Web Christmas</title>
+<style>
+:root{color-scheme:dark;--ink:#f8f5ed;--muted:#b8c4d8;--gold:#ffd36b;--panel:#18213b;--line:#ffffff20}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#10152b;color:var(--ink)}
+body{min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#31456b 0,#18233e 38%,#0d1225 78%);overflow-x:hidden}
+button,input{font:inherit}.page{max-width:1200px;margin:auto;padding:clamp(18px,4vw,42px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:12px;letter-spacing:.2em;color:#b9d6f4;font-weight:800}.back{color:#dce8fa;text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:99px;font-size:13px}
+header{text-align:center;padding:30px 0 22px}h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-.06em;margin:8px 0 14px}.subtitle{color:var(--muted);font-size:clamp(14px,2vw,17px);margin:0}
+.stage{position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:28px;padding:clamp(18px,4vw,38px);background:linear-gradient(180deg,#24395b 0%,#1b2946 48%,#17213a 100%);box-shadow:0 28px 80px #0006}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#fff2,transparent 58%),linear-gradient(90deg,transparent 10%,#fff1 50%,transparent 90%);pointer-events:none}
+.stage-lights{position:absolute;top:0;left:8%;right:8%;height:8px;background:linear-gradient(90deg,#ffcf68,#f58aa5,#8bd8ef,#b4e69c,#ffcf68);border-radius:0 0 9px 9px;box-shadow:0 0 25px #fff8}
+.band{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,20px);align-items:end;min-height:310px;padding-top:26px}
+.member{border:1px solid #ffffff20;border-radius:22px;background:#101a31a8;padding:14px 10px 16px;text-align:center;cursor:pointer;transition:.2s;min-width:0;color:inherit}
+.member:hover{transform:translateY(-5px);background:#263b5e}.member.active{border-color:var(--gold);box-shadow:0 0 0 2px #ffd36b33,0 12px 30px #0003;background:#31496c}
+.elf{height:145px;position:relative;margin:0 auto 8px;width:120px;max-width:100%}
+.ear{position:absolute;top:46px;width:30px;height:22px;background:#e9b99c;border:3px solid #a76d62;z-index:1}.ear.left{left:1px;clip-path:polygon(100% 0,0 50%,100% 100%)}.ear.right{right:1px;clip-path:polygon(0 0,100% 50%,0 100%)}
+.face{position:absolute;z-index:2;left:25px;top:22px;width:70px;height:78px;border-radius:45% 45% 48% 48%;background:linear-gradient(145deg,#f7d0ad,#d99c7e);border:3px solid #a76d62}
+.hair{position:absolute;z-index:3;left:23px;top:14px;width:74px;height:34px;background:#713d2d;border-radius:55% 55% 25% 25%;clip-path:polygon(0 65%,8% 15%,30% 25%,48% 0,67% 24%,94% 10%,100% 75%,78% 55%,61% 76%,43% 55%,23% 83%)}
+.eye{position:absolute;top:34px;width:6px;height:8px;border-radius:50%;background:#27354b}.eye.one{left:18px}.eye.two{right:18px}.smile{position:absolute;left:28px;top:52px;width:14px;height:8px;border-bottom:2px solid #9e514e;border-radius:0 0 50% 50%}
+.hat{position:absolute;z-index:4;left:28px;top:0;width:64px;height:34px;background:#c84450;border-radius:70% 70% 8px 8px;transform:rotate(-8deg);border-bottom:5px solid #f4eee1}.hat:after{content:"";position:absolute;right:-6px;top:-5px;width:16px;height:16px;background:#fff4e7;border-radius:50%}
+.body{position:absolute;z-index:1;left:22px;top:88px;width:76px;height:57px;border-radius:22px 22px 10px 10px;background:var(--coat);border:3px solid #ffffff40}.body:after{content:"";position:absolute;left:33px;top:0;height:52px;border-left:3px solid #ffffff66}
+.arm{position:absolute;z-index:0;top:98px;width:45px;height:13px;background:var(--coat);border:3px solid #ffffff40;border-radius:12px}.arm.l{left:0;transform:rotate(24deg)}.arm.r{right:0;transform:rotate(-24deg)}
+.instrument{font-weight:800;font-size:13px;margin:8px 0 4px}.role{font-size:11px;color:#b9c9df}.switch{display:inline-block;margin-top:10px;border-radius:99px;padding:5px 10px;background:#ffffff16;color:#cbd8eb;font-size:10px;font-weight:800;letter-spacing:.1em}.active .switch{background:var(--gold);color:#33260d}
+.stage-foot{position:relative;text-align:center;margin-top:24px;color:#c6d4e8;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin-top:20px;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:#111a30}
+.play{border:0;border-radius:99px;background:var(--gold);color:#2a210f;font-weight:900;padding:14px 24px;cursor:pointer;min-width:130px}.play:hover{filter:brightness(1.08)}
+.tempo{display:flex;align-items:center;gap:12px;color:#d6e1f1;font-size:13px}.tempo input{width:100%;accent-color:var(--gold)}.bpm{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:900;min-width:52px}
+.hint{text-align:center;color:#9fb0c9;font-size:12px;margin:16px 0 0}.credit{text-align:center;color:#8799b5;font-size:11px;margin:28px 0 4px}.credit a{color:#c7d9f1}
+@media(max-width:650px){.band{grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}.elf{height:130px}.controls{grid-template-columns:1fr;justify-items:stretch}.play{width:100%}.tempo{width:100%}.stage{padding:16px}.member{padding:10px 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+ <div class="top"><div class="brand">ROHAN'S WEB · CHRISTMAS</div><a class="back" href="../../">Back to Snow Village</a></div>
+ <header><div class="brand">THE NORTH POLE SOUND STAGE</div><h1>Elf Jam Band</h1><p class="subtitle">Build your own elf band. Pick the players, switch on the music and make some Christmas noise.</p></header>
+ <main class="stage">
+  <div class="stage-lights"></div>
+  <section class="band" aria-label="Choose your elf musicians">
+   <button class="member active" data-id="bells" aria-pressed="true" style="--coat:#c84450"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair"></i><i class="hat"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">JINGLE BELLS</div><div class="role">Pip · Percussion</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="bass" aria-pressed="true" style="--coat:#287e70"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#b47a39"></i><i class="hat" style="background:#277d70"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">BASS</div><div class="role">Merry · Low notes</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="guitar" aria-pressed="true" style="--coat:#526cb4"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#e5d2a5"></i><i class="hat" style="background:#526cb4"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">GUITAR</div><div class="role">Tinsel · Chords</div><span class="switch">ON</span></button>
+   <button class="member active" data-id="keys" aria-pressed="true" style="--coat:#a45b9c"><div class="elf"><i class="ear left"></i><i class="ear right"></i><i class="face"><i class="eye one"></i><i class="eye two"></i><i class="smile"></i></i><i class="hair" style="background:#49342f"></i><i class="hat" style="background:#a45b9c"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div><div class="instrument">KEYBOARD</div><div class="role">Holly · Melody</div><span class="switch">ON</span></button>
+  </section>
+  <div class="stage-foot" id="status">All four elves are ready to play</div>
+ </main>
+ <section class="controls" aria-label="Band controls">
+  <button class="play" id="play">▶ Start the band</button>
+  <label class="tempo">TEMPO <input id="tempo" type="range" min="70" max="160" value="112"><span class="bpm" id="bpm">112 BPM</span></label>
+  <button class="back" id="all">Select all elves</button>
+ </section>
+ <p class="hint">Tap an elf to add or remove their part. Start the band to hear the loop. Works with your device speakers.</p>
+ <p class="credit">Original Rohan's Web game and CSS elf artwork. Inspired by the festive elf-band idea in <a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/jamband" target="_blank" rel="noreferrer">Google Santa Tracker's Elf Jam Band</a>. Not affiliated with or endorsed by Google.</p>
+</div>
+<script>
+(() => {
+ const members=[...document.querySelectorAll('.member')], play=document.getElementById('play'), tempo=document.getElementById('tempo'), bpm=document.getElementById('bpm'), status=document.getElementById('status');
+ const enabled=new Set(['bells','bass','guitar','keys']); let ctx=null,timer=null,step=0,isPlaying=false;
+ const patterns={
+  bells:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+  bass:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
+  guitar:[1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0],
+  keys:[1,0,1,0,0,1,0,0,1,0,1,0,0,1,0,0]
+ };
+ function tone(freq,duration,type='sine',volume=.12,when=0){
+  if(!ctx)return;const now=ctx.currentTime+when,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.03);
+ }
+ function noise(duration,volume=.08){
+  if(!ctx)return;const n=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,n,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);
+  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buffer;g.gain.value=volume;src.connect(g);g.connect(ctx.destination);src.start();
+ }
+ function playPart(id){
+  const beat=step%16;
+  if(id==='bells'){tone(beat%4===0?1568:1318,.22,'sine',.08);tone(beat%4===0?2093:1760,.15,'sine',.035,.025)}
+  if(id==='bass'){const notes=[110,110,146.83,130.81];tone(notes[Math.floor(beat/4)],.28,'triangle',.16)}
+  if(id==='guitar'){const chords=[[196,246.94,293.66],[174.61,220,261.63],[146.83,185,220],[164.81,207.65,246.94]];chords[Math.floor(beat/4)].forEach((f,i)=>tone(f,.24,'triangle',.045,i*.012))}
+  if(id==='keys'){const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];tone(notes[Math.floor(beat/2)%8],.3,'sine',.08)}
+ }
+ function tick(){for(const id of enabled){if(patterns[id][step])playPart(id)}if(enabled.has('bells')&&step%4===2)noise(.035,.018);step=(step+1)%16}
+ function start(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();if(isPlaying)return;isPlaying=true;step=0;tick();timer=setInterval(tick,60000/Number(tempo.value)/4);play.textContent='Ⅱ Stop the band';status.textContent='The elves are jamming!'}
+ function stop(){clearInterval(timer);timer=null;isPlaying=false;play.textContent='▶ Start the band';status.textContent=enabled.size?enabled.size+' elf parts selected':'Choose an elf to start your band'}
+ function refresh(){members.forEach(el=>{const on=enabled.has(el.dataset.id);el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.querySelector('.switch').textContent=on?'ON':'OFF'});status.textContent=enabled.size+' of 4 elves selected'}
+ members.forEach(el=>el.addEventListener('click',()=>{const id=el.dataset.id;if(enabled.has(id))enabled.delete(id);else enabled.add(id);refresh();if(isPlaying){stop();start()}else if(ctx){ctx.resume();if(enabled.has(id)){const old=step;playPart(id);step=old}}}));
+ play.addEventListener('click',()=>isPlaying?stop():start());
+ tempo.addEventListener('input',()=>{bpm.textContent=tempo.value+' BPM';if(isPlaying){clearInterval(timer);timer=setInterval(tick,60000/Number(tempo.value)/4)}});
+ document.getElementById('all').addEventListener('click',()=>{['bells','bass','guitar','keys'].forEach(x=>enabled.add(x));refresh();if(isPlaying){stop();start()}});
+ refresh();
+})();
+</script>
+</body>
+</html>
