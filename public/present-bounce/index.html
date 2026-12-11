@@ -2,23 +2,114 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Present Bounce — Rohan's Web</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#174d76 0,#092744 48%,#06172d 100%);font-family:Arial,sans-serif;color:#fff;text-align:center}
-main{max-width:560px;padding:32px}
-h1{font-size:clamp(32px,6vw,56px);margin:0 0 12px}
-p{font-size:17px;line-height:1.55;color:#d7e9f6}
-small{color:#a9c6dc}
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+:root{--sky:#b9eaff;--blue:#168ac7;--navy:#12395d;--red:#e84b52;--gold:#ffcf52}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Nunito,Arial,sans-serif;background:#082947;color:#173956;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;background:linear-gradient(#c9efff 0%,#8bd2f5 55%,#e8f8ff 100%);position:relative}
+.top{height:66px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:linear-gradient(100deg,#fff 0%,#eaf8ff 55%,#fff 100%);box-shadow:0 4px 15px #164d7130;z-index:4}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:46px;height:46px;object-fit:contain}.brand strong{font:700 23px Fredoka;color:#123e64;letter-spacing:.2px}.stats{display:flex;gap:10px;align-items:center}.pill{background:#e3f5ff;border:2px solid #b6e4fb;border-radius:16px;padding:7px 13px;font-weight:900;color:#174e75}.pill b{color:#e64a52}
+.actions{display:flex;gap:8px}.btn{border:0;border-radius:14px;padding:10px 15px;font:900 13px Nunito;cursor:pointer;color:#fff;background:#168ac7;box-shadow:0 4px 0 #0d6697}.btn.red{background:#e84b52;box-shadow:0 4px 0 #b52f3d}.btn.gold{background:#f6b82e;color:#694509;box-shadow:0 4px 0 #cb8b18}.btn:active{transform:translateY(3px);box-shadow:none}
+#playfield{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(180deg,#a9e3ff 0%,#d9f4ff 65%,#f6fcff 100%)}
+.wall{position:absolute;inset:0 0 auto;height:42%;opacity:.5;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 105px,#62b8e5 106px 109px,transparent 110px 215px),repeating-linear-gradient(0deg,transparent 0 88px,#62b8e5 89px 92px,transparent 93px 180px)}
+.garland{position:absolute;top:0;left:0;width:100%;height:60px;pointer-events:none;opacity:.65;background:radial-gradient(circle at 8% 65%,#e74d54 0 5px,transparent 6px),radial-gradient(circle at 24% 40%,#ffc845 0 5px,transparent 6px),radial-gradient(circle at 43% 64%,#39a96b 0 5px,transparent 6px),radial-gradient(circle at 65% 38%,#e74d54 0 5px,transparent 6px),radial-gradient(circle at 85% 62%,#ffc845 0 5px,transparent 6px)}
+#game{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.bottom{height:104px;flex:none;background:linear-gradient(180deg,#fff 0%,#e8f7ff 100%);box-shadow:0 -5px 18px #164d7120;display:flex;align-items:center;justify-content:center;gap:16px;padding:9px 14px;z-index:3}
+.tools{display:flex;align-items:center;gap:12px}.tool{width:112px;height:76px;border:2px solid #b9e5f8;border-radius:17px;background:#f5fcff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;box-shadow:0 3px 0 #b1d9ec;user-select:none}.tool:active{cursor:grabbing;transform:translateY(2px);box-shadow:none}.tool svg{width:54px;height:38px}.tool span{font-size:12px;font-weight:900;color:#174b70}.tool em{font-style:normal;font-size:10px;color:#51809c}.hint{max-width:245px;font-size:12px;line-height:1.35;color:#527991;font-weight:800}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:8;background:#123e64;color:#fff;border-radius:24px;padding:10px 18px;font-weight:900;box-shadow:0 5px 18px #153e6040;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+#intro{position:absolute;inset:0;z-index:6;background:#0c3150cc;display:grid;place-items:center;padding:20px}#intro .panel{max-width:510px;text-align:center;background:#fff;border-radius:28px;padding:25px 30px;box-shadow:0 18px 55px #06253c66;border:5px solid #bdeaff}#intro h1{font:700 36px Fredoka;color:#0d5e92;margin:5px 0}#intro p{color:#54748b;line-height:1.5;font-weight:800}#intro .big{font-size:62px;line-height:1.2}#intro .btn{font-size:16px;padding:13px 24px;margin-top:8px}
+@media(max-width:650px){.top{height:58px;padding:6px 9px}.brand img{width:36px;height:36px}.brand strong{font-size:17px}.pill{padding:6px 8px;font-size:11px}.actions .btn{padding:8px 9px;font-size:11px}.bottom{height:91px;gap:7px;padding:6px}.tool{width:82px;height:70px}.hint{display:none}.tools{gap:7px}}
 </style>
 </head>
 <body>
-<main>
-<h1>Present Bounce</h1>
-<p>This is the local Rohan's Web game page. The Google Santa Tracker embed has been removed.</p>
-<small>The original game source and its assets still need to be installed here before gameplay can start.</small>
-</main>
+<div id="app">
+<header class="top">
+ <div class="brand"><img src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/presentbounce/img/logo.svg" alt=""><strong>Present Bounce</strong></div>
+ <div class="stats"><div class="pill">LEVEL <b id="level">1</b>/10</div><div class="pill">SCORE <b id="score">0</b></div></div>
+ <div class="actions"><button class="btn gold" id="sound">♫ SOUND ON</button><button class="btn" id="reset">↻ RESET</button><button class="btn red" id="back">← VILLAGE</button></div>
+</header>
+<main id="playfield"><div class="wall"></div><div class="garland"></div><canvas id="game"></canvas><div id="toast"></div></main>
+<footer class="bottom">
+ <div class="tools">
+  <div class="tool" draggable="true" data-tool="spring"><svg viewBox="0 0 80 48"><path d="M8 38h64" stroke="#6b9ab2" stroke-width="4" stroke-linecap="round"/><path d="M13 36l8-25 8 25 8-25 8 25 8-25 8 25 8-25" fill="none" stroke="#e34d58" stroke-width="5" stroke-linejoin="round"/><path d="M9 9h62" stroke="#8cc9e5" stroke-width="5" stroke-linecap="round"/></svg><span>SPRING</span><em id="spring-count">×2 available</em></div>
+  <div class="tool" draggable="true" data-tool="belt"><svg viewBox="0 0 80 48"><rect x="5" y="13" width="70" height="24" rx="7" fill="#e4a23b" stroke="#9d6421" stroke-width="3"/><path d="M15 18l10 14m4-14l10 14m4-14l10 14m4-14l10 14" stroke="#fff1b7" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="25" r="4" fill="#8b5a25"/><circle cx="68" cy="25" r="4" fill="#8b5a25"/></svg><span>CONVEYOR</span><em id="belt-count">×2 available</em></div>
+ </div>
+ <div class="hint">Drag a spring or conveyor onto the play area. Tap a placed tool to rotate it. Then press <b>DROP PRESENT</b>.</div>
+ <button class="btn red" id="drop">▶ DROP PRESENT</button>
+ <button class="btn gold" id="next" style="display:none">NEXT LEVEL →</button>
+</footer>
+<div id="toast"></div>
+<div id="intro"><div class="panel"><div class="big">🎁</div><h1>Present Bounce!</h1><p>Help Santa's present reach the target pot. Drag springs and conveyor belts into the workshop, rotate them with a tap, then drop the present and watch it bounce!</p><button class="btn" id="start">LET'S PLAY</button></div></div>
+</div>
+<audio id="music" preload="auto" loop src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3"></audio>
+<audio id="bounce-sfx" preload="auto" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8178_f915ee669f202d441addc6315e4d3868_pb_change_direction.mp3"></audio>
+<audio id="win-sfx" preload="auto" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8176_3f1c9941f43b0be593beac5680b274da_pb_fallout.mp3"></audio>
+<script>
+(()=> {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),field=document.getElementById('playfield');
+const $=id=>document.getElementById(id);
+const RAW='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/presentbounce/img/';
+const art={mouse:new Image(),pipe:new Image(),target:new Image(),tray:new Image()};art.mouse.src=RAW+'mouse.svg';art.pipe.src=RAW+'pipe-part.svg';art.target.src=RAW+'target-part.svg';art.tray.src=RAW+'tray_lg_top.svg';
+const levels=[
+ {start:[.17,.16],goal:[.82,.84],beams:[[.50,.40,0,.25],[.35,.75,-.12,.30]],springs:0,belts:1},
+ {start:[.15,.15],goal:[.82,.84],beams:[[.45,.30,.38,.25],[.67,.57,-.3,.26],[.25,.72,.1,.24]],springs:1,belts:2},
+ {start:[.78,.15],goal:[.18,.84],beams:[[.65,.35,-.35,.28],[.40,.58,.25,.28],[.70,.72,-.15,.24]],springs:2,belts:1},
+ {start:[.16,.16],goal:[.82,.84],beams:[[.34,.42,.45,.27],[.62,.55,-.42,.27],[.48,.78,0,.32]],springs:2,belts:2},
+ {start:[.82,.15],goal:[.18,.84],beams:[[.68,.33,-.4,.27],[.42,.48,.42,.25],[.65,.72,.35,.28],[.28,.65,-.2,.22]],springs:2,belts:2},
+ {start:[.16,.15],goal:[.82,.84],beams:[[.42,.35,.25,.26],[.65,.45,-.4,.26],[.38,.68,-.3,.25]],springs:3,belts:2},
+ {start:[.82,.16],goal:[.18,.84],beams:[[.63,.30,.4,.27],[.37,.46,-.4,.28],[.60,.68,.2,.26],[.27,.72,-.3,.23]],springs:3,belts:2},
+ {start:[.16,.16],goal:[.82,.84],beams:[[.38,.30,-.4,.27],[.65,.45,.4,.27],[.36,.67,.4,.26],[.68,.76,-.3,.22]],springs:3,belts:3},
+ {start:[.82,.15],goal:[.18,.84],beams:[[.66,.28,-.3,.26],[.42,.42,.4,.27],[.63,.60,-.4,.26],[.28,.76,.3,.26]],springs:3,belts:3},
+ {start:[.16,.15],goal:[.82,.84],beams:[[.36,.28,.4,.26],[.65,.40,-.4,.27],[.38,.56,-.3,.27],[.65,.72,.4,.26]],springs:4,belts:3}
+];
+let W=1000,H=620,scale=1,level=0,score=0,tools=[],ball=null,running=false,won=false,drag=null,sound=true,raf=0,last=0;
+function resize(){const r=field.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
+new ResizeObserver(resize).observe(field);
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function cfg(){return levels[level]}
+function reset(){cancelAnimationFrame(raf);running=false;won=false;ball=null;tools=[];const c=cfg();$('level').textContent=level+1;$('score').textContent=score;$('spring-count').textContent='×'+c.springs+' available';$('belt-count').textContent='×'+c.belts+' available';$('drop').style.display='';$('next').style.display='none';draw()}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+function addTool(type,x,y){const count=tools.filter(t=>t.type===type).length,limit=type==='spring'?cfg().springs:cfg().belts;if(count>=limit){toast('No more '+type+'s available!');return}tools.push({type,x,y,a:0,w:type==='spring'?76:112,h:type==='spring'?28:30});updateCounts();draw()}
+function updateCounts(){$('spring-count').textContent='×'+Math.max(0,cfg().springs-tools.filter(t=>t.type==='spring').length)+' available';$('belt-count').textContent='×'+Math.max(0,cfg().belts-tools.filter(t=>t.type==='belt').length)+' available'}
+document.querySelectorAll('.tool').forEach(el=>{el.addEventListener('dragstart',e=>{drag=el.dataset.tool;e.dataTransfer.setData('text/plain',drag)});el.addEventListener('click',()=>{const t=el.dataset.tool;addTool(t,W*.5,H*.62)})});
+canvas.addEventListener('dragover',e=>e.preventDefault());canvas.addEventListener('drop',e=>{e.preventDefault();const p=pos(e),t=e.dataTransfer.getData('text/plain')||drag;if(t)addTool(t,p.x,p.y);drag=null});
+canvas.addEventListener('pointerdown',e=>{const p=pos(e);for(let i=tools.length-1;i>=0;i--){const t=tools[i];if(Math.hypot(p.x-t.x,p.y-t.y)<Math.max(t.w,t.h)*.7){t.a+=Math.PI/4;draw();return}}});
+function startBall(){if(running)return;const c=cfg();ball={x:c.start[0]*W,y:c.start[1]*H,vx:0,vy:0,r:24,rot:0};running=true;won=false;$('drop').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(loop);if(sound){$('music').volume=.3;$('music').play().catch(()=>{})}}
+function loop(now){if(!running)return;const dt=Math.min(.032,(now-last)/1000);last=now;step(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+function step(dt){if(!ball)return;ball.vy+=650*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=.999;ball.rot+=ball.vx*dt*.02;
+const c=cfg(),goal={x:c.goal[0]*W,y:c.goal[1]*H};
+for(const b of c.beams){const x=b[0]*W,y=b[1]*H,a=b[2],len=b[3]*W;collideSegment(x-len/2*Math.cos(a),y-len/2*Math.sin(a),x+len/2*Math.cos(a),y+len/2*Math.sin(a),.9)}
+for(const t of tools){const dx=Math.cos(t.a),dy=Math.sin(t.a),len=t.w;collideSegment(t.x-dx*len/2,t.y-dy*len/2,t.x+dx*len/2,t.y+dy*len/2,t.type==='spring'?1.18:.88);if(t.type==='belt'&&Math.hypot(ball.x-t.x,ball.y-t.y)<90)ball.vx+=Math.cos(t.a)*55*dt}
+if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)*.65}if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx)*.65}if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*.55}
+if(Math.hypot(ball.x-goal.x,ball.y-goal.y)<54){running=false;won=true;score+=100+Math.max(0,Math.round((650-ball.y)/5));$('score').textContent=score;$('drop').style.display='none';$('next').style.display='';$('music').pause();if(sound){$('win-sfx').currentTime=0;$('win-sfx').play().catch(()=>{})}toast('Lovely bounce! Present delivered!');return}
+if(ball.y>H+70||Math.abs(ball.x)>W+80){running=false;$('drop').textContent='↻ TRY AGAIN';$('music').pause();toast('Oops! Try moving your tools and drop again.')}
+}
+function collideSegment(x1,y1,x2,y2,bounce){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;if(!l)return;let u=((ball.x-x1)*dx+(ball.y-y1)*dy)/l;u=Math.max(0,Math.min(1,u));const px=x1+u*dx,py=y1+u*dy,nx=ball.x-px,ny=ball.y-py,d=Math.hypot(nx,ny);if(d<ball.r+7&&d>0){const ux=nx/d,uy=ny/d;ball.x=px+ux*(ball.r+8);ball.y=py+uy*(ball.r+8);const v=ball.vx*ux+ball.vy*uy;if(v<0){ball.vx-=(1+bounce)*v*ux;ball.vy-=(1+bounce)*v*uy;if(sound){const s=$('bounce-sfx');s.currentTime=0;s.volume=.18;s.play().catch(()=>{})}}}}
+function draw(){ctx.clearRect(0,0,W,H);const c=cfg();
+ctx.save();ctx.strokeStyle='#53b6e3';ctx.lineWidth=5;ctx.globalAlpha=.55;for(let x=0;x<W;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();
+ctx.fillStyle='#f8fdff';ctx.fillRect(0,H-20,W,20);ctx.fillStyle='#91cde7';ctx.fillRect(0,H-22,W,5);
+c.beams.forEach(b=>beam(b[0]*W,b[1]*H,b[2],b[3]*W));
+const g={x:c.goal[0]*W,y:c.goal[1]*H};drawPot(g.x,g.y);
+const st={x:c.start[0]*W,y:c.start[1]*H};drawDropper(st.x,st.y);
+tools.forEach(t=>{ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);if(t.type==='spring'){ctx.fillStyle='#e5f7ff';ctx.fillRect(-t.w/2,-t.h/2,t.w,t.h);ctx.strokeStyle='#e44855';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-t.w/2+4,0);for(let x=-t.w/2+4;x<t.w/2;x+=10)ctx.lineTo(x+5,(Math.round((x+t.w/2)/10)%2? -1:1)*10);ctx.lineTo(t.w/2-4,0);ctx.stroke();ctx.strokeStyle='#6a9db9';ctx.lineWidth=4;ctx.strokeRect(-t.w/2,-t.h/2,t.w,t.h)}else{ctx.fillStyle='#d88e32';roundRect(-t.w/2,-12,t.w,24,7);ctx.fill();ctx.strokeStyle='#fff0bd';ctx.lineWidth=4;for(let x=-t.w/2+10;x<t.w/2-4;x+=15){ctx.beginPath();ctx.moveTo(x,-7);ctx.lineTo(x+10,7);ctx.stroke()}ctx.strokeStyle='#85521d';ctx.lineWidth=3;ctx.strokeRect(-t.w/2,-12,t.w,24)}ctx.restore()});
+if(ball)drawPresent(ball.x,ball.y,ball.rot);
+ctx.fillStyle='#174e72';ctx.font='900 17px Nunito';ctx.fillText('DROP THE PRESENT',st.x-73,st.y-53);ctx.fillText('SANTA’S POT',g.x-53,g.y+76);
+}
+function beam(x,y,a,len){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.shadowColor='#33708b55';ctx.shadowBlur=8;ctx.fillStyle='#fff';roundRect(-len/2,-10,len,20,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#36a6d5';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#e84b52';ctx.lineWidth=4;for(let x=-len/2+8;x<len/2;x+=22){ctx.beginPath();ctx.moveTo(x,-8);ctx.lineTo(x+14,8);ctx.stroke()}ctx.restore()}
+function drawDropper(x,y){ctx.save();ctx.fillStyle='#e84b52';roundRect(x-22,y-36,44,13,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-5,y-23,10,23);ctx.fillStyle='#e84b52';ctx.beginPath();ctx.moveTo(x-12,y-3);ctx.lineTo(x+12,y-3);ctx.lineTo(x,y+12);ctx.fill();ctx.restore()}
+function drawPot(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#d94449';ctx.beginPath();ctx.moveTo(-38,-22);ctx.lineTo(38,-22);ctx.lineTo(29,24);ctx.quadraticCurveTo(0,42,-29,24);ctx.closePath();ctx.fill();ctx.strokeStyle='#a82e37';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#ffd45c';ctx.fillRect(-42,-28,84,12);ctx.fillStyle='#fff2b8';ctx.fillRect(-8,-20,16,40);ctx.fillRect(-25,-4,50,9);ctx.restore()}
+function drawPresent(x,y,r){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.shadowColor='#28526b55';ctx.shadowBlur=9;ctx.fillStyle='#e74750';roundRect(-21,-19,42,38,5);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffd45b';ctx.fillRect(-4,-19,8,38);ctx.fillRect(-21,-4,42,8);ctx.strokeStyle='#ffd45b';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(-7,-22,8,6,-.5,0,Math.PI*2);ctx.ellipse(7,-22,8,6,.5,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+$('start').onclick=()=>{$('intro').style.display='none';startBall()};
+$('drop').onclick=()=>{if(running){running=false;cancelAnimationFrame(raf);$('drop').textContent='▶ RESUME';$('music').pause()}else if(ball&&ball.y<H+70){running=true;last=performance.now();raf=requestAnimationFrame(loop);$('drop').textContent='Ⅱ PAUSE';if(sound)$('music').play().catch(()=>{})}else{startBall()}};
+$('reset').onclick=()=>{reset();$('drop').textContent='▶ DROP PRESENT';toast('Level reset')};
+$('next').onclick=()=>{level=(level+1)%levels.length;reset();toast('Level '+(level+1)+' — ready!')};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ SOUND ON':'♫ SOUND OFF';if(!sound)$('music').pause();else if(running)$('music').play().catch(()=>{})};
+$('back').onclick=()=>{if(window.parent!==window){window.parent.postMessage({type:'PRESENT_BOUNCE_CLOSE'},'*')}else location.href='/';};
+reset();resize();
+})();
+</script>
 </body>
 </html>
