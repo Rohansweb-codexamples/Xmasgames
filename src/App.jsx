@@ -20,13 +20,17 @@ const VILLAGE_MUSIC = [
 
 const GAME_MUSIC = {
   tree: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
-  sleigh: '/santa-audio/13628_f0db4b8dd9272a0a98f1a414cb6f5e9b_music_game_hurryup_r2.mp3',
+  sleigh: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
   snowball: '/santa-audio/10439_074aeed2b4feb9b73bafdf705ffb2156_wrapbattle_110_loop.mp3',
   match: '/santa-audio/14779_1a5908255de69f38e185128a176851ae_st_snowboxmusic_r2_2400ms.mp3',
   snowman: '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
   toy: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
   builder: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
-  presentbounce: '/santa-audio/14939_7d4b808ae3492135b903589c3e7adecf_buildandbolt_music_hurryup_2.mp3',
+  presentbounce: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
+}
+
+const HURRY_UP_MUSIC = {
+  sleigh: '/santa-audio/13628_f0db4b8dd9272a0a98f1a414cb6f5e9b_music_game_hurryup_r2.mp3',
 }
 
 const GAMES = {
@@ -56,6 +60,7 @@ export default function App() {
   const worldRef = useRef(null)
   const audioRef = useRef(null)
   const gameAudioRef = useRef(null)
+  const hurryUpPlayedRef = useRef(false)
   const resumeVillageMusicRef = useRef(false)
   const villageTrackRef = useRef(0)
   const [prompt, setPrompt] = useState(null)
@@ -161,6 +166,26 @@ export default function App() {
     }
   }, [active])
 
+  const playHurryUp = useCallback(() => {
+    const audio = gameAudioRef.current
+    const hurryTrack = active ? HURRY_UP_MUSIC[active] : null
+    if (!audio || !hurryTrack || audio.paused || hurryUpPlayedRef.current) return
+    hurryUpPlayedRef.current = true
+    audio.pause()
+    audio.src = hurryTrack
+    audio.loop = false
+    audio.currentTime = 0
+    audio.onended = () => {
+      if (gameAudioRef.current !== audio || !active) return
+      audio.onended = null
+      audio.src = GAME_MUSIC[active] || GAME_MUSIC.tree
+      audio.loop = true
+      audio.currentTime = 0
+      audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+    }
+    audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+  }, [active])
+
   const toggleFullscreen = useCallback(async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -198,6 +223,8 @@ export default function App() {
     const villageAudio = audioRef.current
     const gameAudio = gameAudioRef.current
     if (active) {
+      hurryUpPlayedRef.current = false
+      if (gameAudio) { gameAudio.onended = null; gameAudio.loop = true }
       const shouldPlay = Boolean(villageAudio && !villageAudio.paused)
       resumeVillageMusicRef.current = shouldPlay
       if (villageAudio && !villageAudio.paused) villageAudio.pause()
@@ -298,6 +325,7 @@ export default function App() {
           key={active}
           onClose={() => openGame(null)}
           onFinish={finish}
+          onHurryUp={playHurryUp}
         />
       )}
     </>
