@@ -966,6 +966,46 @@ body {
   animation-duration: 36s;
   animation-direction: reverse;
 }
+.welcome-art {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.welcome-art img { position:absolute; display:block; height:auto; object-fit:contain; }
+.welcome-village-sky {
+  width:min(100vw, 1500px); max-height:100%; left:50%; top:50%;
+  transform:translate(-50%,-48%); opacity:.5;
+  filter:saturate(.9) brightness(.78);
+}
+.welcome-village-mid {
+  width:min(112vw, 1700px); max-width:none; left:50%; bottom:-13%;
+  transform:translateX(-50%); opacity:.9;
+  filter:drop-shadow(0 -12px 28px rgba(4,15,35,.18));
+}
+.welcome-village-front {
+  width:min(110vw, 1650px); max-width:none; left:50%; bottom:-22%;
+  transform:translateX(-50%); opacity:.88;
+}
+.welcome-sleigh {
+  width:clamp(150px, 21vw, 300px); right:8%; top:11%;
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.3));
+  animation:welcomeSleighFloat 5s ease-in-out infinite;
+}
+.welcome-screen::before,.welcome-screen::after { z-index:0; }
+@keyframes welcomeSleighFloat { 50% { transform:translate(-14px,10px) rotate(-3deg); } }
+@media(max-width:700px) {
+  .welcome-village-sky { width:170vw; max-width:none; top:52%; }
+  .welcome-village-mid { width:175vw; bottom:-5%; }
+  .welcome-village-front { width:165vw; bottom:-11%; }
+  .welcome-sleigh { width:clamp(120px,38vw,190px); right:2%; top:9%; }
+  .welcome-content { margin-top:-7vh; }
+  .welcome-emblem { margin:15px auto 13px; width:66px; height:66px; }
+  .welcome-content p { margin:13px 0 22px; }
+}
+@media(prefers-reduced-motion:reduce) { .welcome-sleigh { animation:none; } }
+
 .welcome-content {
   position: relative;
   z-index: 1;
