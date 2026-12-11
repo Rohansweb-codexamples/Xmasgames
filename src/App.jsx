@@ -92,7 +92,7 @@ export default function App() {
     let fullscreenPromise = Promise.resolve()
 
     if (audio) {
-      audio.volume = 0.3
+      audio.volume = 0.5
       musicPromise = audio.play()
     }
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
