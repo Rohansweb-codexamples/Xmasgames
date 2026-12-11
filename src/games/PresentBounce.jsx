@@ -1,19 +1,11 @@
-import { useState } from 'react'
-
-const GOOGLE_PRESENT_BOUNCE = 'https://santatracker.google.com/presentbounce.html'
-
 export default function PresentBounce({ onClose }) {
-  const [loaded, setLoaded] = useState(false)
-
   return (
     <div className="game-overlay present-bounce-overlay" style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#071a36' }}>
       <iframe
-        title="Google Santa Tracker Present Bounce"
-        src={GOOGLE_PRESENT_BOUNCE}
-        onLoad={() => setLoaded(true)}
+        title="Rohan's Web Present Bounce"
+        src="/present-bounce/"
         allow="autoplay; fullscreen; gamepad"
         allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
         style={{ width: '100%', height: '100%', border: 0, display: 'block', background: '#071a36' }}
       />
       <button
@@ -29,11 +21,6 @@ export default function PresentBounce({ onClose }) {
       >
         ← BACK TO VILLAGE
       </button>
-      {!loaded && (
-        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff', font: '700 18px Roboto, Arial, sans-serif', pointerEvents: 'none' }}>
-          Loading Google Santa Tracker Present Bounce…
-        </div>
-      )}
     </div>
   )
 }
