@@ -1,0 +1,9 @@
+Google Santa Tracker audio credits
+
+The music files in this folder are sourced from:
+https://github.com/google/santa-tracker-web/tree/main/static/audio
+
+The Google Santa Tracker repository states that its audio assets are licensed under CC-BY.
+Please see the upstream repository README and LICENSE for the applicable attribution terms.
+
+This is an independent fan project and is not affiliated with Google.
