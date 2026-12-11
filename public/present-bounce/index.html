@@ -17,7 +17,7 @@
 .garland{position:absolute;top:0;left:0;width:100%;height:60px;pointer-events:none;opacity:.65;background:radial-gradient(circle at 8% 65%,#e74d54 0 5px,transparent 6px),radial-gradient(circle at 24% 40%,#ffc845 0 5px,transparent 6px),radial-gradient(circle at 43% 64%,#39a96b 0 5px,transparent 6px),radial-gradient(circle at 65% 38%,#e74d54 0 5px,transparent 6px),radial-gradient(circle at 85% 62%,#ffc845 0 5px,transparent 6px)}
 #game{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .bottom{height:104px;flex:none;background:linear-gradient(180deg,#fff 0%,#e8f7ff 100%);box-shadow:0 -5px 18px #164d7120;display:flex;align-items:center;justify-content:center;gap:16px;padding:9px 14px;z-index:3}
-.tools{display:flex;align-items:center;gap:12px}.tool{width:112px;height:76px;border:2px solid #b9e5f8;border-radius:17px;background:#f5fcff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;box-shadow:0 3px 0 #b1d9ec;user-select:none}.tool:active{cursor:grabbing;transform:translateY(2px);box-shadow:none}.tool svg{width:54px;height:38px}.tool span{font-size:12px;font-weight:900;color:#174b70}.tool em{font-style:normal;font-size:10px;color:#51809c}.hint{max-width:245px;font-size:12px;line-height:1.35;color:#527991;font-weight:800}
+.tools{display:flex;align-items:center;gap:12px}.tool{width:112px;height:76px;border:2px solid #b9e5f8;border-radius:17px;background:#f5fcff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;box-shadow:0 3px 0 #b1d9ec;user-select:none}.tool:active{cursor:grabbing;transform:translateY(2px);box-shadow:none}.tool img{width:64px;height:42px;object-fit:contain;pointer-events:none}.tool span{font-size:12px;font-weight:900;color:#174b70}.tool em{font-style:normal;font-size:10px;color:#51809c}.hint{max-width:245px;font-size:12px;line-height:1.35;color:#527991;font-weight:800}
 #toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:8;background:#123e64;color:#fff;border-radius:24px;padding:10px 18px;font-weight:900;box-shadow:0 5px 18px #153e6040;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
 #intro{position:absolute;inset:0;z-index:6;background:#0c3150cc;display:grid;place-items:center;padding:20px}#intro .panel{max-width:510px;text-align:center;background:#fff;border-radius:28px;padding:25px 30px;box-shadow:0 18px 55px #06253c66;border:5px solid #bdeaff}#intro h1{font:700 36px Fredoka;color:#0d5e92;margin:5px 0}#intro p{color:#54748b;line-height:1.5;font-weight:800}#intro .big{font-size:62px;line-height:1.2}#intro .btn{font-size:16px;padding:13px 24px;margin-top:8px}
 @media(max-width:650px){.top{height:58px;padding:6px 9px}.brand img{width:36px;height:36px}.brand strong{font-size:17px}.pill{padding:6px 8px;font-size:11px}.actions .btn{padding:8px 9px;font-size:11px}.bottom{height:91px;gap:7px;padding:6px}.tool{width:82px;height:70px}.hint{display:none}.tools{gap:7px}}
@@ -33,8 +33,8 @@
 <main id="playfield"><div class="wall"></div><div class="garland"></div><canvas id="game"></canvas><div id="toast"></div></main>
 <footer class="bottom">
  <div class="tools">
-  <div class="tool" draggable="true" data-tool="spring"><svg viewBox="0 0 80 48"><path d="M8 38h64" stroke="#6b9ab2" stroke-width="4" stroke-linecap="round"/><path d="M13 36l8-25 8 25 8-25 8 25 8-25 8 25 8-25" fill="none" stroke="#e34d58" stroke-width="5" stroke-linejoin="round"/><path d="M9 9h62" stroke="#8cc9e5" stroke-width="5" stroke-linecap="round"/></svg><span>SPRING</span><em id="spring-count">×2 available</em></div>
-  <div class="tool" draggable="true" data-tool="belt"><svg viewBox="0 0 80 48"><rect x="5" y="13" width="70" height="24" rx="7" fill="#e4a23b" stroke="#9d6421" stroke-width="3"/><path d="M15 18l10 14m4-14l10 14m4-14l10 14m4-14l10 14" stroke="#fff1b7" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="25" r="4" fill="#8b5a25"/><circle cx="68" cy="25" r="4" fill="#8b5a25"/></svg><span>CONVEYOR</span><em id="belt-count">×2 available</em></div>
+  <div class="tool" data-tool="spring"><img src="/present-bounce/google-spring.svg" alt="Google spring"><span>SPRING</span><em id="spring-count">×2 available</em></div>
+  <div class="tool" data-tool="belt"><img src="/present-bounce/google-conveyor.svg" alt="Google conveyor"><span>CONVEYOR</span><em id="belt-count">×2 available</em></div>
  </div>
  <div class="hint">Drag a spring or conveyor onto the play area. Tap a placed tool to rotate it. Then press <b>DROP PRESENT</b>.</div>
  <button class="btn red" id="drop">▶ DROP PRESENT</button>
@@ -73,7 +73,13 @@ function reset(){cancelAnimationFrame(raf);running=false;won=false;ball=null;too
 function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function addTool(type,x,y){const count=tools.filter(t=>t.type===type).length,limit=type==='spring'?cfg().springs:cfg().belts;if(count>=limit){toast('No more '+type+'s available!');return}tools.push({type,x,y,a:0,w:type==='spring'?76:112,h:type==='spring'?28:30});updateCounts();draw()}
 function updateCounts(){$('spring-count').textContent='×'+Math.max(0,cfg().springs-tools.filter(t=>t.type==='spring').length)+' available';$('belt-count').textContent='×'+Math.max(0,cfg().belts-tools.filter(t=>t.type==='belt').length)+' available'}
-document.querySelectorAll('.tool').forEach(el=>{el.addEventListener('dragstart',e=>{drag=el.dataset.tool;e.dataTransfer.setData('text/plain',drag)});el.addEventListener('click',()=>{const t=el.dataset.tool;addTool(t,W*.5,H*.62)})});
+let paletteDrag=null, dragGhost=null;
+document.querySelectorAll('.tool').forEach(el=>{
+ el.addEventListener('pointerdown',e=>{e.preventDefault();paletteDrag=el.dataset.tool;el.setPointerCapture(e.pointerId);el.style.opacity='.55';dragGhost={type:paletteDrag,x:0,y:0};toast('Drag onto the workshop');});
+ el.addEventListener('pointermove',e=>{if(!paletteDrag)return;dragGhost.x=e.clientX;dragGhost.y=e.clientY;});
+ el.addEventListener('pointerup',e=>{if(!paletteDrag)return;const r=field.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;if(inside){const p=pos(e);addTool(paletteDrag,p.x,p.y)}else toast('Drop the piece inside the workshop');paletteDrag=null;dragGhost=null;el.style.opacity='';});
+ el.addEventListener('pointercancel',()=>{paletteDrag=null;dragGhost=null;el.style.opacity='';});
+});
 canvas.addEventListener('dragover',e=>e.preventDefault());canvas.addEventListener('drop',e=>{e.preventDefault();const p=pos(e),t=e.dataTransfer.getData('text/plain')||drag;if(t)addTool(t,p.x,p.y);drag=null});
 canvas.addEventListener('pointerdown',e=>{const p=pos(e);for(let i=tools.length-1;i>=0;i--){const t=tools[i];if(Math.hypot(p.x-t.x,p.y-t.y)<Math.max(t.w,t.h)*.7){t.a+=Math.PI/4;draw();return}}});
 function startMusic(){if(!sound)return;const m=$('music');m.loop=true;m.volume=.32;if(m.paused)m.play().catch(()=>{toast('Tap SOUND ON to start the music')})}
@@ -94,7 +100,7 @@ if(art.tray.complete&&art.tray.naturalWidth){ctx.drawImage(art.tray,Math.max(0,W
 c.beams.forEach(b=>beam(b[0]*W,b[1]*H,b[2],b[3]*W));
 const g={x:c.goal[0]*W,y:c.goal[1]*H};drawPot(g.x,g.y);
 const st={x:c.start[0]*W,y:c.start[1]*H};drawDropper(st.x,st.y);
-tools.forEach(t=>{ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);if(t.type==='spring'){if(art.spring.complete&&art.spring.naturalWidth)ctx.drawImage(art.spring,-t.w/2,-42,t.w,84);else{ctx.fillStyle='#e5f7ff';ctx.fillRect(-t.w/2,-t.h/2,t.w,t.h)}}else{if(art.conveyor.complete&&art.conveyor.naturalWidth)ctx.drawImage(art.conveyor,-t.w/2,-t.h/2,t.w,t.h);else{ctx.fillStyle='#d88e32';roundRect(-t.w/2,-12,t.w,24,7);ctx.fill()}}ctx.restore()});
+tools.forEach(t=>{ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);if(t.type==='spring'){if(art.spring.complete&&art.spring.naturalWidth)ctx.drawImage(art.spring,-t.w/2,-t.h/2,t.w,t.h*2.1);else{ctx.fillStyle='#e5f7ff';ctx.fillRect(-t.w/2,-t.h/2,t.w,t.h)}}else{if(art.conveyor.complete&&art.conveyor.naturalWidth)ctx.drawImage(art.conveyor,-t.w/2,-t.h,t.w,t.h*2);else{ctx.fillStyle='#d88e32';roundRect(-t.w/2,-12,t.w,24,7);ctx.fill()}}ctx.restore()});
 if(ball)drawPresent(ball.x,ball.y,ball.rot);
 ctx.fillStyle='#174e72';ctx.font='900 17px Nunito';ctx.fillText('DROP THE PRESENT',st.x-73,st.y-53);ctx.fillText('SANTA’S POT',g.x-53,g.y+76);
 }
