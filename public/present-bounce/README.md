@@ -5,7 +5,9 @@ Present Bounce now runs as a local Rohans Web game at `/present-bounce/`. It doe
 The standalone page includes:
 - A responsive workshop playfield and ten puzzle layouts inspired by the original Present Bounce level designs.
 - Draggable springs and conveyor belts, tap-to-rotate placement, a falling present, bounce physics, scoring, reset and next-level controls.
-- Original Google Santa Tracker Present Bounce logo artwork and original Present Bounce music and sound effects, loaded as individual assets (not as an embedded game).
+- Original Google Santa Tracker Present Bounce logo, pipe, target and tray artwork, loaded as individual assets (not as an embedded game).
+- Original Google Present Bounce background music, set to loop continuously after the player presses Let's Play. It continues during pauses, failed attempts and level transitions; it stops only when sound is switched off or the player leaves the game.
+- Original Google Present Bounce bounce and level-complete sound effects.
 
 ## Original source and attribution
 
