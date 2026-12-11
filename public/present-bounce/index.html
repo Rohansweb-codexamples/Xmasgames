@@ -1,91 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Present Bounce</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Present Bounce — Google Santa Tracker</title>
 <style>
-:root{color-scheme:dark;font-family:Roboto,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071a36;color:#fff;touch-action:none}
-#app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,#1a5782 0,#0a2747 48%,#06172d 100%)}
-header{height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:8px 18px;background:#09233c;border-bottom:3px solid #25a9df;box-shadow:0 4px 18px #00101e88;z-index:2}
-header img{width:48px;height:48px;object-fit:contain}h1{font-size:clamp(18px,3vw,27px);letter-spacing:1.5px;margin:0;font-weight:900}#level{margin-left:auto;font-weight:800;color:#b9eaff;font-size:14px}
-#back{border:0;border-radius:22px;background:#e4483f;color:#fff;font-weight:800;padding:10px 16px;cursor:pointer}
-main{min-height:0;flex:1;display:flex;flex-direction:column;padding:12px;gap:10px}
-#board-wrap{position:relative;flex:1;min-height:0;border:4px solid #38b9e9;border-radius:18px;overflow:hidden;background:#d7efff url('https://raw.githubusercontent.com/google/santa-tracker-web/main/prod/images/og/presentbounce.png') center/cover no-repeat;box-shadow:0 8px 28px #00101e99}
-#board-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#e4f6ff24,#07182b35);pointer-events:none}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#toolbar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;min-height:74px}
-.tool,.action{border:2px solid #8bd9f7;border-radius:15px;background:#12486b;color:white;padding:10px 15px;font-weight:800;min-width:92px;cursor:pointer;box-shadow:0 4px 0 #082b46;touch-action:manipulation}
-.tool[aria-pressed=true]{background:#f3b82f;color:#35240b;border-color:#fff0a5;transform:translateY(-2px)}
-.action{background:#e3443d;border-color:#ffaaa0;min-width:110px}.action.secondary{background:#176b55;border-color:#8ce7c3}
-#hint{font-size:12px;color:#c5e8fa;text-align:center;min-height:16px}
-@media(max-width:620px){header{height:54px;padding:5px 9px;gap:8px}header img{width:38px;height:38px}#back{padding:8px 10px;font-size:12px}main{padding:7px;gap:6px}#toolbar{gap:6px;min-height:94px}.tool,.action{min-width:0;padding:9px 11px;font-size:12px;border-radius:12px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071a36;font-family:Roboto,Arial,sans-serif}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#071a36}
+#back{position:absolute;z-index:5;top:12px;left:12px;border:2px solid white;border-radius:24px;padding:10px 17px;color:white;background:#d9433c;font:700 14px Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 3px 12px #00101e88}
 </style>
 </head>
 <body>
-<div id="app">
-<header><img src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/presentbounce/img/logo.svg" alt=""><h1>PRESENT BOUNCE</h1><div id="level">LEVEL 1 / 10</div><button id="back">BACK</button></header>
-<main><div id="board-wrap"><canvas id="game"></canvas></div>
-<div id="toolbar">
-<button class="tool" data-tool="spring" aria-pressed="false">SPRING <span id="springs">3</span></button>
-<button class="tool" data-tool="belt" aria-pressed="false">CONVEYOR <span id="belts">2</span></button>
-<button class="tool" data-tool="select" aria-pressed="true">MOVE / TURN</button>
-<button class="action" id="launch">LAUNCH PRESENT</button>
-<button class="action secondary" id="reset">RESET</button>
-<button class="action secondary" id="next" hidden>NEXT LEVEL</button>
-</div><div id="hint">Choose a spring or conveyor, then tap the board to place it. Move pieces by dragging.</div></main>
-</div>
-<audio id="music" loop preload="auto" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3"></audio>
-<audio id="bounce" preload="auto" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8178_f915ee669f202d441addc6315e4d3868_pb_change_direction.mp3"></audio>
-<audio id="fail" preload="auto" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8177_f17d8951285147e0fbe4dfb9aa8ebf9d_pb_fail.mp3"></audio>
-<audio id="fallout" preload="auto" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8176_3f1c9941f43b0be593beac5680b274da_pb_fallout.mp3"></audio>
-<script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),wrap=document.getElementById('board-wrap');
-const $=id=>document.getElementById(id),W=1000,H=560;
-const levels=[
-{start:[130,85],goal:[850,470],springs:3,belts:2},
-{start:[120,80],goal:[830,470],springs:3,belts:2},
-{start:[850,80],goal:[170,470],springs:4,belts:2},
-{start:[140,100],goal:[820,450],springs:4,belts:3},
-{start:[850,85],goal:[170,460],springs:4,belts:3},
-{start:[120,90],goal:[860,460],springs:5,belts:3},
-{start:[850,90],goal:[150,460],springs:5,belts:3},
-{start:[120,80],goal:[850,470],springs:5,belts:4},
-{start:[850,80],goal:[150,470],springs:5,belts:4},
-{start:[120,80],goal:[850,470],springs:6,belts:4}
-];
-let level=0,tool='select',pieces=[],counts={},ball=null,running=false,won=false,drag=null,selectedPiece=null,last=0,raf=0;
-const img=new Image();img.src='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/presentbounce/img/target-part.svg';
-function sound(id){const a=$(id);if(a){a.currentTime=0;a.play().catch(()=>{})}}
-function size(){const r=wrap.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
-function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-function loadLevel(){running=false;won=false;ball=null;pieces=[];counts={spring:levels[level].springs,belt:levels[level].belts};$('level').textContent='LEVEL '+(level+1)+' / 10';$('springs').textContent=counts.spring;$('belts').textContent=counts.belt;$('launch').hidden=false;$('next').hidden=true;$('hint').textContent='Place your springs and conveyors. Then launch the present!';draw()}
-function selectTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));$('hint').textContent=t==='select'?'Drag a placed piece to move it. Tap a piece to rotate it, or press R.':'Tap the board to place a '+(t==='spring'?'spring':'conveyor belt')+'.'}
-function drawGift(x,y,ang=0){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='#d83d36';ctx.fillRect(-19,-19,38,38);ctx.fillStyle='#f8c532';ctx.fillRect(-4,-19,8,38);ctx.fillRect(-19,-4,38,8);ctx.strokeStyle='#ffe58a';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(-7,-22,8,5,-.4,0,Math.PI*2);ctx.ellipse(7,-22,8,5,.4,0,Math.PI*2);ctx.stroke();ctx.restore()}
-function draw(){if(!ctx)return;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(231,248,255,.66)';ctx.fillRect(0,0,W,H);
-ctx.strokeStyle='rgba(44,135,176,.13)';ctx.lineWidth=1;for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-ctx.fillStyle='#2b98c5';ctx.fillRect(0,H-17,W,17);ctx.fillStyle='#fff';for(let x=0;x<W;x+=30){ctx.fillRect(x,H-17,15,5)}
-const g=levels[level].goal;ctx.fillStyle='#252f42';ctx.fillRect(g[0]-55,g[1]+26,110,12);ctx.fillStyle='#d83e38';ctx.beginPath();ctx.moveTo(g[0]-58,g[1]+27);ctx.lineTo(g[0]-43,g[1]-27);ctx.lineTo(g[0]+43,g[1]-27);ctx.lineTo(g[0]+58,g[1]+27);ctx.closePath();ctx.fill();ctx.fillStyle='#ffe7a0';ctx.fillRect(g[0]-37,g[1]-18,74,7);ctx.fillStyle='#243b53';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText('SANTA',g[0],g[1]+8);
-ctx.fillStyle='#3b536c';ctx.fillRect(levels[level].start[0]-25,22,50,13);ctx.fillStyle='#e34a3f';ctx.fillRect(levels[level].start[0]-19,29,38,39);
-pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);if(p.type==='spring'){ctx.strokeStyle='#e34a3f';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-42,0);for(let i=0;i<8;i++)ctx.lineTo(-42+i*12,(i%2? -1:1)*18);ctx.lineTo(42,0);ctx.stroke();ctx.fillStyle='#ffcf36';ctx.fillRect(-47,17,94,9)}else{ctx.fillStyle='#277c9e';ctx.fillRect(-55,-8,110,18);ctx.fillStyle='#b9eafa';for(let i=-42;i<50;i+=20){ctx.beginPath();ctx.moveTo(i,-5);ctx.lineTo(i+10,1);ctx.lineTo(i,7);ctx.fill()}ctx.fillStyle='#1d4057';ctx.fillRect(-55,10,110,5)}ctx.restore()});
-if(ball)drawGift(ball.x,ball.y,ball.a||0);
-if(!running&&!ball){ctx.fillStyle='rgba(9,43,69,.8)';ctx.font='bold 21px Arial';ctx.textAlign='center';ctx.fillText('BUILD YOUR PRESENT ROUTE',W/2,48)}
-if(won){ctx.fillStyle='rgba(4,35,55,.78)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('PRESENT DELIVERED!',W/2,H/2);ctx.font='bold 20px Arial';ctx.fillText('Great work, elf!',W/2,H/2+40)}
-}
-function hitPiece(p,x,y){return Math.hypot(p.x-x,p.y-y)<65}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=point(e);if(running||won)return;const hit=[...pieces].reverse().find(v=>hitPiece(v,p.x,p.y));if(tool==='select'&&hit){selectedPiece=hit;drag={piece:hit,dx:hit.x-p.x,dy:hit.y-p.y,moved:false};canvas.setPointerCapture(e.pointerId);return}if(tool!=='select'&&counts[tool]>0){pieces.push({type:tool,x:p.x,y:p.y,a:0});counts[tool]--;updateCounts();draw()}else if(tool==='select'&&hit){hit.a+=Math.PI/4;draw()}});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);drag.piece.x=Math.max(50,Math.min(950,p.x+drag.dx));drag.piece.y=Math.max(65,Math.min(490,p.y+drag.dy));drag.moved=true;draw()});
-canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved){drag.piece.a+=Math.PI/4;draw()}drag=null});
-canvas.addEventListener('contextmenu',e=>e.preventDefault());
-function updateCounts(){$('springs').textContent=counts.spring;$('belts').textContent=counts.belt}
-function launch(){if(running||won)return;const s=levels[level].start;ball={x:s[0],y:s[1]+65,vx:level%2?-20:20,vy:0,a:0};running=true;$('launch').hidden=true;$('hint').textContent='Watch the present bounce into Santa’s sack!';$('music').volume=.42;$('music').play().catch(()=>{});last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
-function frame(now){if(!running)return;const dt=Math.min((now-last)/1000,.033);last=now;ball.vy+=520*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.a+=ball.vx*dt*.018;
-for(const p of pieces){const dx=ball.x-p.x,dy=ball.y-p.y,ca=Math.cos(-p.a),sa=Math.sin(-p.a),lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;if(Math.abs(lx)<(p.type==='spring'?45:57)&&ly> -22&&ly<20&&ball.vy>0){ball.y=p.y+Math.sin(p.a)*0;ball.vy=p.type==='spring'?-Math.max(330,Math.abs(ball.vy)*1.08):-Math.max(120,Math.abs(ball.vy)*.2);if(p.type==='belt')ball.vx+=(Math.cos(p.a)>=0?1:-1)*115;sound('bounce')}}
-const g=levels[level].goal;if(Math.hypot(ball.x-g[0],ball.y-g[1])<58&&ball.vy>0){running=false;won=true;sound('bounce');$('next').hidden=false;$('hint').textContent='Level complete! Continue to the next puzzle.';draw();return}
-if(ball.y>H+40||ball.x< -30||ball.x>W+30){running=false;sound('fallout');$('launch').hidden=false;$('hint').textContent='The present missed! Move your pieces and try again.';ball=null;draw();return}
-draw();raf=requestAnimationFrame(frame)}
-$('launch').addEventListener('click',launch);$('reset').addEventListener('click',loadLevel);$('next').addEventListener('click',()=>{level=(level+1)%levels.length;loadLevel()});document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>selectTool(b.dataset.tool)));$('back').addEventListener('click',()=>{try{window.parent.postMessage({type:'present-bounce-close'},'*')}catch{}});
-window.addEventListener('resize',size);window.addEventListener('keydown',e=>{if(e.key==='Escape')$('back').click();if(e.key.toLowerCase()==='r'&&tool==='select'){const p=selectedPiece||pieces[pieces.length-1];if(p)p.a+=Math.PI/4;draw()}});size();loadLevel();
-})();
-</script>
-</body></html>
+<iframe title="Original Google Santa Tracker Present Bounce" src="https://santatracker.google.com/presentbounce.html" allow="autoplay; fullscreen; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<button id="back" onclick="location.href='https://xmas.rohansweb.co.uk/'">← BACK TO VILLAGE</button>
+</body>
+</html>
