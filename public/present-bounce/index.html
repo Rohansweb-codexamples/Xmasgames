@@ -51,7 +51,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),field=document.getElementById('playfield');
 const $=id=>document.getElementById(id);
 const RAW='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/presentbounce/img/';
-const art={mouse:new Image(),pipe:new Image(),target:new Image(),tray:new Image()};art.mouse.src=RAW+'mouse.svg';art.pipe.src=RAW+'pipe-part.svg';art.target.src=RAW+'target-part.svg';art.tray.src=RAW+'tray_lg_top.svg';
+const art={mouse:new Image(),pipe:new Image(),target:new Image(),tray:new Image(),spring:new Image(),conveyor:new Image()};art.mouse.src=RAW+'mouse.svg';art.pipe.src=RAW+'pipe-part.svg';art.target.src=RAW+'target-part.svg';art.tray.src=RAW+'tray_lg_top.svg';art.spring.src='/present-bounce/google-spring.svg';art.conveyor.src='/present-bounce/google-conveyor.svg';
 const levels=[
  {start:[.17,.16],goal:[.82,.84],beams:[[.50,.40,0,.25],[.35,.75,-.12,.30]],springs:0,belts:1},
  {start:[.15,.15],goal:[.82,.84],beams:[[.45,.30,.38,.25],[.67,.57,-.3,.26],[.25,.72,.1,.24]],springs:1,belts:2},
@@ -94,7 +94,7 @@ if(art.tray.complete&&art.tray.naturalWidth){ctx.drawImage(art.tray,Math.max(0,W
 c.beams.forEach(b=>beam(b[0]*W,b[1]*H,b[2],b[3]*W));
 const g={x:c.goal[0]*W,y:c.goal[1]*H};drawPot(g.x,g.y);
 const st={x:c.start[0]*W,y:c.start[1]*H};drawDropper(st.x,st.y);
-tools.forEach(t=>{ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);if(t.type==='spring'){ctx.fillStyle='#e5f7ff';ctx.fillRect(-t.w/2,-t.h/2,t.w,t.h);ctx.strokeStyle='#e44855';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-t.w/2+4,0);for(let x=-t.w/2+4;x<t.w/2;x+=10)ctx.lineTo(x+5,(Math.round((x+t.w/2)/10)%2? -1:1)*10);ctx.lineTo(t.w/2-4,0);ctx.stroke();ctx.strokeStyle='#6a9db9';ctx.lineWidth=4;ctx.strokeRect(-t.w/2,-t.h/2,t.w,t.h)}else{ctx.fillStyle='#d88e32';roundRect(-t.w/2,-12,t.w,24,7);ctx.fill();ctx.strokeStyle='#fff0bd';ctx.lineWidth=4;for(let x=-t.w/2+10;x<t.w/2-4;x+=15){ctx.beginPath();ctx.moveTo(x,-7);ctx.lineTo(x+10,7);ctx.stroke()}ctx.strokeStyle='#85521d';ctx.lineWidth=3;ctx.strokeRect(-t.w/2,-12,t.w,24)}ctx.restore()});
+tools.forEach(t=>{ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.a);if(t.type==='spring'){if(art.spring.complete&&art.spring.naturalWidth)ctx.drawImage(art.spring,-t.w/2,-42,t.w,84);else{ctx.fillStyle='#e5f7ff';ctx.fillRect(-t.w/2,-t.h/2,t.w,t.h)}}else{if(art.conveyor.complete&&art.conveyor.naturalWidth)ctx.drawImage(art.conveyor,-t.w/2,-t.h/2,t.w,t.h);else{ctx.fillStyle='#d88e32';roundRect(-t.w/2,-12,t.w,24,7);ctx.fill()}}ctx.restore()});
 if(ball)drawPresent(ball.x,ball.y,ball.rot);
 ctx.fillStyle='#174e72';ctx.font='900 17px Nunito';ctx.fillText('DROP THE PRESENT',st.x-73,st.y-53);ctx.fillText('SANTA’S POT',g.x-53,g.y+76);
 }
