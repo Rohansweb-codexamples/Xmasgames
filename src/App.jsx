@@ -11,9 +11,10 @@ import VillageBuilder from './games/VillageBuilder'
 import CandyCatch from './games/CandyCatch'
 import GumdropPairs from './games/GumdropPairs'
 import ElfJamBand from './games/ElfJamBand'
+import PresentBounce from './games/PresentBounce'
 import { addStars, loadStars } from './lib/storage'
 
-const MUSIC_URL = 'https://projects.rohansweb.co.uk/viacheslavstarostin-we-wish-you-a-merry-christmas-444573.mp3'
+const MUSIC_URL = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/fallback-audio/village_retro_music_r2.mp3'
 
 const GAMES = {
   tree: { Component: DecorateTree },
@@ -26,6 +27,7 @@ const GAMES = {
   candycatch: { Component: CandyCatch },
   gumdrops: { Component: GumdropPairs },
   jamband: { Component: ElfJamBand },
+  presentbounce: { Component: PresentBounce },
 }
 
 export default function App() {
