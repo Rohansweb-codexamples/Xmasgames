@@ -57,7 +57,7 @@ function gameFromLocation() {
 function isKnownLocation() {
   const requestedPath = new URLSearchParams(window.location.search).get('route')
   const path = requestedPath || window.location.pathname
-  const normalized = path.replace(/^\/+|\/+$/g, '')]
+  const normalized = path.replace(/^\/+|\/+$/g, '')
   return normalized === '' || Boolean(GAME_BY_SLUG[normalized])
 }
 
