@@ -8,13 +8,15 @@ import GiftMatch from './games/GiftMatch'
 import BuildASnowman from './games/BuildASnowman'
 import ToyDesigner from './games/ToyDesigner'
 import VillageBuilder from './games/VillageBuilder'
-import CandyCatch from './games/CandyCatch'
-import GumdropPairs from './games/GumdropPairs'
 import ElfJamBand from './games/ElfJamBand'
 import PresentBounce from './games/PresentBounce'
 import { addStars, loadStars } from './lib/storage'
 
-const MUSIC_URL = '/santa-audio/14970_2bf8534831808d84df842ef106fd30a6_village_retro_music_r1.mp3'
+const VILLAGE_MUSIC = [
+  '/santa-audio/14970_2bf8534831808d84df842ef106fd30a6_village_retro_music_r1.mp3',
+  '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
+  '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
+]
 
 const GAME_MUSIC = {
   tree: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
@@ -24,9 +26,6 @@ const GAME_MUSIC = {
   snowman: '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
   toy: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
   builder: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
-  candycatch: '/santa-audio/10438_f5d20dd491e804a3d6285f85ee587d25_wrapbattle_80_loop.mp3',
-  gumdrops: '/santa-audio/10433_83bd43b698e1b4a0e305af1f4fb7340a_wrapbattle_87_2_loop.mp3',
-  jamband: '/santa-audio/5970_c4d7581b679dd9604ac808f8eb44697a_Jamband_fb_loop.mp3',
   presentbounce: '/santa-audio/14939_7d4b808ae3492135b903589c3e7adecf_buildandbolt_music_hurryup_2.mp3',
 }
 
@@ -38,8 +37,6 @@ const GAMES = {
   snowman: { Component: BuildASnowman },
   toy: { Component: ToyDesigner },
   builder: { Component: VillageBuilder },
-  candycatch: { Component: CandyCatch },
-  gumdrops: { Component: GumdropPairs },
   jamband: { Component: ElfJamBand },
   presentbounce: { Component: PresentBounce },
 }
@@ -50,6 +47,7 @@ export default function App() {
   const audioRef = useRef(null)
   const gameAudioRef = useRef(null)
   const resumeVillageMusicRef = useRef(false)
+  const villageTrackRef = useRef(0)
   const [prompt, setPrompt] = useState(null)
   const [active, setActive] = useState(null)
   const [stars, setStars] = useState(0)
@@ -92,7 +90,9 @@ export default function App() {
     let fullscreenPromise = Promise.resolve()
 
     if (audio) {
-      audio.volume = 0.5
+      villageTrackRef.current = 0
+      audio.src = VILLAGE_MUSIC[0]
+      audio.volume = 0.48
       musicPromise = audio.play()
     }
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -174,7 +174,11 @@ export default function App() {
 
       if (gameAudio) {
         gameAudio.pause()
-        if (shouldPlay) {
+        if (active === 'jamband') {
+          gameAudio.removeAttribute('src')
+          gameAudio.load()
+          setMusicOn(false)
+        } else if (shouldPlay) {
           gameAudio.src = GAME_MUSIC[active] || GAME_MUSIC.tree
           gameAudio.volume = 0.58
           gameAudio.currentTime = 0
@@ -212,7 +216,13 @@ export default function App() {
 
   return (
     <>
-      <audio ref={audioRef} src={MUSIC_URL} loop preload="auto" volume="0.5" />
+      <audio ref={audioRef} src={VILLAGE_MUSIC[0]} preload="auto" volume="0.48" onEnded={() => {
+        const audio = audioRef.current
+        if (!audio || !started || active) return
+        villageTrackRef.current = (villageTrackRef.current + 1) % VILLAGE_MUSIC.length
+        audio.src = VILLAGE_MUSIC[villageTrackRef.current]
+        audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+      }} />
       <audio ref={gameAudioRef} loop preload="auto" />
       <div className="world" ref={mountRef} />
       {!started && (
