@@ -25,7 +25,7 @@ const GAME_MUSIC = {
   toy: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
   builder: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
   candycatch: '/santa-audio/10438_f5d20dd491e804a3d6285f85ee587d25_wrapbattle_80_loop.mp3',
-  gumdrops: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
+  gumdrops: '/santa-audio/10433_83bd43b698e1b4a0e305af1f4fb7340a_wrapbattle_87_2_loop.mp3',
   jamband: '/santa-audio/5970_c4d7581b679dd9604ac808f8eb44697a_Jamband_fb_loop.mp3',
   presentbounce: '/santa-audio/14939_7d4b808ae3492135b903589c3e7adecf_buildandbolt_music_hurryup_2.mp3',
 }
