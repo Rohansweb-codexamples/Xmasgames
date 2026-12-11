@@ -64,6 +64,7 @@ export default function App() {
   const villageTrackRef = useRef(0)
   const [prompt, setPrompt] = useState(null)
   const [active, setActive] = useState(() => gameFromLocation())
+  const [notFound, setNotFound] = useState(() => !isKnownLocation())
   const [stars, setStars] = useState(0)
   const [toast, setToast] = useState(null)
   const [worldName, setWorldName] = useState('Snow Village')
@@ -84,14 +85,19 @@ export default function App() {
     if (id && GAMES[id]) {
       window.history.pushState({}, '', `/${GAMES[id].slug}`)
       setActive(id)
+      setNotFound(false)
     } else {
       window.history.pushState({}, '', '/')
       setActive(null)
+      setNotFound(false)
     }
   }, [])
 
   useEffect(() => {
-    const syncRoute = () => setActive(gameFromLocation())
+    const syncRoute = () => {
+      setActive(gameFromLocation())
+      setNotFound(!isKnownLocation())
+    }
     window.addEventListener('popstate', syncRoute)
     return () => window.removeEventListener('popstate', syncRoute)
   }, [])
@@ -281,7 +287,21 @@ export default function App() {
       }} />
       <audio ref={gameAudioRef} loop preload="auto" />
       <div className="world" ref={mountRef} />
-      {!started && (
+      {notFound && (
+        <div className="welcome-screen">
+          <div className="welcome-content">
+            <div className="welcome-kicker">NORTH POLE DELIVERY SERVICE</div>
+            <div className="welcome-emblem">404</div>
+            <h1>This snowy path ends here</h1>
+            <p>That page doesn't exist, but the village is still waiting.</p>
+            <button className="start-adventure" onClick={() => openGame(null)}>
+              <span className="start-icon">⌂</span>
+              Back to the village
+            </button>
+          </div>
+        </div>
+      )}
+      {!notFound && !started && (
         <div className="welcome-screen">
           <div className="welcome-snow welcome-snow-one">✦</div>
           <div className="welcome-snow welcome-snow-two">❄</div>
@@ -304,7 +324,7 @@ export default function App() {
           </div>
         </div>
       )}
-      {started && (
+      {!notFound && started && (
         <Hud
           stars={stars}
           prompt={prompt}
