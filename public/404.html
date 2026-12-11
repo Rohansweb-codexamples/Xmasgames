@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opening Christmas game…</title>
+    <script>
+      // GitHub Pages has no rewrite rules. Send deep links to the app root,
+      // preserving the requested route for the React router.
+      const route = window.location.pathname + window.location.search + window.location.hash;
+      window.location.replace('/?route=' + encodeURIComponent(route));
+    </script>
+  </head>
+  <body>Opening game…</body>
+</html>
