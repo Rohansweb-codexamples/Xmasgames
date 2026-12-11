@@ -1,25 +1,17 @@
 # Present Bounce
 
-A standalone Present Bounce puzzle game in `public/present-bounce/`, launched from the 3D Snow Village.
+The Present Bounce station in the 3D Snow Village now opens Google's original Present Bounce experience at:
 
-## Controls
-- Choose SPRING or CONVEYOR, then tap/click the playfield to place it.
-- Choose MOVE / TURN and drag placed pieces.
-- Press R to rotate the most recently placed piece.
-- Launch the present; reset or continue through the ten puzzles.
+https://santatracker.google.com/presentbounce.html
 
-## Google Santa Tracker assets
-This adaptation references original Google Santa Tracker Present Bounce artwork and audio from:
-https://github.com/google/santa-tracker-web
+This uses Google's actual game scene rather than a recreated physics demo. The original game supplies its own background, spring and conveyor artwork, level layouts, physics, sound effects and soundtrack.
 
-Referenced artwork:
-- `prod/images/og/presentbounce.png`
-- `static/scenes/presentbounce/img/logo.svg`
-- `static/scenes/presentbounce/img/target-part.svg`
+The local index.html is a full-screen wrapper with a return-to-village control. The React station wrapper pauses the village soundtrack while the Google game is open; the village soundtrack resumes on return only if it was playing before the game opened.
 
-Referenced audio:
-- `static/audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3`
-- Present Bounce sound effects in `static/audio/`
-- Village soundtrack: `static/fallback-audio/village_retro_music_r2.mp3`
+## Original source and attribution
 
-Google's repository states that its image and audio assets are CC-BY. See the upstream repository LICENSE and asset notices for attribution terms. This project is an independent adaptation and is not an official Google product.
+- Google Santa Tracker source: https://github.com/google/santa-tracker-web
+- Present Bounce scene source: https://github.com/google/santa-tracker-web/tree/main/static/scenes/presentbounce
+- Google's repository states that image and audio assets are licensed CC-BY; other code is Apache 2.0. See the upstream repository's LICENSE and asset notices.
+
+This is an independently maintained Rohans Web village integration, not an official Google product.
