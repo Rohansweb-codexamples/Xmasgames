@@ -45,6 +45,48 @@ function stripeTexture(a = '#e63946', b = '#ffffff', size = 64) {
   return tex
 }
 
+function addSantaTrackerVillageArt(group) {
+  // Original Google Santa Tracker village artwork used as distant illustrated scenery.
+  const loader = new THREE.TextureLoader()
+  const layers = [
+    { file: '2.svg', width: 72, height: 38, y: 10.5, z: -39, opacity: 0.96, order: 0 },
+    { file: '3.svg', width: 76, height: 37, y: 5.6, z: -37.5, opacity: 0.98, order: 1 },
+    { file: '4.svg', width: 78, height: 36, y: 2.2, z: -36, opacity: 1, order: 2 },
+  ]
+  for (const layer of layers) {
+    const texture = loader.load(
+      'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/' + layer.file,
+    )
+    texture.colorSpace = THREE.SRGBColorSpace
+    const material = new THREE.MeshBasicMaterial({
+      map: texture, transparent: true, opacity: layer.opacity,
+      depthWrite: false, side: THREE.DoubleSide,
+    })
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(layer.width, layer.height), material)
+    panel.position.set(0, layer.y, layer.z)
+    panel.renderOrder = layer.order
+    group.add(panel)
+  }
+
+  // Add a few of Google's individual illustrated trees among the existing 3D trees.
+  const spriteSpecs = [
+    { file: 'tree.svg', x: -24, z: -25, h: 8.2 },
+    { file: 'tree.svg', x: 24, z: -25, h: 8.2 },
+    { file: 'tree-elf.svg', x: -19, z: -30, h: 4.8 },
+    { file: 'tree-elf.svg', x: 19, z: -30, h: 4.8 },
+  ]
+  for (const spec of spriteSpecs) {
+    const texture = loader.load(
+      'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/' + spec.file,
+    )
+    texture.colorSpace = THREE.SRGBColorSpace
+    const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    const sprite = new THREE.Mesh(new THREE.PlaneGeometry(spec.h * 0.62, spec.h), material)
+    sprite.position.set(spec.x, spec.h / 2, spec.z)
+    group.add(sprite)
+  }
+}
+
 function makeTree(height = 4.6, tint = 0x1d6b45) {
   const g = new THREE.Group()
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, height * 0.28, 8), mat(0x6b4226))
@@ -650,6 +692,7 @@ export class World {
   }
 
   buildVillage(group) {
+    addSantaTrackerVillageArt(group)
     const forest = new THREE.Group()
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2 + Math.random() * 0.12
