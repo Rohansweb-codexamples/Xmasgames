@@ -179,7 +179,7 @@ function makeGift() {
   return g
 }
 
-export default function SleighRun({ onClose, onFinish }) {
+export default function SleighRun({ onClose, onFinish, onHurryUp }) {
   const mountRef = useRef(null)
   const apiRef = useRef(null)
   const steerRef = useRef({ dir: 0 })
@@ -274,6 +274,7 @@ export default function SleighRun({ onClose, onFinish }) {
     let score = 0
     let cargo = 0
     let timeLeft = GAME_TIME
+    let hurryUpTriggered = false
     let ended = false
     let targetX = 0
     let spawnTimer = 0.6
@@ -341,6 +342,7 @@ export default function SleighRun({ onClose, onFinish }) {
       })
       score = 0
       timeLeft = GAME_TIME
+      hurryUpTriggered = false
       ended = false
       targetX = 0
       spawnTimer = 0.6
@@ -389,6 +391,10 @@ export default function SleighRun({ onClose, onFinish }) {
         if (Number.isFinite(steerRef.current.targetX)) targetX = steerRef.current.targetX
         targetX = Math.max(-MAX_X, Math.min(MAX_X, targetX))
         timeLeft -= dt
+        if (timeLeft <= 10 && !hurryUpTriggered) {
+          hurryUpTriggered = true
+          onHurryUp?.()
+        }
         spawnTimer -= dt
         if (spawnTimer <= 0) {
           spawnGift()
