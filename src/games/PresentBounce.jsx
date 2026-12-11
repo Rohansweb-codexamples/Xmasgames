@@ -1,4 +1,14 @@
+import { useEffect } from 'react'
+
 export default function PresentBounce({ onClose }) {
+  useEffect(() => {
+    const handleMessage = (event) => {
+      if (event.data?.type === 'PRESENT_BOUNCE_CLOSE') onClose?.()
+    }
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [onClose])
+
   return (
     <div className="game-overlay present-bounce-overlay" style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#071a36' }}>
       <iframe
