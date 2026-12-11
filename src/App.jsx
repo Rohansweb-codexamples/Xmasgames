@@ -13,7 +13,6 @@ import PresentBounce from './games/present-bounce'
 import { addStars, loadStars } from './lib/storage'
 
 const VILLAGE_MUSIC = [
-  '/santa-audio/14970_2bf8534831808d84df842ef106fd30a6_village_retro_music_r1.mp3',
   '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
   '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
 ]
