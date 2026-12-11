@@ -14,7 +14,21 @@ import ElfJamBand from './games/ElfJamBand'
 import PresentBounce from './games/PresentBounce'
 import { addStars, loadStars } from './lib/storage'
 
-const MUSIC_URL = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/fallback-audio/village_retro_music_r2.mp3'
+const MUSIC_URL = '/santa-audio/14970_2bf8534831808d84df842ef106fd30a6_village_retro_music_r1.mp3'
+
+const GAME_MUSIC = {
+  tree: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
+  sleigh: '/santa-audio/13628_f0db4b8dd9272a0a98f1a414cb6f5e9b_music_game_hurryup_r2.mp3',
+  snowball: '/santa-audio/10439_074aeed2b4feb9b73bafdf705ffb2156_wrapbattle_110_loop.mp3',
+  match: '/santa-audio/14779_1a5908255de69f38e185128a176851ae_st_snowboxmusic_r2_2400ms.mp3',
+  snowman: '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
+  toy: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
+  builder: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
+  candycatch: '/santa-audio/10438_f5d20dd491e804a3d6285f85ee587d25_wrapbattle_80_loop.mp3',
+  gumdrops: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
+  jamband: '/santa-audio/5970_c4d7581b679dd9604ac808f8eb44697a_Jamband_fb_loop.mp3',
+  presentbounce: '/santa-audio/14939_7d4b808ae3492135b903589c3e7adecf_buildandbolt_music_hurryup_2.mp3',
+}
 
 const GAMES = {
   tree: { Component: DecorateTree },
@@ -34,6 +48,7 @@ export default function App() {
   const mountRef = useRef(null)
   const worldRef = useRef(null)
   const audioRef = useRef(null)
+  const gameAudioRef = useRef(null)
   const resumeVillageMusicRef = useRef(false)
   const [prompt, setPrompt] = useState(null)
   const [active, setActive] = useState(null)
@@ -99,20 +114,22 @@ export default function App() {
   }, [])
 
   const toggleMusic = useCallback(async () => {
-    const audio = audioRef.current
+    const audio = active ? gameAudioRef.current : audioRef.current
     if (!audio) return
     if (audio.paused) {
       try {
         await audio.play()
         setMusicOn(true)
+        if (active) resumeVillageMusicRef.current = true
       } catch {
         setMusicOn(false)
       }
     } else {
       audio.pause()
       setMusicOn(false)
+      resumeVillageMusicRef.current = false
     }
-  }, [])
+  }, [active])
 
   const toggleFullscreen = useCallback(async () => {
     try {
@@ -148,19 +165,31 @@ export default function App() {
   // Pause the village soundtrack while a station game is open. Only resume
   // it on return if it was playing before the player entered the game.
   useEffect(() => {
-    const audio = audioRef.current
+    const villageAudio = audioRef.current
+    const gameAudio = gameAudioRef.current
     if (active) {
-      resumeVillageMusicRef.current = Boolean(audio && !audio.paused)
-      if (audio && !audio.paused) {
-        audio.pause()
-        setMusicOn(false)
+      const shouldPlay = Boolean(villageAudio && !villageAudio.paused)
+      resumeVillageMusicRef.current = shouldPlay
+      if (villageAudio && !villageAudio.paused) villageAudio.pause()
+
+      if (gameAudio) {
+        gameAudio.pause()
+        if (shouldPlay) {
+          gameAudio.src = GAME_MUSIC[active] || GAME_MUSIC.tree
+          gameAudio.volume = 0.58
+          gameAudio.currentTime = 0
+          gameAudio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+        } else {
+          setMusicOn(false)
+        }
       }
       return
     }
 
-    if (resumeVillageMusicRef.current && started && audio) {
+    if (gameAudio && !gameAudio.paused) gameAudio.pause()
+    if (resumeVillageMusicRef.current && started && villageAudio) {
       resumeVillageMusicRef.current = false
-      audio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
+      villageAudio.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false))
     }
   }, [active, started])
 
@@ -183,7 +212,8 @@ export default function App() {
 
   return (
     <>
-      <audio ref={audioRef} src={MUSIC_URL} loop preload="auto" />
+      <audio ref={audioRef} src={MUSIC_URL} loop preload="auto" volume="0.5" />
+      <audio ref={gameAudioRef} loop preload="auto" />
       <div className="world" ref={mountRef} />
       {!started && (
         <div className="welcome-screen">
