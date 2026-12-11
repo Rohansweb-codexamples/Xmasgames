@@ -30,15 +30,25 @@ const GAME_MUSIC = {
 }
 
 const GAMES = {
-  tree: { Component: DecorateTree },
-  sleigh: { Component: SleighRun },
-  snowball: { Component: SnowballToss },
-  match: { Component: GiftMatch },
-  snowman: { Component: BuildASnowman },
-  toy: { Component: ToyDesigner },
-  builder: { Component: VillageBuilder },
-  jamband: { Component: ElfJamBand },
-  presentbounce: { Component: PresentBounce },
+  tree: { Component: DecorateTree, slug: 'decorate-tree' },
+  sleigh: { Component: SleighRun, slug: 'deliver-presents' },
+  snowball: { Component: SnowballToss, slug: 'snowball-toss' },
+  match: { Component: GiftMatch, slug: 'gift-match' },
+  snowman: { Component: BuildASnowman, slug: 'build-a-snowman' },
+  toy: { Component: ToyDesigner, slug: 'toy-designer' },
+  builder: { Component: VillageBuilder, slug: 'village-builder' },
+  jamband: { Component: ElfJamBand, slug: 'elf-jam-band' },
+  presentbounce: { Component: PresentBounce, slug: 'present-bounce' },
+}
+
+const GAME_BY_SLUG = Object.fromEntries(
+  Object.entries(GAMES).map(([id, game]) => [game.slug, id])
+)
+
+function gameFromLocation() {
+  const requestedPath = new URLSearchParams(window.location.search).get('route')
+  const path = requestedPath || window.location.pathname
+  return GAME_BY_SLUG[path.replace(/^\\/+|\\/+$/g, '')] || null
 }
 
 export default function App() {
@@ -49,7 +59,7 @@ export default function App() {
   const resumeVillageMusicRef = useRef(false)
   const villageTrackRef = useRef(0)
   const [prompt, setPrompt] = useState(null)
-  const [active, setActive] = useState(null)
+  const [active, setActive] = useState(() => gameFromLocation())
   const [stars, setStars] = useState(0)
   const [toast, setToast] = useState(null)
   const [worldName, setWorldName] = useState('Snow Village')
@@ -60,6 +70,26 @@ export default function App() {
 
   useEffect(() => {
     setStars(loadStars())
+    // GitHub Pages serves 404.html for direct game links. That page sends
+    // visitors back here with ?route=..., which we convert to a clean URL.
+    const requestedPath = new URLSearchParams(window.location.search).get('route')
+    if (requestedPath) window.history.replaceState({}, '', requestedPath)
+  }, [])
+
+  const openGame = useCallback((id) => {
+    if (id && GAMES[id]) {
+      window.history.pushState({}, '', `/${GAMES[id].slug}`)
+      setActive(id)
+    } else {
+      window.history.pushState({}, '', '/')
+      setActive(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    const syncRoute = () => setActive(gameFromLocation())
+    window.addEventListener('popstate', syncRoute)
+    return () => window.removeEventListener('popstate', syncRoute)
   }, [])
 
   useEffect(() => {
@@ -143,7 +173,7 @@ export default function App() {
   useEffect(() => {
     const world = new World(mountRef.current, {
       onPrompt: setPrompt,
-      onEnter: (id) => setActive(id),
+      onEnter: (id) => openGame(id),
       onWorldChange: setWorldName,
     })
     worldRef.current = world
@@ -151,7 +181,7 @@ export default function App() {
       world.dispose()
       worldRef.current = null
     }
-  }, [])
+  }, [openGame])
 
   useEffect(() => {
     worldRef.current?.setCharacter(characterStyle)
@@ -209,8 +239,8 @@ export default function App() {
       setStars(total)
       setToast(`⭐ +${gained} stars earned!`)
     }
-    setActive(null)
-  }, [])
+    openGame(null)
+  }, [openGame])
 
   const game = active ? GAMES[active] : null
 
@@ -252,7 +282,7 @@ export default function App() {
         <Hud
           stars={stars}
           prompt={prompt}
-          onEnter={setActive}
+          onEnter={openGame}
           worldRef={worldRef}
           worldName={worldName}
       onCharacterChange={(style) => setCharacterStyle((previous) => { const next = { ...previous, ...style }; localStorage.setItem('northPoleCharacter', JSON.stringify(next)); return next })}
@@ -266,7 +296,7 @@ export default function App() {
       {game && (
         <game.Component
           key={active}
-          onClose={() => setActive(null)}
+          onClose={() => openGame(null)}
           onFinish={finish}
         />
       )}
