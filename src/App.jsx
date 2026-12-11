@@ -63,7 +63,7 @@ export default function App() {
   const [stars, setStars] = useState(0)
   const [toast, setToast] = useState(null)
   const [worldName, setWorldName] = useState('Snow Village')
-  const [started, setStarted] = useState(false)
+  const [started, setStarted] = useState(() => Boolean(gameFromLocation()))
   const [musicOn, setMusicOn] = useState(false)
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement))
   const [characterStyle, setCharacterStyle] = useState(() => { try { return JSON.parse(localStorage.getItem('northPoleCharacter') || '{}') } catch { return {} } })
