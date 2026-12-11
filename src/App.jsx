@@ -54,6 +54,13 @@ function gameFromLocation() {
   return GAME_BY_SLUG[path.replace(/^\/+|\/+$/g, '')] || null
 }
 
+function isKnownLocation() {
+  const requestedPath = new URLSearchParams(window.location.search).get('route')
+  const path = requestedPath || window.location.pathname
+  const normalized = path.replace(/^\\/+|\\/+$/g, '')
+  return normalized === '' || Boolean(GAME_BY_SLUG[normalized])
+}
+
 export default function App() {
   const mountRef = useRef(null)
   const worldRef = useRef(null)
