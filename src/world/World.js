@@ -46,42 +46,65 @@ function stripeTexture(a = '#e63946', b = '#ffffff', size = 64) {
 }
 
 function addSantaTrackerVillageArt(group) {
-  // Use locally hosted copies of Google's original Santa Tracker SVG artwork.
-  // Sprites turn toward the camera, so they remain visible while exploring in 3D.
+  // Original Google Santa Tracker artwork, hosted locally in this game.
   const loader = new THREE.TextureLoader()
   const root = '/google-santa-village/'
-  const addSprite = (file, x, z, height, aspect, rotation = 0) => {
+  const moving = []
+  const addSprite = (file, x, z, height, aspect, motion = null) => {
     const texture = loader.load(root + file, undefined, undefined, (error) => {
       console.warn('Santa Tracker artwork failed to load:', file, error)
     })
     texture.colorSpace = THREE.SRGBColorSpace
-    const material = new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      alphaTest: 0.035,
-      depthWrite: false,
-    })
-    const sprite = new THREE.Sprite(material)
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, alphaTest: 0.035, depthWrite: false,
+    }))
     sprite.position.set(x, height / 2, z)
     sprite.scale.set(height * aspect, height, 1)
-    sprite.material.rotation = rotation
     group.add(sprite)
+    if (motion) {
+      sprite.userData.motion = { ...motion, x, z, baseY: height / 2 }
+      moving.push(sprite)
+    }
     return sprite
   }
 
-  // Original Google Santa Tracker trees, placed around the walkable village.
-  addSprite('tree.svg', -24, -20, 8.2, 96 / 161.9)
-  addSprite('tree.svg', 24, -20, 8.2, 96 / 161.9)
-  addSprite('tree.svg', -25, 7, 7.4, 96 / 161.9)
-  addSprite('tree.svg', 25, 8, 7.4, 96 / 161.9)
-  addSprite('tree-elf.svg', -17, -24, 5.2, 69.21 / 95.9)
-  addSprite('tree-elf.svg', 17, -24, 5.2, 69.21 / 95.9)
+  // A much fuller ring of Google's illustrated trees and decorated elf trees.
+  const trees = [
+    [-25,-23,8.4],[-19,-27,7.1],[-12,-29,6.5],[0,-29,7.6],[13,-28,7.2],[21,-24,8.2],[27,-14,7.5],
+    [-28,-9,7.2],[-28,3,7.6],[28,4,7.8],[-27,17,7.4],[-18,25,7.2],[-8,28,6.5],[8,28,7.1],[19,25,7.8],[27,17,7.2],
+    [-22,-17,5.3],[-16,-25,5.1],[16,-25,5.1],[22,-17,5.4],[-24,12,5.2],[24,12,5.2],
+  ]
+  trees.forEach(([x,z,h],i) => addSprite(
+    i % 5 === 0 ? 'tree-elf.svg' : 'tree.svg',
+    x,z,h,
+    i % 5 === 0 ? 69.21/95.9 : 96/161.9,
+  ))
 
-  // Google Santa Tracker elves on their original bikes, boards and skis.
-  addSprite('elfbike1.svg', -10, 2, 3.1, 80 / 94)
-  addSprite('elfboard1.svg', 10, -7, 3.25, 71 / 105)
-  addSprite('elfski1.svg', -13, 15, 3.2, 58 / 67)
-  addSprite('elfchair.svg', 13, 15, 3.2, 1)
+  // Elves travel around the paths in little loops. Different original poses
+  // make the village feel busy rather than repeating one character everywhere.
+  const elves = [
+    ['elfbike1.svg',-10,1,3.2,80/94,2.7,1.1],
+    ['elfbike2.svg',-4,-10,3.0,80/94,2.1,1.0],
+    ['elfbike3.svg',8,-8,3.1,80/94,2.6,1.15],
+    ['elfbike4.svg',13,2,3.0,80/94,2.0,1.0],
+    ['elfbike5.svg',-13,12,3.0,80/94,2.5,1.2],
+    ['elfbike6.svg',5,14,3.2,80/94,2.2,1.0],
+    ['elfboard1.svg',10,-16,3.3,71/105,2.4,1.0],
+    ['elfboard2.svg',-8,-18,3.3,71/105,2.0,1.1],
+    ['elfski1.svg',-17,5,3.1,58/67,2.3,1.0],
+    ['elfski2.svg',17,12,3.1,58/67,2.5,1.15],
+    ['elfchair.svg',0,20,3.1,1,2.2,1.0],
+    ['elfbike2.svg',2,4,2.9,80/94,1.8,1.2],
+    ['elfboard1.svg',-17,-5,3.2,71/105,2.1,1.0],
+    ['elfski2.svg',18,-12,3.0,58/67,2.4,1.0],
+  ]
+  elves.forEach(([file,x,z,h,aspect,radius,speed],i) => {
+    addSprite(file,x,z,h,aspect,{
+      radius, speed, phase:i*0.83, stretch:0.72,
+    })
+  })
+
+  return moving
 }
 
 function makeTree(height = 4.6, tint = 0x1d6b45) {
@@ -689,7 +712,7 @@ export class World {
   }
 
   buildVillage(group) {
-    addSantaTrackerVillageArt(group)
+    this.santaTrackerSprites = addSantaTrackerVillageArt(group)
     const forest = new THREE.Group()
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2 + Math.random() * 0.12
@@ -1075,6 +1098,16 @@ export class World {
     this.raf = requestAnimationFrame(this.loop)
     const dt = Math.min(this.stage.clock.getDelta(), 0.05)
     this.time += dt
+
+    // Keep the Santa Tracker elves moving around their own little routes.
+    for (const sprite of this.santaTrackerSprites || []) {
+      const m = sprite.userData.motion
+      const t = this.time * m.speed + m.phase
+      sprite.position.x = m.x + Math.cos(t) * m.radius
+      sprite.position.z = m.z + Math.sin(t) * m.radius * m.stretch
+      sprite.position.y = m.baseY + Math.abs(Math.sin(t * 2.4)) * 0.12
+      sprite.material.rotation = Math.sin(t) * 0.055
+    }
 
     if (!this.paused) {
       const keys = this.keys
