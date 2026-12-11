@@ -51,7 +51,7 @@ const GAME_BY_SLUG = Object.fromEntries(
 function gameFromLocation() {
   const requestedPath = new URLSearchParams(window.location.search).get('route')
   const path = requestedPath || window.location.pathname
-  return GAME_BY_SLUG[path.replace(/^\\/+|\\/+$/g, '')] || null
+  return GAME_BY_SLUG[path.replace(/^\/+|\/+$/g, '')] || null
 }
 
 export default function App() {
