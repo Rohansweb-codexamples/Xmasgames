@@ -54,13 +54,13 @@ const levels=[
 {start:[850,80],goal:[150,470],springs:5,belts:4},
 {start:[120,80],goal:[850,470],springs:6,belts:4}
 ];
-let level=0,tool='select',pieces=[],counts={},ball=null,running=false,won=false,drag=null,last=0,raf=0;
+let level=0,tool='select',pieces=[],counts={},ball=null,running=false,won=false,drag=null,selectedPiece=null,last=0,raf=0;
 const img=new Image();img.src='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/presentbounce/img/target-part.svg';
 function sound(id){const a=$(id);if(a){a.currentTime=0;a.play().catch(()=>{})}}
 function size(){const r=wrap.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function loadLevel(){running=false;won=false;ball=null;pieces=[];counts={spring:levels[level].springs,belt:levels[level].belts};$('level').textContent='LEVEL '+(level+1)+' / 10';$('springs').textContent=counts.spring;$('belts').textContent=counts.belt;$('launch').hidden=false;$('next').hidden=true;$('hint').textContent='Place your springs and conveyors. Then launch the present!';draw()}
-function selectTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));$('hint').textContent=t==='select'?'Drag a placed piece to move it. Tap it to select, then tap again to rotate.':'Tap the board to place a '+(t==='spring'?'spring':'conveyor belt')+'.'}
+function selectTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));$('hint').textContent=t==='select'?'Drag a placed piece to move it. Tap a piece to rotate it, or press R.':'Tap the board to place a '+(t==='spring'?'spring':'conveyor belt')+'.'}
 function drawGift(x,y,ang=0){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='#d83d36';ctx.fillRect(-19,-19,38,38);ctx.fillStyle='#f8c532';ctx.fillRect(-4,-19,8,38);ctx.fillRect(-19,-4,38,8);ctx.strokeStyle='#ffe58a';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(-7,-22,8,5,-.4,0,Math.PI*2);ctx.ellipse(7,-22,8,5,.4,0,Math.PI*2);ctx.stroke();ctx.restore()}
 function draw(){if(!ctx)return;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(231,248,255,.66)';ctx.fillRect(0,0,W,H);
 ctx.strokeStyle='rgba(44,135,176,.13)';ctx.lineWidth=1;for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
@@ -73,9 +73,9 @@ if(!running&&!ball){ctx.fillStyle='rgba(9,43,69,.8)';ctx.font='bold 21px Arial';
 if(won){ctx.fillStyle='rgba(4,35,55,.78)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('PRESENT DELIVERED!',W/2,H/2);ctx.font='bold 20px Arial';ctx.fillText('Great work, elf!',W/2,H/2+40)}
 }
 function hitPiece(p,x,y){return Math.hypot(p.x-x,p.y-y)<65}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=point(e);if(running||won)return;const hit=[...pieces].reverse().find(v=>hitPiece(v,p.x,p.y));if(tool==='select'&&hit){drag={piece:hit,dx:hit.x-p.x,dy:hit.y-p.y,moved:false};canvas.setPointerCapture(e.pointerId);return}if(tool!=='select'&&counts[tool]>0){pieces.push({type:tool,x:p.x,y:p.y,a:0});counts[tool]--;updateCounts();draw()}else if(tool==='select'&&hit){hit.a+=Math.PI/4;draw()}});
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=point(e);if(running||won)return;const hit=[...pieces].reverse().find(v=>hitPiece(v,p.x,p.y));if(tool==='select'&&hit){selectedPiece=hit;drag={piece:hit,dx:hit.x-p.x,dy:hit.y-p.y,moved:false};canvas.setPointerCapture(e.pointerId);return}if(tool!=='select'&&counts[tool]>0){pieces.push({type:tool,x:p.x,y:p.y,a:0});counts[tool]--;updateCounts();draw()}else if(tool==='select'&&hit){hit.a+=Math.PI/4;draw()}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);drag.piece.x=Math.max(50,Math.min(950,p.x+drag.dx));drag.piece.y=Math.max(65,Math.min(490,p.y+drag.dy));drag.moved=true;draw()});
-canvas.addEventListener('pointerup',()=>{drag=null});
+canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved){drag.piece.a+=Math.PI/4;draw()}drag=null});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function updateCounts(){$('springs').textContent=counts.spring;$('belts').textContent=counts.belt}
 function launch(){if(running||won)return;const s=levels[level].start;ball={x:s[0],y:s[1]+65,vx:level%2?-20:20,vy:0,a:0};running=true;$('launch').hidden=true;$('hint').textContent='Watch the present bounce into Santa’s sack!';$('music').volume=.42;$('music').play().catch(()=>{});last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
@@ -85,7 +85,7 @@ const g=levels[level].goal;if(Math.hypot(ball.x-g[0],ball.y-g[1])<58&&ball.vy>0)
 if(ball.y>H+40||ball.x< -30||ball.x>W+30){running=false;sound('fallout');$('launch').hidden=false;$('hint').textContent='The present missed! Move your pieces and try again.';ball=null;draw();return}
 draw();raf=requestAnimationFrame(frame)}
 $('launch').addEventListener('click',launch);$('reset').addEventListener('click',loadLevel);$('next').addEventListener('click',()=>{level=(level+1)%levels.length;loadLevel()});document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>selectTool(b.dataset.tool)));$('back').addEventListener('click',()=>{try{window.parent.postMessage({type:'present-bounce-close'},'*')}catch{}});
-window.addEventListener('resize',size);window.addEventListener('keydown',e=>{if(e.key==='Escape')$('back').click();if(e.key.toLowerCase()==='r'&&tool==='select'){const p=pieces[pieces.length-1];if(p)p.a+=Math.PI/4;draw()}});size();loadLevel();
+window.addEventListener('resize',size);window.addEventListener('keydown',e=>{if(e.key==='Escape')$('back').click();if(e.key.toLowerCase()==='r'&&tool==='select'){const p=selectedPiece||pieces[pieces.length-1];if(p)p.a+=Math.PI/4;draw()}});size();loadLevel();
 })();
 </script>
 </body></html>
