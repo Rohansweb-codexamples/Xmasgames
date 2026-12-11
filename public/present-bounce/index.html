@@ -76,7 +76,8 @@ function updateCounts(){$('spring-count').textContent='×'+Math.max(0,cfg().spri
 document.querySelectorAll('.tool').forEach(el=>{el.addEventListener('dragstart',e=>{drag=el.dataset.tool;e.dataTransfer.setData('text/plain',drag)});el.addEventListener('click',()=>{const t=el.dataset.tool;addTool(t,W*.5,H*.62)})});
 canvas.addEventListener('dragover',e=>e.preventDefault());canvas.addEventListener('drop',e=>{e.preventDefault();const p=pos(e),t=e.dataTransfer.getData('text/plain')||drag;if(t)addTool(t,p.x,p.y);drag=null});
 canvas.addEventListener('pointerdown',e=>{const p=pos(e);for(let i=tools.length-1;i>=0;i--){const t=tools[i];if(Math.hypot(p.x-t.x,p.y-t.y)<Math.max(t.w,t.h)*.7){t.a+=Math.PI/4;draw();return}}});
-function startMusic(){if(!sound)return;const m=$('music');m.loop=true;m.volume=.32;if(m.paused)m.play().catch(()=>{toast('Tap SOUND ON to start the music')})}\nfunction startBall(){if(running)return;const c=cfg();ball={x:c.start[0]*W,y:c.start[1]*H,vx:0,vy:0,r:24,rot:0};running=true;won=false;$('drop').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(loop);startMusic()}
+function startMusic(){if(!sound)return;const m=$('music');m.loop=true;m.volume=.32;if(m.paused)m.play().catch(()=>{toast('Tap SOUND ON to start the music')})}
+function startBall(){if(running)return;const c=cfg();ball={x:c.start[0]*W,y:c.start[1]*H,vx:0,vy:0,r:24,rot:0};running=true;won=false;$('drop').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(loop);startMusic()}
 function loop(now){if(!running)return;const dt=Math.min(.032,(now-last)/1000);last=now;step(dt);draw();if(running)raf=requestAnimationFrame(loop)}
 function step(dt){if(!ball)return;ball.vy+=650*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=.999;ball.rot+=ball.vx*dt*.02;
 const c=cfg(),goal={x:c.goal[0]*W,y:c.goal[1]*H};
