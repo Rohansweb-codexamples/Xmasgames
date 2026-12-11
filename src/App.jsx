@@ -189,6 +189,12 @@ export default function App() {
         <div className="welcome-screen">
           <div className="welcome-snow welcome-snow-one">✦</div>
           <div className="welcome-snow welcome-snow-two">❄</div>
+          <div className="welcome-art" aria-hidden="true">
+            <img className="welcome-village-sky" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/1.svg" alt="" />
+            <img className="welcome-village-mid" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/2.svg" alt="" />
+            <img className="welcome-village-front" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/3.svg" alt="" />
+            <img className="welcome-sleigh" src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/glider/img/santas-sleigh.svg" alt="" />
+          </div>
           <div className="welcome-content">
             <div className="welcome-kicker">WELCOME TO THE NORTH POLE</div>
             <div className="welcome-emblem">❄</div>
