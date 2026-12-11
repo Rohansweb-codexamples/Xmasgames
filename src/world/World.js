@@ -526,42 +526,9 @@ const WORLDS = {
       { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [21, 0, -19], radius: 3.8, accent: 0xffd45c },
       { id: 'presentbounce', label: 'PRESENT BOUNCE', emoji: '🎁', pos: [23, 0, 8], radius: 3.8, accent: 0x35b9e8 },
       { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-20, 0, -15], radius: 3.6, accent: 0xffc857 },
-      {
-        id: 'portal-grove',
-        kind: 'portal',
-        to: 'grove',
-        label: 'CANDY CANE GROVE',
-        emoji: '🌀',
-        pos: [16, 0, 16],
-        radius: 3.2,
-        accent: 0xff9ad5,
-      },
     ],
   },
-  grove: {
-    name: 'Candy Cane Grove',
-    sky: ['#0b0722', '#b478d6'],
-    fog: { color: 0xc79be0, near: 40, far: 96 },
-    ground: ['#fff4fb', '#ffe8f6', '#f0cfe8'],
-    spawn: [0, 0, 13],
-    rink: { x: 0, z: -4, r: 6.4 },
-    stations: [
-      {
-        id: 'candycatch', label: 'CANDY CATCH', emoji: '🍬', pos: [-13, 0, -5], radius: 3.3, accent: 0xff79c8,
-      },
-      { id: 'gumdrops', label: 'GUMDROP MATCH', emoji: '🍭', pos: [13, 0, -5], radius: 3.3, accent: 0x9d83ff },
-      {
-        id: 'portal-village',
-        kind: 'portal',
-        to: 'village',
-        label: 'SNOW VILLAGE',
-        emoji: '🌀',
-        pos: [0, 0, 25],
-        radius: 3.2,
-        accent: 0x9ad0ff,
-      },
-    ],
-  },
+
 }
 
 export class World {
@@ -625,8 +592,7 @@ export class World {
     this.scene.add(group)
 
     this.buildGround(group, world)
-    if (id === 'village') this.buildVillage(group)
-    else this.buildGrove(group)
+    this.buildVillage(group)
 
     this.stationGroups = []
     this.rings = []
@@ -895,8 +861,6 @@ export class World {
         const note = makeLabel('♫')
         note.position.set(0, 2.9, -.65); prop.add(note)
       }
-      else if (station.id === 'candycatch') prop = makeCandyTree()
-      else if (station.id === 'gumdrops') prop = makeGumdrop(0xff79c8)
       else prop = makeGiftPile()
       g.add(prop)
 
