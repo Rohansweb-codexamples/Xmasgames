@@ -10,6 +10,7 @@ import ToyDesigner from './games/toy-designer'
 import VillageBuilder from './games/village-builder'
 import ElfJamBand from './games/elf-jam-band'
 import PresentBounce from './games/present-bounce'
+import { RapBattle, RailroadRide, CodeBoogie, CodeLab } from './games/santa-classics'
 import { addStars, loadStars } from './lib/storage'
 
 const VILLAGE_MUSIC = [
@@ -20,7 +21,11 @@ const VILLAGE_MUSIC = [
 const GAME_MUSIC = {
   tree: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
   sleigh: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
-  snowball: '/santa-audio/10439_074aeed2b4feb9b73bafdf705ffb2156_wrapbattle_110_loop.mp3',
+  snowball: '/santa-audio/10433_83bd43b698e1b4a0e305af1f4fb7340a_wrapbattle_87_2_loop.mp3',
+  rapbattle: '/santa-audio/10439_074aeed2b4feb9b73bafdf705ffb2156_wrapbattle_110_loop.mp3',
+  railroad: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
+  codeboogie: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
+  codelab: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
   match: '/santa-audio/14779_1a5908255de69f38e185128a176851ae_st_snowboxmusic_r2_2400ms.mp3',
   snowman: '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
   toy: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
@@ -42,6 +47,10 @@ const GAMES = {
   builder: { Component: VillageBuilder, slug: 'village-builder' },
   jamband: { Component: ElfJamBand, slug: 'elf-jam-band' },
   presentbounce: { Component: PresentBounce, slug: 'present-bounce' },
+  rapbattle: { Component: RapBattle, slug: 'rap-battle' },
+  railroad: { Component: RailroadRide, slug: 'railroad-ride' },
+  codeboogie: { Component: CodeBoogie, slug: 'code-boogie' },
+  codelab: { Component: CodeLab, slug: 'code-lab' },
 }
 
 const GAME_BY_SLUG = Object.fromEntries(
