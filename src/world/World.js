@@ -526,6 +526,10 @@ const WORLDS = {
       { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [21, 0, -19], radius: 3.8, accent: 0xffd45c },
       { id: 'presentbounce', label: 'PRESENT BOUNCE', emoji: '🎁', pos: [23, 0, 8], radius: 3.8, accent: 0x35b9e8 },
       { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-20, 0, -15], radius: 3.6, accent: 0xffc857 },
+      { id: 'rapbattle', label: 'RAP BATTLE', emoji: '🎤', pos: [-25, 0, 4], radius: 3.5, accent: 0xff4f83 },
+      { id: 'railroad', label: 'RAILROAD RIDE', emoji: '🚂', pos: [25, 0, -12], radius: 3.5, accent: 0xffc857 },
+      { id: 'codeboogie', label: 'CODE BOOGIE', emoji: '🪩', pos: [-8, 0, 27], radius: 3.5, accent: 0x9a72ff },
+      { id: 'codelab', label: 'CODE LAB', emoji: '🧪', pos: [9, 0, -27], radius: 3.5, accent: 0x45c7dc },
     ],
   },
 
