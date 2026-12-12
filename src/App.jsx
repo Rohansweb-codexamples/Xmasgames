@@ -34,6 +34,7 @@ const GAME_MUSIC = {
 }
 
 const HURRY_UP_MUSIC = {
+  snowball: '/santa-audio/13628_f0db4b8dd9272a0a98f1a414cb6f5e9b_music_game_hurryup_r2.mp3',
   sleigh: '/santa-audio/13628_f0db4b8dd9272a0a98f1a414cb6f5e9b_music_game_hurryup_r2.mp3',
 }
 
