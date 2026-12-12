@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
@@ -49,6 +50,7 @@ function RailroadWorld({ onScore, onReady, onError, onFinish }) {
     let resizeHandler
     let pointerHandler
     let mixer
+    let giftTemplate
     let scene
     let camera
     let canvas
@@ -89,10 +91,12 @@ function RailroadWorld({ onScore, onReady, onError, onFinish }) {
         gltfLoader.setDRACOLoader(draco)
         const textureLoader = new THREE.TextureLoader()
 
-        const [gltf, ...textures] = await Promise.all([
+        const [gltf, giftModel, ...textures] = await Promise.all([
           gltfLoader.loadAsync(MODEL),
+          new OBJLoader().loadAsync(ROOT + 'models/gift.obj'),
           ...ELF_FILES.map(file => textureLoader.loadAsync(ROOT + 'img/' + file)),
         ])
+        giftTemplate = giftModel
         if (!alive) {
           draco.dispose()
           return
@@ -167,15 +171,16 @@ function RailroadWorld({ onScore, onReady, onError, onFinish }) {
         function throwGift(elf) {
           const target = new THREE.Vector3()
           elf.getWorldPosition(target)
-          const gift = new THREE.Mesh(
-            new THREE.BoxGeometry(0.32, 0.32, 0.32),
-            new THREE.MeshToonMaterial({ color: [0xd93642, 0x2b8c59, 0x3476bd, 0xf0c94a][score % 4] }),
-          )
-          const ribbon = new THREE.Mesh(
-            new THREE.BoxGeometry(0.07, 0.34, 0.34),
-            new THREE.MeshToonMaterial({ color: 0xffe7a0 }),
-          )
-          gift.add(ribbon)
+          const gift = giftTemplate.clone(true)
+          const wrapColors = [0xd93642, 0x2b8c59, 0x3476bd, 0xf0c94a]
+          gift.scale.setScalar(0.0015)
+          gift.rotation.set(0, Math.PI / 2, 0)
+          gift.traverse(node => {
+            if (!node.isMesh) return
+            node.material = new THREE.MeshToonMaterial({
+              color: node.name.toLowerCase().includes('ribbon') ? 0xffe7a0 : wrapColors[score % wrapColors.length],
+            })
+          })
           gift.position.set(0, 1.2, 5)
           scene.add(gift)
           const startPosition = gift.position.clone()
@@ -205,11 +210,10 @@ function RailroadWorld({ onScore, onReady, onError, onFinish }) {
               const holdingTexture = textureMap.get(holding)
               if (holdingTexture) item.elf.material.map = holdingTexture
               scene.remove(item.gift)
-              item.gift.geometry.dispose()
-              item.gift.material.dispose()
-              item.gift.children.forEach(child => {
-                child.geometry.dispose()
-                child.material.dispose()
+              item.gift.traverse(node => {
+                node.geometry?.dispose()
+                if (Array.isArray(node.material)) node.material.forEach(material => material.dispose())
+                else node.material?.dispose()
               })
               gifts.splice(i, 1)
               score += 100
@@ -237,8 +241,11 @@ function RailroadWorld({ onScore, onReady, onError, onFinish }) {
       if (canvas && pointerHandler) canvas.removeEventListener('pointerdown', pointerHandler)
       gifts.forEach(item => {
         scene?.remove(item.gift)
-        item.gift.geometry.dispose()
-        item.gift.material.dispose()
+        item.gift.traverse(node => {
+          node.geometry?.dispose()
+          if (Array.isArray(node.material)) node.material.forEach(material => material.dispose())
+          else node.material?.dispose()
+        })
       })
       renderer?.dispose()
       if (renderer?.domElement?.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement)
