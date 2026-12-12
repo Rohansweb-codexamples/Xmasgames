@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
 
@@ -28,10 +28,10 @@ export function RapBattle({ onClose, onFinish }) {
   const [round,setRound]=useState(0), [score,setScore]=useState(0), [chosen,setChosen]=useState(null), [done,setDone]=useState(false)
   const pick=(i)=>{ if(chosen!==null)return;setChosen(i);if(i===rounds[round].correct)setScore(v=>v+1) }
   const next=()=>{if(round===rounds.length-1)setDone(true);else{setRound(v=>v+1);setChosen(null)}}
-  return <GameShell title="Rap Battle" emoji="🎤" onClose={onClose} badge={<Badge>Round {round+1}/3 · {score} wins</Badge>}>
+  return <GameShell title="Rap Battle" emoji="" onClose={onClose} badge={<Badge>Round {round+1}/3 · {score} wins</Badge>}>
     <Layout scene="wrapbattle">
-      {done ? <ResultCard emoji="🎤" title="North Pole rap champion!" subtitle={`You won ${score} of 3 rhyme rounds.`} stars={score+1} onReplay={()=>{setRound(0);setScore(0);setChosen(null);setDone(false)}} onDone={()=>onFinish(score+1)}/> :
-      <div style={shared.card}><h2 style={{fontSize:'clamp(24px,4vw,38px)',margin:'0 0 8px'}}>🎤 RAP BATTLE</h2><p style={shared.muted}>Pick the strongest finishing line to beat the elf DJ.</p><h3 style={{fontSize:22,lineHeight:1.4}}>{rounds[round].prompt}</h3><div style={{display:'grid',gap:10,marginTop:18}}>{rounds[round].answers.map((a,i)=><button key={a} style={{...shared.secondary,background:chosen===i?(i===rounds[round].correct?'#187c57':'#9a3c4b'):'#ffffff12'}} onClick={()=>pick(i)} disabled={chosen!==null}>{a}</button>)}</div>{chosen!==null&&<><p style={{fontWeight:800,color:chosen===rounds[round].correct?'#8df0b7':'#ffd27a'}}>{chosen===rounds[round].correct?'Perfect rhyme!':'The elf takes this round!'} {rounds[round].response}</p><button style={shared.button} onClick={next}>{round===2?'See result':'Next round'}</button></>}</div>}
+      {done ? <ResultCard emoji="" title="North Pole rap champion!" subtitle={`You won ${score} of 3 rhyme rounds.`} stars={score+1} onReplay={()=>{setRound(0);setScore(0);setChosen(null);setDone(false)}} onDone={()=>onFinish(score+1)}/> :
+      <div style={shared.card}><h2 style={{fontSize:'clamp(24px,4vw,38px)',margin:'0 0 8px'}}>RAP BATTLE</h2><div style={{display:"flex",justifyContent:"center",alignItems:"end",gap:22,margin:"8px 0 16px"}}><img src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/wrapbattle/img/steps/boy/idle_1_0.png" alt="Google Santa Tracker rap battle character" style={{height:150,maxWidth:"32%",objectFit:"contain"}}/><img src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/wrapbattle/img/steps/girl/idle_1_0.png" alt="Google Santa Tracker rap battle character" style={{height:150,maxWidth:"32%",objectFit:"contain"}}/></div><p style={shared.muted}>Choose the strongest finishing line to win the rap battle.</p><h3 style={{fontSize:22,lineHeight:1.4}}>{rounds[round].prompt}</h3><div style={{display:'grid',gap:10,marginTop:18}}>{rounds[round].answers.map((a,i)=><button key={a} style={{...shared.secondary,background:chosen===i?(i===rounds[round].correct?'#187c57':'#9a3c4b'):'#ffffff12'}} onClick={()=>pick(i)} disabled={chosen!==null}>{a}</button>)}</div>{chosen!==null&&<><p style={{fontWeight:800,color:chosen===rounds[round].correct?'#8df0b7':'#ffd27a'}}>{chosen===rounds[round].correct?'Perfect rhyme!':'The elf takes this round!'} {rounds[round].response}</p><button style={shared.button} onClick={next}>{round===2?'See result':'Next round'}</button></>}</div>}
     </Layout>
   </GameShell>
 }
