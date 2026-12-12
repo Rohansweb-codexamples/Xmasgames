@@ -9,8 +9,10 @@ import BuildASnowman from './games/build-a-snowman'
 import ToyDesigner from './games/toy-designer'
 import VillageBuilder from './games/village-builder'
 import ElfJamBand from './games/elf-jam-band'
-import PresentBounce from './games/present-bounce'
-import { RapBattle, RailroadRide, CodeBoogie, CodeLab } from './games/santa-classics'
+import RapBattle from './games/rap-battle'
+import RailroadRide from './games/railroad-ride'
+import CodeBoogie from './games/code-boogie'
+import CodeLab from './games/code-lab'
 import { addStars, loadStars } from './lib/storage'
 
 const VILLAGE_MUSIC = [
@@ -30,7 +32,6 @@ const GAME_MUSIC = {
   snowman: '/santa-audio/13662_e6c0afaf321aaabf55f4f835eddd1cb3_music_village_lounge_r5.mp3',
   toy: '/santa-audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.mp3',
   builder: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
-  presentbounce: '/santa-audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.mp3',
 }
 
 const HURRY_UP_MUSIC = {
@@ -47,7 +48,6 @@ const GAMES = {
   toy: { Component: ToyDesigner, slug: 'toy-designer' },
   builder: { Component: VillageBuilder, slug: 'village-builder' },
   jamband: { Component: ElfJamBand, slug: 'elf-jam-band' },
-  presentbounce: { Component: PresentBounce, slug: 'present-bounce' },
   rapbattle: { Component: RapBattle, slug: 'rap-battle' },
   railroad: { Component: RailroadRide, slug: 'railroad-ride' },
   codeboogie: { Component: CodeBoogie, slug: 'code-boogie' },
