@@ -1,32 +1,293 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
 
-const ART = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/img/scenes/'
-const shared = {
-  panel: { position:'absolute', inset:0, overflow:'auto', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:16, padding:20, background:'radial-gradient(circle at 50% 15%,rgba(65,115,190,.55),rgba(5,12,31,.96) 72%)' },
-  card: { width:'min(760px,96%)', padding:'clamp(16px,3vw,28px)', borderRadius:22, background:'rgba(7,17,39,.84)', border:'1px solid rgba(255,255,255,.18)', boxShadow:'0 18px 60px #0008', textAlign:'center' },
-  button: { border:'1px solid #ffffff35', borderRadius:14, padding:'12px 18px', background:'linear-gradient(135deg,#ffcf5a,#f08d36)', color:'#251300', fontWeight:900, fontSize:15, cursor:'pointer', minHeight:46 },
-  secondary: { border:'1px solid #ffffff38', borderRadius:14, padding:'11px 16px', background:'#ffffff12', color:'#fff', fontWeight:800, fontSize:14, cursor:'pointer', minHeight:44 },
-  muted: { color:'#c5d7f2', fontSize:13 },
-}
-function SceneArt({ name }) {
-  return <div style={{position:'absolute',inset:0,backgroundImage:`linear-gradient(180deg,#07132944,#071329dd),url(${ART}${name}_2x.png)`,backgroundSize:'cover',backgroundPosition:'center',opacity:.48,pointerEvents:'none'}} />
-}
-function Layout({ scene, children }) {
-  return <div style={shared.panel}><SceneArt name={scene}/><div style={{position:'relative',zIndex:1,width:'100%',display:'flex',flexDirection:'column',alignItems:'center',gap:14}}>{children}</div><small style={{position:'absolute',bottom:8,right:12,zIndex:1,color:'#b7c7df88',fontSize:9}}>Artwork: Google Santa Tracker · CC BY 4.0</small></div>
-}
-function Badge({ children }) { return <span className="chip">{children}</span> }
+const ROOT = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/railroad/'
+const MODEL = ROOT + 'models/toy-shop.glb'
+const ELF_FILES = [
+  'Elf1@2x.png', 'Elf2@2x.png', 'Elf3@2x.png', 'Elf4@2x.png', 'Elf5@2x.png',
+  'Elf1_Holding@2x.png', 'Elf2_Holding@2x.png', 'Elf3_Holding@2x.png',
+  'Elf4_Holding@2x.png', 'Elf5_Holding@2x.png', 'Elf_Throw@2x.png', 'Elf_Throw2@2x.png',
+]
 
+const panelStyle = {
+  position: 'relative',
+  width: '100%',
+  height: '100%',
+  minHeight: 420,
+  overflow: 'hidden',
+  background: 'linear-gradient(#71a7db,#e6f3e0)',
+}
+const hintStyle = {
+  position: 'absolute',
+  left: '50%',
+  bottom: 18,
+  transform: 'translateX(-50%)',
+  zIndex: 2,
+  padding: '10px 16px',
+  borderRadius: 18,
+  color: '#24405b',
+  background: 'rgba(255,255,255,.88)',
+  boxShadow: '0 3px 16px #24405b30',
+  fontWeight: 700,
+  textAlign: 'center',
+  width: 'max-content',
+  maxWidth: '90%',
+}
 
-export function RailroadRide({ onClose, onFinish }) {
-  const [time,setTime]=useState(45),[score,setScore]=useState(0),[finished,setFinished]=useState(false),[targets,setTargets]=useState([0,1,2,3,4,5,6,7])
-  useEffect(()=>{if(finished)return;const id=setInterval(()=>setTime(t=>{if(t<=1){clearInterval(id);setFinished(true);return 0}return t-1}),1000);return()=>clearInterval(id)},[finished])
-  const hit=(id)=>{if(finished||!targets.includes(id))return;setScore(s=>s+1);setTargets(v=>v.filter(x=>x!==id))}
-  return <GameShell title="Railroad Ride" emoji="🚂" onClose={onClose} badge={<Badge>🎁 {score} · {time}s</Badge>}>
-    <Layout scene="railroad">
-      {finished?<ResultCard emoji="🚂" title="All aboard, gift hero!" subtitle={`You delivered ${score} presents to the elves.`} stars={Math.max(1,Math.ceil(score/2))} onReplay={()=>{setScore(0);setTime(45);setTargets([0,1,2,3,4,5,6,7]);setFinished(false)}} onDone={()=>onFinish(Math.max(1,Math.ceil(score/2)))}/>:
-      <div style={shared.card}><h2 style={{fontSize:32,margin:0}}>🚂 RAILROAD RIDE</h2><p style={shared.muted}>Tap the waving elves beside the track to toss them presents before the train reaches the station!</p><div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(54px,1fr))',gap:10,margin:'24px 0'}}>{Array.from({length:8},(_,i)=><button key={i} onClick={()=>hit(i)} disabled={!targets.includes(i)} style={{...shared.secondary,minHeight:90,opacity:targets.includes(i)?1:.25,background:targets.includes(i)?'linear-gradient(160deg,#244c77,#10233f)':'#ffffff08'}}><div style={{fontSize:30}}>{targets.includes(i)?'🧝':'🎁'}</div><small>{targets.includes(i)?'Toss gift':'Delivered'}</small></button>)}</div><div style={{height:8,background:'#ffffff22',borderRadius:10,overflow:'hidden'}}><div style={{height:'100%',width:`${(time/45)*100}%`,background:'#ffbf4b',transition:'width 1s linear'}}/></div><p style={shared.muted}>Tap each elf once · {targets.length} elves still waiting</p></div>}
-    </Layout>
-  </GameShell>
+function RailroadWorld({ onScore, onReady, onError, onFinish }) {
+  const mountRef = useRef(null)
+  const runtimeRef = useRef(null)
+
+  useEffect(() => {
+    let alive = true
+    let frame = 0
+    let renderer
+    let resizeHandler
+    let pointerHandler
+    let mixer
+    let scene
+    let camera
+    let canvas
+    const gifts = []
+    const elfSprites = []
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    let lastTime = performance.now()
+    let score = 0
+    let trainStarted = false
+
+    const start = async () => {
+      try {
+        scene = new THREE.Scene()
+        scene.background = new THREE.Color(0x71a7db)
+        camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000)
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+        renderer.shadowMap.enabled = true
+        renderer.outputColorSpace = THREE.SRGBColorSpace
+        mountRef.current.appendChild(renderer.domElement)
+        canvas = renderer.domElement
+
+        const ambient = new THREE.AmbientLight(0xffffff, 2)
+        const sun = new THREE.DirectionalLight(0xffffff, 2)
+        sun.position.set(30, 40, 20)
+        sun.castShadow = true
+        sun.shadow.camera.top = 10
+        sun.shadow.camera.bottom = -10
+        sun.shadow.camera.left = -10
+        sun.shadow.camera.right = 10
+        scene.add(ambient, sun)
+
+        const draco = new DRACOLoader()
+        draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
+        draco.setDecoderConfig({ type: 'js' })
+        const gltfLoader = new GLTFLoader()
+        gltfLoader.setDRACOLoader(draco)
+        const textureLoader = new THREE.TextureLoader()
+
+        const [gltf, ...textures] = await Promise.all([
+          gltfLoader.loadAsync(MODEL),
+          ...ELF_FILES.map(file => textureLoader.loadAsync(ROOT + 'img/' + file)),
+        ])
+        if (!alive) {
+          draco.dispose()
+          return
+        }
+
+        const textureMap = new Map()
+        ELF_FILES.forEach((file, index) => {
+          textures[index].colorSpace = THREE.SRGBColorSpace
+          textureMap.set(file, textures[index])
+        })
+
+        gltf.scene.traverse(node => {
+          if (!node.userData?.sprite?.assetUrl) return
+          const file = node.userData.sprite.assetUrl
+          const texture = textureMap.get(file)
+          if (!texture) return
+          const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }))
+          sprite.scale.set(texture.image.width / texture.image.height, 1, 1)
+          sprite.material.rotation = node.rotation.y
+          sprite.userData.isSantaElf = true
+          sprite.userData.assetUrl = file
+          sprite.userData.hasPresent = false
+          node.add(sprite)
+          elfSprites.push(sprite)
+        })
+
+        camera = gltf.cameras?.[0] || camera
+        camera.fov = 50
+        camera.near = 0.1
+        camera.far = 2000
+        scene.add(gltf.scene)
+        mixer = new THREE.AnimationMixer(gltf.scene)
+        gltf.animations.forEach(clip => mixer.clipAction(clip).play())
+
+        // Keep the original Google scene camera and toon-lit toy-shop environment.
+        runtimeRef.current = { scene, camera, renderer, mixer, gifts, elfSprites }
+        onReady()
+        resizeHandler = () => {
+          if (!mountRef.current || !renderer || !camera) return
+          const width = mountRef.current.clientWidth
+          const height = mountRef.current.clientHeight
+          renderer.setSize(width, height, false)
+          camera.aspect = width / Math.max(height, 1)
+          camera.updateProjectionMatrix()
+        }
+        resizeHandler()
+        window.addEventListener('resize', resizeHandler)
+
+        pointerHandler = event => {
+          if (!alive || !camera || !scene) return
+          const rect = canvas.getBoundingClientRect()
+          pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+          pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+          raycaster.setFromCamera(pointer, camera)
+          const hits = raycaster.intersectObjects(scene.children, true)
+          const hit = hits.find(item => {
+            let node = item.object
+            while (node) {
+              if (node.userData?.isSantaElf) return true
+              node = node.parent
+            }
+            return false
+          })
+          if (!hit) return
+          let elf = hit.object
+          while (elf && !elf.userData?.isSantaElf) elf = elf.parent
+          if (!elf || elf.userData.hasPresent) return
+          throwGift(elf)
+        }
+        canvas.addEventListener('pointerdown', pointerHandler)
+
+        function throwGift(elf) {
+          const target = new THREE.Vector3()
+          elf.getWorldPosition(target)
+          const gift = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, 0.32, 0.32),
+            new THREE.MeshToonMaterial({ color: [0xd93642, 0x2b8c59, 0x3476bd, 0xf0c94a][score % 4] }),
+          )
+          const ribbon = new THREE.Mesh(
+            new THREE.BoxGeometry(0.07, 0.34, 0.34),
+            new THREE.MeshToonMaterial({ color: 0xffe7a0 }),
+          )
+          gift.add(ribbon)
+          gift.position.set(0, 1.2, 5)
+          scene.add(gift)
+          const startPosition = gift.position.clone()
+          const distance = startPosition.distanceTo(target)
+          const duration = Math.max(0.55, distance / 16)
+          gifts.push({ gift, startPosition, target, elapsed: 0, duration, elf })
+          elf.userData.hasPresent = true
+          elf.userData.originalTexture = elf.material.map
+        }
+
+        const animate = now => {
+          if (!alive) return
+          frame = requestAnimationFrame(animate)
+          const delta = Math.min((now - lastTime) / 1000, 0.05)
+          lastTime = now
+          mixer?.update(delta)
+          for (let i = gifts.length - 1; i >= 0; i--) {
+            const item = gifts[i]
+            item.elapsed += delta
+            const t = Math.min(item.elapsed / item.duration, 1)
+            item.gift.position.lerpVectors(item.startPosition, item.target, t)
+            item.gift.position.y += Math.sin(t * Math.PI) * 2.2
+            item.gift.rotation.x += delta * 4
+            item.gift.rotation.y += delta * 5
+            if (t >= 1) {
+              const holding = item.elf.userData.assetUrl.replace('@', '_Holding@')
+              const holdingTexture = textureMap.get(holding)
+              if (holdingTexture) item.elf.material.map = holdingTexture
+              scene.remove(item.gift)
+              item.gift.geometry.dispose()
+              item.gift.material.dispose()
+              item.gift.children.forEach(child => {
+                child.geometry.dispose()
+                child.material.dispose()
+              })
+              gifts.splice(i, 1)
+              score += 100
+              onScore(score)
+              if (!trainStarted) {
+                trainStarted = true
+                mixer.timeScale = 1.35
+              }
+              if (score >= 800) onFinish()
+            }
+          }
+          renderer.render(scene, camera)
+        }
+        frame = requestAnimationFrame(animate)
+      } catch (error) {
+        if (alive) onError(error?.message || 'The original 3D railroad scene could not be loaded.')
+      }
+    }
+
+    start()
+    return () => {
+      alive = false
+      cancelAnimationFrame(frame)
+      if (resizeHandler) window.removeEventListener('resize', resizeHandler)
+      if (canvas && pointerHandler) canvas.removeEventListener('pointerdown', pointerHandler)
+      gifts.forEach(item => {
+        scene?.remove(item.gift)
+        item.gift.geometry.dispose()
+        item.gift.material.dispose()
+      })
+      renderer?.dispose()
+      if (renderer?.domElement?.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement)
+      runtimeRef.current = null
+    }
+  }, [onFinish, onReady, onScore, onError])
+
+  return <div ref={mountRef} style={panelStyle} />
+}
+
+export default function RailroadRide({ onClose, onFinish }) {
+  const [score, setScore] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
+  const [finished, setFinished] = useState(false)
+  const scoreCallback = useRef(value => setScore(value))
+  const readyCallback = useRef(() => setReady(true))
+  const errorCallback = useRef(value => setError(value))
+  const finishCallback = useRef(() => setFinished(true))
+
+  if (finished) {
+    return (
+      <GameShell title="Railroad Ride" emoji="" onClose={onClose}>
+        <div style={{ height: '100%', minHeight: 420, background: '#e6f3e0', display: 'grid', placeItems: 'center' }}>
+          <ResultCard
+            title="Railroad delivery complete"
+            subtitle={`You delivered ${score / 100} presents to the elves.`}
+            stars={Math.min(3, Math.max(1, score / 300))}
+            onReplay={() => { setScore(0); setReady(false); setError(''); setFinished(false) }}
+            onDone={() => onFinish(Math.min(3, Math.max(1, score / 300)))}
+          />
+        </div>
+      </GameShell>
+    )
+  }
+
+  return (
+    <GameShell title="Railroad Ride" emoji="" onClose={onClose} badge={<span className="chip">Presents delivered: {score / 100}</span>}>
+      <div style={{ position: 'relative', width: '100%', height: '100%', minHeight: 420 }}>
+        <RailroadWorld
+          onScore={scoreCallback.current}
+          onReady={readyCallback.current}
+          onError={errorCallback.current}
+          onFinish={finishCallback.current}
+        />
+        {!ready && !error && <div style={hintStyle}>Loading the original 3D toy-shop railway…</div>}
+        {ready && !finished && <div style={hintStyle}>Tap the elves in the 3D scene to throw them presents.</div>}
+        {error && <div style={hintStyle}>{error}</div>}
+      </div>
+    </GameShell>
+  )
 }
