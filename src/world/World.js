@@ -524,7 +524,6 @@ const WORLDS = {
       { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
       { id: 'toy', label: 'TOY DESIGNER', emoji: '🧸', pos: [0, 0, -24], radius: 3.5, accent: 0xff9ad5 },
       { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [21, 0, -19], radius: 3.8, accent: 0xffd45c },
-      { id: 'presentbounce', label: 'PRESENT BOUNCE', emoji: '🎁', pos: [23, 0, 8], radius: 3.8, accent: 0x35b9e8 },
       { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-20, 0, -15], radius: 3.6, accent: 0xffc857 },
       { id: 'rapbattle', label: 'RAP BATTLE', emoji: '🎤', pos: [-25, 0, 4], radius: 3.5, accent: 0xff4f83 },
       { id: 'railroad', label: 'RAILROAD RIDE', emoji: '🚂', pos: [25, 0, -12], radius: 3.5, accent: 0xffc857 },
@@ -829,25 +828,6 @@ export class World {
       else if (station.id === 'snowman') prop = makeSnowman({ scarfColor: 0xff9ad5 })
       else if (station.id === 'toy') prop = makeGiftPile()
       else if (station.id === 'builder') prop = makeHouse({ width: 3.2, height: 2.4, wall: 0xe6b9e8, roof: 0x8a4caa })
-      else if (station.id === 'presentbounce') {
-        prop = new THREE.Group()
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, .32, 28), mat(0x246b91, { metalness: .25 }))
-        base.position.y = .16; prop.add(base)
-        const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, .1, 28), mat(0x8fe0f5, { metalness: .35, roughness: .35 }))
-        deck.position.y = .38; prop.add(deck)
-        const pot = new THREE.Mesh(new THREE.CylinderGeometry(.72, .92, .72, 20, 1, true), mat(0xd83d36, { metalness: .2 }))
-        pot.position.set(.55, .85, -.35); prop.add(pot)
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(.76, .09, 8, 24), mat(0xffd45c, { metalness: .45 }))
-        rim.rotation.x = Math.PI / 2; rim.position.set(.55, 1.22, -.35); prop.add(rim)
-        const present = new THREE.Mesh(new THREE.BoxGeometry(.62, .62, .62), mat(0xe3443d))
-        present.position.set(-.7, .82, .25); prop.add(present)
-        const ribbon = new THREE.Mesh(new THREE.BoxGeometry(.14, .65, .65), mat(0xffd45c, { metalness: .35 }))
-        ribbon.position.copy(present.position); prop.add(ribbon)
-        const spring = new THREE.Mesh(new THREE.TorusKnotGeometry(.34, .07, 80, 10, 2, 5), mat(0xffd45c, { metalness: .35 }))
-        spring.position.set(-.7, 1.55, .25); prop.add(spring)
-        const sign = makeLabel('BOUNCE!')
-        sign.position.set(0, 2.5, -.65); prop.add(sign)
-      }
       else if (station.id === 'jamband') {
         prop = new THREE.Group()
         const platform = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.4, .38, 32), mat(0x713c45, { metalness: .25 }))
