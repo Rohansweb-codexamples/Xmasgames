@@ -63,7 +63,7 @@ function makeSnowman(scarfColor = 0xe63946) {
   return g
 }
 
-export default function SnowballToss({ onClose, onFinish }) {
+export default function SnowballToss({ onClose, onFinish, onHurryUp }) {
   const mountRef = useRef(null)
   const apiRef = useRef(null)
   const crosshairRef = useRef(null)
@@ -165,6 +165,7 @@ export default function SnowballToss({ onClose, onFinish }) {
     let ended = false
     let cooldown = 0
     let hudAccum = 0
+    let hurryUpTriggered = false
     let running = true
 
     const raycaster = new THREE.Raycaster()
@@ -234,6 +235,7 @@ export default function SnowballToss({ onClose, onFinish }) {
       })
       score = 0
       timeLeft = GAME_TIME
+      hurryUpTriggered = false
       ended = false
       setResult(null)
       setHud({ score: 0, time: GAME_TIME })
@@ -274,6 +276,10 @@ export default function SnowballToss({ onClose, onFinish }) {
 
       if (!ended) {
         timeLeft -= dt
+        if (timeLeft <= 10 && timeLeft > 0 && !hurryUpTriggered) {
+          hurryUpTriggered = true
+          onHurryUp?.()
+        }
         if (timeLeft <= 0) {
           timeLeft = 0
           ended = true
