@@ -14,7 +14,7 @@ export default function GameShell({ title, emoji, badge, onClose, children }) {
       <div className="game-panel">
         <header className="game-head">
           <div className="game-title">
-            <span className="game-emoji">{emoji}</span>
+            {emoji ? <span className="game-emoji">{emoji}</span> : null}
             <h2>{title}</h2>
           </div>
           <div className="game-head-right">
