@@ -3,6 +3,7 @@ import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
 
 const ART = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/img/scenes/'
+const SPRITES = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/codeboogie/img/steps/green/'
 const MOVES = ['Step left', 'Clap', 'Step right', 'Jump']
 
 const shared = {
@@ -135,14 +136,14 @@ export function CodeBoogie({ onClose, onFinish }) {
   return (
     <GameShell
       title="Code Boogie"
-      emoji="🪩"
+      emoji=""
       onClose={onClose}
       badge={<Badge>Dance code · {moves.length}/4</Badge>}
     >
       <Layout scene="codeboogie">
         {done ? (
           <ResultCard
-            emoji="🪩"
+            emoji=""
             title="Dance floor superstar!"
             subtitle="You programmed the perfect elf dance."
             stars={3}
@@ -151,10 +152,9 @@ export function CodeBoogie({ onClose, onFinish }) {
           />
         ) : (
           <div style={shared.card}>
-            <h2 style={{ fontSize: 32, margin: 0 }}>🪩 CODE BOOGIE</h2>
-            <p style={shared.muted}>
-              Tap the moves to program the elf's four-step dance in the correct order.
-            </p>
+            <h2 style={{ fontSize: 32, margin: 0 }}>CODE BOOGIE</h2>
+            <img src={SPRITES + "idle_0.png"} alt="Original Google Santa Tracker Code Boogie dancer" style={{height:150,width:130,objectFit:"contain",margin:"8px auto"}} />
+            <p style={shared.muted}>Build a dance routine with the original Code Boogie move blocks.</p>
             <div
               style={{
                 display: 'flex',
@@ -205,7 +205,7 @@ export function CodeBoogie({ onClose, onFinish }) {
                   style={shared.secondary}
                   onClick={() => add(move)}
                 >
-                  {['⬅️', '➡️', '⬆️', '👏'][index]} {move}
+                  <img src={SPRITES + ['stepLeft_0.png', 'clap_0.png', 'stepRight_0.png', 'jump_0.png'][index]} alt="" style={{height:46,width:42,objectFit:'contain',verticalAlign:'middle',marginRight:8}} /> {move}
                 </button>
               ))}
             </div>
