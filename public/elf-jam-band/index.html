@@ -72,6 +72,12 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
 @keyframes elf-stick{to{transform:rotate(24deg)}}
 @keyframes elf-bell{to{transform:rotate(9deg)}}
 
+body.display-only{overflow:hidden;background:#163b57}
+body.display-only .page{width:100vw;height:100vh;max-width:none;margin:0;padding:0}
+body.display-only .top,body.display-only header,body.display-only .drawer,body.display-only .controls,body.display-only .status,body.display-only .credit{display:none!important}
+body.display-only .scene{width:100vw;height:100vh;max-height:none;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none}
+body.display-only .stage-caption,body.display-only .stage-empty{display:none!important}
+@media(max-width:620px){body.display-only .scene{height:100vh;min-height:0;max-height:none}}
 </style>
 </head>
 <body>
@@ -139,6 +145,7 @@ body.fullscreen .page{max-width:none;padding:8px 14px}body.fullscreen header,bod
  };
  // Convert compact tuples to named part records once.
  Object.keys(elfParts).forEach(id=>elfParts[id]=elfParts[id].map(([name,file,cls])=>({name,file,cls})));
+ if(new URLSearchParams(location.search).get('display')==='cast')document.body.classList.add('display-only');
  const selected=new Set();
  const audioCache=new Map();
  const buttons=[...document.querySelectorAll('.track')];
@@ -321,6 +328,24 @@ document.addEventListener('pointerup',e=>{
  });
  document.getElementById('stopall').addEventListener('click',()=>{
   if(playing)stop();selected.clear();performers.replaceChildren();refresh();status.textContent='Stage cleared. Tap or drag musicians from the drawer.';
+ });
+ function setRemoteBand(ids){
+  if(playing)stop();
+  selected.clear();performers.replaceChildren();
+  (Array.isArray(ids)?ids:[]).slice(0,MAX_PERFORMERS).forEach(id=>{if(tracks[id]&&!selected.has(id))addPerformer(id)});
+  refresh();
+ }
+ window.addEventListener('message',async event=>{
+  if(event.source!==window.parent||!event.data||event.data.type!=='RW_ELF_BAND')return;
+  const command=event.data.action;
+  if(Array.isArray(event.data.instruments)&&['show','set-band','start'].includes(command))setRemoteBand(event.data.instruments);
+  if(command==='start'){await start();}
+  else if(command==='stop'||command==='hide'){stop();}
+  else if(command==='clear'){if(playing)stop();selected.clear();performers.replaceChildren();refresh();}
+  else if(command==='trumpet'){
+   try{await setupAudio();if(!trumpetBuffer)trumpetBuffer=await getBuffer(trumpetUrl);const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=trumpetBuffer;gain.gain.value=.32;source.connect(gain);gain.connect(master);source.start();}
+   catch(error){status.textContent='Trumpet accent could not start: '+error.message;}
+  }
  });
 
 
