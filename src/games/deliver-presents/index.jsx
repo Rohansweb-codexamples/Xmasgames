@@ -74,7 +74,7 @@ function makeVillageHouse(seed) {
   const eyes = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0x202536 }))
   eyes.position.set(-0.12, 1.16, 0.3); elf.add(eyes); const eye2 = eyes.clone(); eye2.position.x = 0.12; elf.add(eye2)
   const arm = new THREE.Group(); const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.62, 8), skin); armMesh.position.y = -0.27; arm.add(armMesh)
-  arm.position.set(0.34, 0.78, 0); arm.rotation.z = -0.9; elf.add(arm); elf.position.set(0, 0, 2.05); elf.userData.waveArm = arm; g.add(elf)
+  arm.position.set(0.34, 0.78, 0); arm.rotation.z = -0.9; elf.add(arm); elf.position.set(0, 0, 2.05); elf.userData.waveArm = arm; g.add(elf); g.userData.elf = elf
 
   g.userData.chimneyX = 0.85
   g.userData.chimneyZ = 0.45
