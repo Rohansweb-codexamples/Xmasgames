@@ -2,36 +2,43 @@ import { useState } from 'react'
 import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
 
-const ART = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/img/scenes/'
-const shared = {
-  panel: { position:'absolute', inset:0, overflow:'auto', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:16, padding:20, background:'radial-gradient(circle at 50% 15%,rgba(65,115,190,.55),rgba(5,12,31,.96) 72%)' },
-  card: { width:'min(760px,96%)', padding:'clamp(16px,3vw,28px)', borderRadius:22, background:'rgba(7,17,39,.84)', border:'1px solid rgba(255,255,255,.18)', boxShadow:'0 18px 60px #0008', textAlign:'center' },
-  button: { border:'1px solid #ffffff35', borderRadius:14, padding:'12px 18px', background:'linear-gradient(135deg,#ffcf5a,#f08d36)', color:'#251300', fontWeight:900, fontSize:15, cursor:'pointer', minHeight:46 },
-  secondary: { border:'1px solid #ffffff38', borderRadius:14, padding:'11px 16px', background:'#ffffff12', color:'#fff', fontWeight:800, fontSize:14, cursor:'pointer', minHeight:44 },
-  muted: { color:'#c5d7f2', fontSize:13 },
-}
-function SceneArt({ name }) {
-  return <div style={{position:'absolute',inset:0,backgroundImage:`linear-gradient(180deg,#07132944,#071329dd),url(${ART}${name}_2x.png)`,backgroundSize:'cover',backgroundPosition:'center',opacity:.48,pointerEvents:'none'}} />
-}
-function Layout({ scene, children }) {
-  return <div style={shared.panel}><SceneArt name={scene}/><div style={{position:'relative',zIndex:1,width:'100%',display:'flex',flexDirection:'column',alignItems:'center',gap:14}}>{children}</div><small style={{position:'absolute',bottom:8,right:12,zIndex:1,color:'#b7c7df88',fontSize:9}}>Artwork: Google Santa Tracker · CC BY 4.0</small></div>
-}
-function Badge({ children }) { return <span className="chip">{children}</span> }
-
-
-export function RapBattle({ onClose, onFinish }) {
-  const rounds = [
-    { prompt:'The elves are building toys all night…', answers:['We wrap it up right','The snow is too bright','Santa took flight'], correct:0, response:'We wrap it up right — that beat is tight!' },
-    { prompt:'The reindeer are ready to fly…', answers:['The presents are high','We sleigh through the sky','The elves say goodbye'], correct:1, response:'We sleigh through the sky — now reach for the stars!' },
-    { prompt:'The North Pole is rocking tonight…', answers:['Our rhymes shine bright','The snowmen take flight','The cocoa is white'], correct:0, response:'Our rhymes shine bright — you won the battle!' },
-  ]
-  const [round,setRound]=useState(0), [score,setScore]=useState(0), [chosen,setChosen]=useState(null), [done,setDone]=useState(false)
-  const pick=(i)=>{ if(chosen!==null)return;setChosen(i);if(i===rounds[round].correct)setScore(v=>v+1) }
-  const next=()=>{if(round===rounds.length-1)setDone(true);else{setRound(v=>v+1);setChosen(null)}}
-  return <GameShell title="Rap Battle" emoji="" onClose={onClose} badge={<Badge>Round {round+1}/3 · {score} wins</Badge>}>
-    <Layout scene="wrapbattle">
-      {done ? <ResultCard emoji="" title="North Pole rap champion!" subtitle={`You won ${score} of 3 rhyme rounds.`} stars={score+1} onReplay={()=>{setRound(0);setScore(0);setChosen(null);setDone(false)}} onDone={()=>onFinish(score+1)}/> :
-      <div style={shared.card}><h2 style={{fontSize:'clamp(24px,4vw,38px)',margin:'0 0 8px'}}>RAP BATTLE</h2><div style={{display:"flex",justifyContent:"center",alignItems:"end",gap:22,margin:"8px 0 16px"}}><img src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/wrapbattle/img/steps/boy/idle_1_0.png" alt="Google Santa Tracker rap battle character" style={{height:150,maxWidth:"32%",objectFit:"contain"}}/><img src="https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/wrapbattle/img/steps/girl/idle_1_0.png" alt="Google Santa Tracker rap battle character" style={{height:150,maxWidth:"32%",objectFit:"contain"}}/></div><p style={shared.muted}>Choose the strongest finishing line to win the rap battle.</p><h3 style={{fontSize:22,lineHeight:1.4}}>{rounds[round].prompt}</h3><div style={{display:'grid',gap:10,marginTop:18}}>{rounds[round].answers.map((a,i)=><button key={a} style={{...shared.secondary,background:chosen===i?(i===rounds[round].correct?'#187c57':'#9a3c4b'):'#ffffff12'}} onClick={()=>pick(i)} disabled={chosen!==null}>{a}</button>)}</div>{chosen!==null&&<><p style={{fontWeight:800,color:chosen===rounds[round].correct?'#8df0b7':'#ffd27a'}}>{chosen===rounds[round].correct?'Perfect rhyme!':'The elf takes this round!'} {rounds[round].response}</p><button style={shared.button} onClick={next}>{round===2?'See result':'Next round'}</button></>}</div>}
-    </Layout>
-  </GameShell>
+const rounds=[
+ {setup:'The workshop is buzzing and the clock is ticking…',bars:['My code makes toys while your old gears are sticking.','I lost my hat and I am feeling quite blue.','The snow is so cold that my cocoa froze too.'],best:0,reply:'Clean flow! That bar had the whole workshop bouncing.'},
+ {setup:'The reindeer are waiting on the launch pad…',bars:['I forgot the map, now the journey looks bad.','I power the sleigh with a beat and a spark.','I polished my boots in the middle of the park.'],best:1,reply:'Big energy! You just powered up the sleigh.'},
+ {setup:'Santa asks who should headline the big show…',bars:['I rhyme so slowly that the snow starts to grow.','My microphone is made out of gingerbread dough.','I bring the whole crowd to its feet with one flow.'],best:2,reply:'You owned the stage. The North Pole crowd goes wild!'}
+]
+const styles={wrap:{position:'absolute',inset:0,overflow:'auto',padding:'clamp(12px,3vw,26px)',display:'grid',placeItems:'center',background:'radial-gradient(ellipse at 50% 0%,#355b91,#101b38 65%,#091225)'},card:{width:'min(820px,100%)',padding:'clamp(16px,3vw,28px)',borderRadius:24,background:'#101d36ed',border:'1px solid #a9c9ee55',boxShadow:'0 18px 55px #0008',color:'#fff',textAlign:'center'},btn:{width:'100%',padding:'13px 16px',borderRadius:13,border:'1px solid #ffffff30',background:'#213a60',color:'#fff',fontWeight:800,fontSize:15,cursor:'pointer',textAlign:'left'},gold:{padding:'12px 20px',border:0,borderRadius:13,background:'linear-gradient(110deg,#ffe08a,#ff9e53)',color:'#321d18',fontWeight:900,cursor:'pointer'}}
+function Performer({colour,name,flip,active}){return <div style={{flex:1,minWidth:110,display:'grid',justifyItems:'center',gap:6}}><div className={active?'rapper rapper-live':'rapper'} style={{'--coat':colour,transform:flip?'scaleX(-1)':undefined}}><div className="rapper-hat"/><div className="rapper-head"><i/><i/></div><div className="rapper-body"><b/><b/></div><div className="rapper-arm left"/><div className="rapper-arm right"/></div><strong>{name}</strong><small style={{color:'#b8cbea'}}>Rival performer</small></div>}
+export function RapBattle({onClose,onFinish}){
+ const [round,setRound]=useState(0),[wins,setWins]=useState(0),[choice,setChoice]=useState(null),[done,setDone]=useState(false)
+ const pick=i=>{if(choice!==null)return;setChoice(i);if(i===rounds[round].best)setWins(v=>v+1)}
+ const next=()=>{if(round===2)setDone(true);else{setRound(v=>v+1);setChoice(null)}}
+ const reset=()=>{setRound(0);setWins(0);setChoice(null);setDone(false)}
+ return <GameShell title="North Pole Rap Battle" emoji="" onClose={onClose} badge={<span className="chip">Round {round+1}/3 · {wins} wins</span>}>
+ <style>{`
+ .rapper{width:108px;height:145px;position:relative;animation:rapper-idle 1.2s ease-in-out infinite}
+ .rapper-live{animation:rapper-dance .34s ease-in-out infinite alternate}
+ .rapper-head{position:absolute;top:24px;left:32px;width:48px;height:48px;border-radius:45% 45% 42% 42%;background:#d99b70;border:4px solid #4a2b32}
+ .rapper-head i{position:absolute;top:18px;left:11px;width:5px;height:5px;background:#17253b;border-radius:50%;box-shadow:20px 0 #17253b}
+ .rapper-hat{position:absolute;top:7px;left:23px;width:67px;height:28px;border-radius:40px 40px 8px 8px;background:#f0bd56;border:4px solid #513c4b;z-index:2}
+ .rapper-body{position:absolute;top:70px;left:20px;width:70px;height:68px;border-radius:18px 18px 12px 12px;background:var(--coat);border:4px solid #26344e}
+ .rapper-body b{position:absolute;top:12px;left:25px;width:7px;height:43px;background:#f4d78e;transform:rotate(22deg)}
+ .rapper-body b+b{left:40px;transform:rotate(-22deg)}
+ .rapper-arm{position:absolute;top:77px;width:17px;height:57px;border-radius:12px;background:#d99b70;border:3px solid #4a2b32;transform-origin:top}
+ .rapper-arm.left{left:10px;transform:rotate(24deg)} .rapper-arm.right{right:8px;transform:rotate(-24deg)}
+ @keyframes rapper-idle{50%{transform:translateY(-5px) rotate(-2deg)}}
+ @keyframes rapper-dance{to{transform:translateY(-13px) rotate(8deg)}}
+ @keyframes beat{50%{transform:scale(1.08);filter:brightness(1.35)}}
+ `}</style>
+ <div style={styles.wrap}><div style={styles.card}>
+ {done?<ResultCard title="Battle champion!" subtitle={`You won ${wins} of 3 rounds and rocked the North Pole stage.`} stars={wins+1} onReplay={reset} onDone={()=>onFinish(wins+1)}/>:
+ <>
+ <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}><span style={{color:'#ffda8b',fontWeight:900,letterSpacing:2}}>FROSTBEAT ARENA</span><span style={{color:'#b8cbea'}}>SCORE {wins*100}</span></div>
+ <h2 style={{fontSize:'clamp(25px,4vw,38px)',margin:'10px 0'}}>Choose your best bar</h2>
+ <div style={{display:'flex',justifyContent:'center',gap:30,alignItems:'end',margin:'6px 0 16px'}}><Performer colour="#db554e" name="Blizzard" active={choice!==null}/><div style={{fontSize:24,fontWeight:1000,color:'#ffcf6d',paddingBottom:50}}>VS</div><Performer colour="#3b9d91" name="Beatdrop" flip active={choice!==null}/></div>
+ <div style={{padding:14,borderRadius:14,background:'#243b60',fontSize:17,fontWeight:800,marginBottom:14}}>{rounds[round].setup}</div>
+ <div style={{display:'grid',gap:9}}>{rounds[round].bars.map((bar,i)=><button key={bar} disabled={choice!==null} onClick={()=>pick(i)} style={{...styles.btn,background:choice===i?(i===rounds[round].best?'#176a56':'#8d3c4b'):'#213a60',borderColor:choice===i?'#ffdf93':'#ffffff30'}}>{String.fromCharCode(65+i)}. {bar}</button>)}</div>
+ {choice!==null&&<div style={{marginTop:14,animation:'beat .45s ease-in-out'}}><strong style={{color:choice===rounds[round].best?'#8ef0bd':'#ffd58d'}}>{choice===rounds[round].best?'Crowd favourite!':'The crowd chose the other rapper.'}</strong><p>{rounds[round].reply}</p><button style={styles.gold} onClick={next}>{round===2?'Show the winner':'Next round'}</button></div>}
+ </>}
+ </div></div></GameShell>
 }
