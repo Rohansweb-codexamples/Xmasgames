@@ -1,300 +1,123 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
 
-const ROOT = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/railroad/'
-const MODEL = ROOT + 'models/toy-shop.glb'
-const ELF_FILES = [
-  'Elf1@2x.png', 'Elf2@2x.png', 'Elf3@2x.png', 'Elf4@2x.png', 'Elf5@2x.png',
-  'Elf1_Holding@2x.png', 'Elf2_Holding@2x.png', 'Elf3_Holding@2x.png',
-  'Elf4_Holding@2x.png', 'Elf5_Holding@2x.png', 'Elf_Throw@2x.png', 'Elf_Throw2@2x.png',
-]
+const shell = { position:'relative', width:'100%', height:'100%', minHeight:460, overflow:'hidden', background:'#9bc9e8' }
+const hud = { position:'absolute', zIndex:2, top:14, left:'50%', transform:'translateX(-50%)', padding:'10px 18px', borderRadius:18, background:'rgba(9,35,55,.82)', color:'#fff', fontWeight:900, boxShadow:'0 5px 20px #17344c55', whiteSpace:'nowrap' }
+const hint = { position:'absolute', zIndex:2, bottom:16, left:'50%', transform:'translateX(-50%)', padding:'10px 16px', borderRadius:16, background:'rgba(255,255,255,.9)', color:'#17344c', fontWeight:800, textAlign:'center', width:'max-content', maxWidth:'92%' }
 
-const panelStyle = {
-  position: 'relative',
-  width: '100%',
-  height: '100%',
-  minHeight: 420,
-  overflow: 'hidden',
-  background: 'linear-gradient(#71a7db,#e6f3e0)',
+function makeBox(w,h,d,color,x,y,z,material=true) {
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.86}))
+  mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true
+  return mesh
 }
-const hintStyle = {
-  position: 'absolute',
-  left: '50%',
-  bottom: 18,
-  transform: 'translateX(-50%)',
-  zIndex: 2,
-  padding: '10px 16px',
-  borderRadius: 18,
-  color: '#24405b',
-  background: 'rgba(255,255,255,.88)',
-  boxShadow: '0 3px 16px #24405b30',
-  fontWeight: 700,
-  textAlign: 'center',
-  width: 'max-content',
-  maxWidth: '90%',
-}
-
-function RailroadWorld({ onScore, onReady, onError, onFinish }) {
-  const mountRef = useRef(null)
-  const runtimeRef = useRef(null)
-
-  useEffect(() => {
-    let alive = true
-    let frame = 0
-    let renderer
-    let resizeHandler
-    let pointerHandler
-    let mixer
-    let giftTemplate
-    let scene
-    let camera
-    let canvas
-    const gifts = []
-    const elfSprites = []
-    const raycaster = new THREE.Raycaster()
-    const pointer = new THREE.Vector2()
-    let lastTime = performance.now()
-    let score = 0
-    let trainStarted = false
-
-    const start = async () => {
+function RailroadScene({ onScore, onReady, onFinish, onError }) {
+  const host=useRef(null)
+  useEffect(()=>{
+    let alive=true, frame=0, renderer, scene, camera, resize, click, last=0
+    const gifts=[], wheels=[], trainParts=[]
+    const ray=new THREE.Raycaster(), pointer=new THREE.Vector2()
+    const start=()=>{
       try {
-        scene = new THREE.Scene()
-        scene.background = new THREE.Color(0x71a7db)
-        camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000)
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-        renderer.shadowMap.enabled = true
-        renderer.outputColorSpace = THREE.SRGBColorSpace
-        mountRef.current.appendChild(renderer.domElement)
-        canvas = renderer.domElement
-
-        const ambient = new THREE.AmbientLight(0xffffff, 2)
-        const sun = new THREE.DirectionalLight(0xffffff, 2)
-        sun.position.set(30, 40, 20)
-        sun.castShadow = true
-        sun.shadow.camera.top = 10
-        sun.shadow.camera.bottom = -10
-        sun.shadow.camera.left = -10
-        sun.shadow.camera.right = 10
-        scene.add(ambient, sun)
-
-        const draco = new DRACOLoader()
-        draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
-        draco.setDecoderConfig({ type: 'js' })
-        const gltfLoader = new GLTFLoader()
-        gltfLoader.setDRACOLoader(draco)
-        const textureLoader = new THREE.TextureLoader()
-
-        const [gltf, giftModel, ...textures] = await Promise.all([
-          gltfLoader.loadAsync(MODEL),
-          new OBJLoader().loadAsync(ROOT + 'models/gift.obj'),
-          ...ELF_FILES.map(file => textureLoader.loadAsync(ROOT + 'img/' + file)),
-        ])
-        giftTemplate = giftModel
-        if (!alive) {
-          draco.dispose()
-          return
+        scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bc9e8); scene.fog=new THREE.Fog(0x9bc9e8,55,145)
+        camera=new THREE.PerspectiveCamera(48,1,.1,220)
+        // The ride looks straight down the centre of the track, like sitting at the front of the train.
+        camera.position.set(0,7.2,19); camera.lookAt(0,2.4,-26)
+        renderer=new THREE.WebGLRenderer({antialias:true,alpha:false})
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.shadowMap.enabled=true
+        renderer.outputColorSpace=THREE.SRGBColorSpace; host.current.appendChild(renderer.domElement)
+        scene.add(new THREE.HemisphereLight(0xe8f6ff,0x6e8059,2.1))
+        const sun=new THREE.DirectionalLight(0xfff2d6,2.2); sun.position.set(-12,25,15); sun.castShadow=true; scene.add(sun)
+        const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,220),new THREE.MeshStandardMaterial({color:0xeaf4f4,roughness:1}))
+        ground.rotation.x=-Math.PI/2; ground.position.set(0,-.12,-42); ground.receiveShadow=true; scene.add(ground)
+        const trackBase=makeBox(5,.24,150,0x514b48,0,.05,-48); scene.add(trackBase)
+        for(let z=24;z>-122;z-=2.15){
+          const sleeper=makeBox(5.2,.18,.48,0x684b36,0,.22,z); scene.add(sleeper)
         }
-
-        const textureMap = new Map()
-        ELF_FILES.forEach((file, index) => {
-          textures[index].colorSpace = THREE.SRGBColorSpace
-          textureMap.set(file, textures[index])
-        })
-
-        gltf.scene.traverse(node => {
-          if (!node.userData?.sprite?.assetUrl) return
-          const file = node.userData.sprite.assetUrl
-          const texture = textureMap.get(file)
-          if (!texture) return
-          const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }))
-          sprite.scale.set(texture.image.width / texture.image.height, 1, 1)
-          sprite.material.rotation = node.rotation.y
-          sprite.userData.isSantaElf = true
-          sprite.userData.assetUrl = file
-          sprite.userData.hasPresent = false
-          node.add(sprite)
-          elfSprites.push(sprite)
-        })
-
-        camera = gltf.cameras?.[0] || camera
-        camera.fov = 50
-        camera.near = 0.1
-        camera.far = 2000
-        scene.add(gltf.scene)
-        mixer = new THREE.AnimationMixer(gltf.scene)
-        gltf.animations.forEach(clip => mixer.clipAction(clip).play())
-
-        // Keep the original Google scene camera and toon-lit toy-shop environment.
-        runtimeRef.current = { scene, camera, renderer, mixer, gifts, elfSprites }
-        onReady()
-        resizeHandler = () => {
-          if (!mountRef.current || !renderer || !camera) return
-          const width = mountRef.current.clientWidth
-          const height = mountRef.current.clientHeight
-          renderer.setSize(width, height, false)
-          camera.aspect = width / Math.max(height, 1)
-          camera.updateProjectionMatrix()
+        for(const x of [-1.75,1.75]){
+          const rail=makeBox(.22,.28,155,0x8c969b,x,.42,-48); scene.add(rail)
+          const shine=makeBox(.08,.04,155,0xd8e1e4,x,.58,-48); scene.add(shine)
         }
-        resizeHandler()
-        window.addEventListener('resize', resizeHandler)
-
-        pointerHandler = event => {
-          if (!alive || !camera || !scene) return
-          const rect = canvas.getBoundingClientRect()
-          pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
-          pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
-          raycaster.setFromCamera(pointer, camera)
-          const hits = raycaster.intersectObjects(scene.children, true)
-          const hit = hits.find(item => {
-            let node = item.object
-            while (node) {
-              if (node.userData?.isSantaElf) return true
-              node = node.parent
-            }
-            return false
-          })
-          if (!hit) return
-          let elf = hit.object
-          while (elf && !elf.userData?.isSantaElf) elf = elf.parent
-          if (!elf || elf.userData.hasPresent) return
-          throwGift(elf)
-        }
-        canvas.addEventListener('pointerdown', pointerHandler)
-
-        function throwGift(elf) {
-          const target = new THREE.Vector3()
-          elf.getWorldPosition(target)
-          const gift = giftTemplate.clone(true)
-          const wrapColors = [0xd93642, 0x2b8c59, 0x3476bd, 0xf0c94a]
-          gift.scale.setScalar(0.0015)
-          gift.rotation.set(0, Math.PI / 2, 0)
-          gift.traverse(node => {
-            if (!node.isMesh) return
-            node.material = new THREE.MeshToonMaterial({
-              color: node.name.toLowerCase().includes('ribbon') ? 0xffe7a0 : wrapColors[score % wrapColors.length],
-            })
-          })
-          gift.position.set(0, 1.2, 5)
-          scene.add(gift)
-          const startPosition = gift.position.clone()
-          const distance = startPosition.distanceTo(target)
-          const duration = Math.max(0.55, distance / 16)
-          gifts.push({ gift, startPosition, target, elapsed: 0, duration, elf })
-          elf.userData.hasPresent = true
-          elf.userData.originalTexture = elf.material.map
-        }
-
-        const animate = now => {
-          if (!alive) return
-          frame = requestAnimationFrame(animate)
-          const delta = Math.min((now - lastTime) / 1000, 0.05)
-          lastTime = now
-          mixer?.update(delta)
-          for (let i = gifts.length - 1; i >= 0; i--) {
-            const item = gifts[i]
-            item.elapsed += delta
-            const t = Math.min(item.elapsed / item.duration, 1)
-            item.gift.position.lerpVectors(item.startPosition, item.target, t)
-            item.gift.position.y += Math.sin(t * Math.PI) * 2.2
-            item.gift.rotation.x += delta * 4
-            item.gift.rotation.y += delta * 5
-            if (t >= 1) {
-              const holding = item.elf.userData.assetUrl.replace('@', '_Holding@')
-              const holdingTexture = textureMap.get(holding)
-              if (holdingTexture) item.elf.material.map = holdingTexture
-              scene.remove(item.gift)
-              item.gift.traverse(node => {
-                node.geometry?.dispose()
-                if (Array.isArray(node.material)) node.material.forEach(material => material.dispose())
-                else node.material?.dispose()
-              })
-              gifts.splice(i, 1)
-              score += 100
-              onScore(score)
-              if (!trainStarted) {
-                trainStarted = true
-                mixer.timeScale = 1.35
-              }
-              if (score >= 800) onFinish()
-            }
+        // A handmade winter village frames the railway without obscuring the view ahead.
+        for(let side of [-1,1]) for(let i=0;i<13;i++){
+          const z=16-i*10.5, x=side*(8+(i%3)*2)
+          const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,2.2,7),new THREE.MeshStandardMaterial({color:0x76513b})); trunk.position.set(x,1,z); scene.add(trunk)
+          for(let tier=0;tier<3;tier++){
+            const pine=new THREE.Mesh(new THREE.ConeGeometry(1.7-tier*.25,3.2,7),new THREE.MeshStandardMaterial({color:tier===0?0x1d694d:0x2c805b})); pine.position.set(x,2.5+tier*1.35,z); pine.castShadow=true; scene.add(pine)
           }
-          renderer.render(scene, camera)
+          if(i%3===1){
+            const house=makeBox(3.4,2.5,3.2,i%2?0xc65b4e:0xe0b65e,side*(13+(i%2)*2),1.25,z-3); scene.add(house)
+            const roof=new THREE.Mesh(new THREE.ConeGeometry(2.8,1.8,4),new THREE.MeshStandardMaterial({color:0x65434b})); roof.rotation.y=Math.PI/4; roof.position.set(side*(13+(i%2)*2),3.25,z-3); scene.add(roof)
+            const window=makeBox(.65,.8,.08,0xffe5a2,side*(13+(i%2)*2),1.55,z-1.35); scene.add(window)
+          }
         }
-        frame = requestAnimationFrame(animate)
-      } catch (error) {
-        if (alive) onError(error?.message || 'The original 3D railroad scene could not be loaded.')
-      }
+        // Build an original little locomotive ahead of the viewer.
+        const train=new THREE.Group(); scene.add(train); train.position.set(0,0,-53)
+        const body=makeBox(2.7,1.65,4.5,0xc63e3e,0,1.65,0); train.add(body)
+        const cab=makeBox(2.35,1.8,1.8,0x2e7185,0,3.2,-1.1); train.add(cab)
+        const roof=makeBox(2.8,.25,2.2,0x253b50,0,4.2,-1.1); train.add(roof)
+        const boiler=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,3.4,16),new THREE.MeshStandardMaterial({color:0xb93d38,metalness:.25,roughness:.5})); boiler.rotation.x=Math.PI/2; boiler.position.set(0,2.25,1.55); train.add(boiler)
+        const front=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.32,16),new THREE.MeshStandardMaterial({color:0xe4b64f,metalness:.55,roughness:.35})); front.rotation.x=Math.PI/2; front.position.set(0,2.25,3.25); train.add(front)
+        const chimney=makeBox(.48,.95,.48,0x253b50,0,3.25,2.35); train.add(chimney)
+        for(const x of [-1.22,1.22]) for(const z of [-1.2,1.25]){
+          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.22,20),new THREE.MeshStandardMaterial({color:0x202d38,metalness:.45})); wheel.rotation.z=Math.PI/2; wheel.position.set(x,.85,z); train.add(wheel); wheels.push(wheel)
+        }
+        const headlight=new THREE.PointLight(0xffe7a6,3,16); headlight.position.set(0,2.2,3.7); train.add(headlight)
+        trainParts.push(train)
+        // Eight bright gift boxes sit on the snowy verges beside the track.
+        const giftColors=[0xe64c5a,0x2c9b72,0x477fce,0xe5b64e,0x9a68c9,0xf08a48,0x39aeb0,0xd96eaa]
+        for(let i=0;i<8;i++){
+          const gift=new THREE.Group()
+          const color=giftColors[i]
+          const box=makeBox(1.05,.82,.9,color,0,0,0); gift.add(box)
+          const ribbon1=makeBox(.18,.86,.94,0xffe8a6,0,0,0); gift.add(ribbon1)
+          const ribbon2=makeBox(1.08,.86,.16,0xffe8a6,0,0,0); gift.add(ribbon2)
+          const bow=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,6,12),new THREE.MeshStandardMaterial({color:0xffe8a6})); bow.position.y=.53; gift.add(bow)
+          gift.position.set((i%2?1:-1)*(3.3+(i%3)*.35),.9,12-i*15); gift.userData={collected:false,phase:i*.8}; scene.add(gift); gifts.push(gift)
+        }
+        resize=()=>{
+          if(!host.current)return
+          const w=host.current.clientWidth,h=host.current.clientHeight
+          renderer.setSize(w,h,false); camera.aspect=w/Math.max(1,h); camera.updateProjectionMatrix()
+        }; resize(); window.addEventListener('resize',resize)
+        click=e=>{
+          const rect=renderer.domElement.getBoundingClientRect()
+          pointer.x=((e.clientX-rect.left)/rect.width)*2-1; pointer.y=-((e.clientY-rect.top)/rect.height)*2+1
+          ray.setFromCamera(pointer,camera)
+          const hit=ray.intersectObjects(gifts.filter(g=>!g.userData.collected),true)[0]
+          if(!hit)return
+          let gift=hit.object; while(gift.parent && !gift.userData.phase && gift.parent!==scene)gift=gift.parent
+          if(gift.userData.collected)return
+          gift.userData.collected=true; gift.visible=false; onScore(v=>v+1)
+          if(gifts.every(g=>g.userData.collected))onFinish()
+        }
+        renderer.domElement.addEventListener('pointerdown',click)
+        onReady()
+        const animate=now=>{
+          if(!alive)return
+          frame=requestAnimationFrame(animate); const dt=Math.min((now-last)/1000,.05); last=now
+          train.position.z=-53+Math.sin(now*.00028)*2.4
+          train.rotation.y=Math.sin(now*.0004)*.025
+          wheels.forEach(w=>w.rotation.x+=dt*4)
+          gifts.forEach(g=>{if(!g.userData.collected){g.rotation.y=Math.sin(now*.001+g.userData.phase)*.18;g.position.y=.9+Math.sin(now*.002+g.userData.phase)*.13}})
+          renderer.render(scene,camera)
+        }; frame=requestAnimationFrame(animate)
+      }catch(err){if(alive)onError(err?.message||'The 3D railway could not start.')}
     }
-
     start()
-    return () => {
-      alive = false
-      cancelAnimationFrame(frame)
-      if (resizeHandler) window.removeEventListener('resize', resizeHandler)
-      if (canvas && pointerHandler) canvas.removeEventListener('pointerdown', pointerHandler)
-      gifts.forEach(item => {
-        scene?.remove(item.gift)
-        item.gift.traverse(node => {
-          node.geometry?.dispose()
-          if (Array.isArray(node.material)) node.material.forEach(material => material.dispose())
-          else node.material?.dispose()
-        })
-      })
-      renderer?.dispose()
-      if (renderer?.domElement?.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement)
-      runtimeRef.current = null
+    return ()=>{
+      alive=false; cancelAnimationFrame(frame); window.removeEventListener('resize',resize)
+      if(renderer?.domElement&&click)renderer.domElement.removeEventListener('pointerdown',click)
+      renderer?.dispose(); if(renderer?.domElement?.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement)
+      scene?.traverse(o=>{o.geometry?.dispose(); if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()})
     }
-  }, [onFinish, onReady, onScore, onError])
-
-  return <div ref={mountRef} style={panelStyle} />
+  },[onScore,onReady,onFinish,onError])
+  return <div ref={host} style={{position:'absolute',inset:0}}/>
 }
-
-export default function RailroadRide({ onClose, onFinish }) {
-  const [score, setScore] = useState(0)
-  const [ready, setReady] = useState(false)
-  const [error, setError] = useState('')
-  const [finished, setFinished] = useState(false)
-  const scoreCallback = useRef(value => setScore(value))
-  const readyCallback = useRef(() => setReady(true))
-  const errorCallback = useRef(value => setError(value))
-  const finishCallback = useRef(() => setFinished(true))
-
-  if (finished) {
-    return (
-      <GameShell title="Railroad Ride" emoji="" onClose={onClose}>
-        <div style={{ height: '100%', minHeight: 420, background: '#e6f3e0', display: 'grid', placeItems: 'center' }}>
-          <ResultCard
-            title="Railroad delivery complete"
-            subtitle={`You delivered ${score / 100} presents to the elves.`}
-            stars={Math.min(3, Math.max(1, score / 300))}
-            onReplay={() => { setScore(0); setReady(false); setError(''); setFinished(false) }}
-            onDone={() => onFinish(Math.min(3, Math.max(1, score / 300)))}
-          />
-        </div>
-      </GameShell>
-    )
-  }
-
-  return (
-    <GameShell title="Railroad Ride" emoji="" onClose={onClose} badge={<span className="chip">Presents delivered: {score / 100}</span>}>
-      <div style={{ position: 'relative', width: '100%', height: '100%', minHeight: 420 }}>
-        <RailroadWorld
-          onScore={scoreCallback.current}
-          onReady={readyCallback.current}
-          onError={errorCallback.current}
-          onFinish={finishCallback.current}
-        />
-        {!ready && !error && <div style={hintStyle}>Loading the original 3D toy-shop railway…</div>}
-        {ready && !finished && <div style={hintStyle}>Tap the elves in the 3D scene to throw them presents.</div>}
-        {error && <div style={hintStyle}>{error}</div>}
-      </div>
-    </GameShell>
-  )
+export default function RailroadRide({onClose,onFinish}){
+  const [score,setScore]=useState(0),[ready,setReady]=useState(false),[error,setError]=useState(''),[finished,setFinished]=useState(false)
+  const scoreRef=useRef(setScore),readyRef=useRef(()=>setReady(true)),finishRef=useRef(()=>setFinished(true)),errorRef=useRef(setError)
+  if(finished)return <GameShell title="Winter Express" emoji="" onClose={onClose}><div style={{minHeight:460,display:'grid',placeItems:'center',background:'#e8f4f7'}}><ResultCard title="All presents collected!" subtitle="You found every gift along the winter railway." stars={3} onReplay={()=>{setScore(0);setReady(false);setError('');setFinished(false)}} onDone={()=>onFinish(3)}/></div></GameShell>
+  return <GameShell title="Winter Express" emoji="" onClose={onClose} badge={<span className="chip">Gifts {score}/8</span>}><div style={shell}><RailroadScene onScore={scoreRef.current} onReady={readyRef.current} onFinish={finishRef.current} onError={errorRef.current}/><div style={hud}>WINTER EXPRESS · {score}/8</div>{!ready&&!error&&<div style={hint}>Preparing the railway…</div>}{ready&&!finished&&<div style={hint}>Look straight down the track and tap the floating presents.</div>}{error&&<div style={hint}>{error}</div>}</div></GameShell>
 }
