@@ -74,7 +74,7 @@ function RailroadScene({ onScore, onReady, onFinish, onError }) {
           const ribbon1=makeBox(.18,.86,.94,0xffe8a6,0,0,0); gift.add(ribbon1)
           const ribbon2=makeBox(1.08,.86,.16,0xffe8a6,0,0,0); gift.add(ribbon2)
           const bow=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,6,12),new THREE.MeshStandardMaterial({color:0xffe8a6})); bow.position.y=.53; gift.add(bow)
-          gift.position.set((i%2?1:-1)*(3.3+(i%3)*.35),.9,12-i*15); gift.userData={collected:false,phase:i*.8}; scene.add(gift); gifts.push(gift)
+          gift.position.set((i%2?1:-1)*(3.3+(i%3)*.35),.9,12-i*15); gift.userData={kind:'gift',collected:false,phase:i*.8}; scene.add(gift); gifts.push(gift)
         }
         resize=()=>{
           if(!host.current)return
