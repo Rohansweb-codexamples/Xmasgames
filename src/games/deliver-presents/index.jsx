@@ -63,6 +63,18 @@ function makeVillageHouse(seed) {
   )
   door.position.set(0, 0.6, 1.52)
   g.add(door)
+  // A waving North Pole elf waits outside each house to receive presents.
+  const elf = new THREE.Group()
+  const skin = new THREE.MeshStandardMaterial({ color: 0xe0ad83, roughness: 0.9 })
+  const green = new THREE.MeshStandardMaterial({ color: 0x25865a, roughness: 0.85 })
+  const red = new THREE.MeshStandardMaterial({ color: 0xc9363b, roughness: 0.8 })
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 12), skin); head.position.y = 1.12; elf.add(head)
+  const bodyElf = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.55, 5, 10), green); bodyElf.position.y = 0.55; elf.add(bodyElf)
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.85, 10), red); hat.position.set(0, 1.62, 0); hat.rotation.z = -0.18; elf.add(hat)
+  const eyes = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0x202536 }))
+  eyes.position.set(-0.12, 1.16, 0.3); elf.add(eyes); const eye2 = eyes.clone(); eye2.position.x = 0.12; elf.add(eye2)
+  const arm = new THREE.Group(); const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.62, 8), skin); armMesh.position.y = -0.27; arm.add(armMesh)
+  arm.position.set(0.34, 0.78, 0); arm.rotation.z = -0.9; elf.add(arm); elf.position.set(0, 0, 2.05); elf.userData.waveArm = arm; g.add(elf)
 
   g.userData.chimneyX = 0.85
   g.userData.chimneyZ = 0.45
@@ -425,7 +437,8 @@ export default function SleighRun({ onClose, onFinish, onHurryUp }) {
           house.userData.filled = false
           house.userData.deliveryChecked = false
         }
-        deliverAtHouse(house)
+        if (house.userData.elf) house.userData.elf.userData.waveArm.rotation.z = -0.9 + Math.sin(t * 5 + houses.indexOf(house)) * 0.42
+      deliverAtHouse(house)
       }
 
       for (let i = gifts.length - 1; i >= 0; i--) {
@@ -491,8 +504,8 @@ export default function SleighRun({ onClose, onFinish, onHurryUp }) {
 
   return (
     <GameShell
-      title="Deliver the Presents"
-      emoji="🛷"
+      title="Deliver Presents to the Elves"
+      emoji=""
       onClose={onClose}
       badge={
         <span className="chip">
@@ -527,7 +540,7 @@ export default function SleighRun({ onClose, onFinish, onHurryUp }) {
       >
         ▶
       </button>
-      <div className="stage-hint">Move the sleigh under presents, then line up with a house to deliver.</div>
+      <div className="stage-hint">Collect presents, then steer beside a house. Its waving elf will receive your gifts.</div>
       <div className="sleigh-touch-control" aria-label="Touch steering"><span>STEER YOUR SLEIGH</span><input type="range" min="-6" max="6" step="0.1" defaultValue="0" aria-label="Move sleigh left and right" onInput={(e) => { steerRef.current.targetX=Number(e.currentTarget.value) }} onChange={(e) => { steerRef.current.targetX=Number(e.currentTarget.value) }}/><div><span>◀ LEFT</span><span>RIGHT ▶</span></div></div>
 
       {result && (
