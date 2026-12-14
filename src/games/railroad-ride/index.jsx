@@ -37,7 +37,7 @@ function RailroadScene({onScore,onFinish,onError}){
    for(let i=0;i<5;i++){const layer=new THREE.Mesh(new THREE.ConeGeometry(5.8-i*.75,4.4,10),new THREE.MeshStandardMaterial({color:i%2?0x14764e:0x21865a,roughness:.8}));layer.position.set(0,7+i*2.4,0);square.add(layer)}
    const star=new THREE.Mesh(new THREE.OctahedronGeometry(1.35),new THREE.MeshStandardMaterial({color:0xffd65a,emissive:0xffad24,emissiveIntensity:1.5}));star.position.set(0,19.4,0);square.add(star)
    for(let i=0;i<18;i++){const light=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),new THREE.MeshBasicMaterial({color:[0xffdf68,0xff5968,0x6de4ff][i%3]}));const a=i*2.4;light.position.set(Math.cos(a)*(2.2+i*.12),7+i*.68,Math.sin(a)*(2.2+i*.12));square.add(light)}
-   square.position.set(0,-.1,-188);scene.add(square);landmarks.push({mesh:square,reset:-428})
+   square.position.set(8,-.1,-188);scene.add(square);landmarks.push({mesh:square,reset:-428})
 
    const palette=[0xe94f5d,0x2b9b72,0x4c83d2,0xe5b64e,0x9b6bc7,0xe98948,0x35aeb0,0xd96eaa]
    for(let i=0;i<8;i++){const g=new THREE.Group();g.add(box(.9,.75,.8,palette[i],0,0,0));g.add(box(.14,.8,.84,0xffe8a6,0,0,0));g.add(box(.94,.8,.13,0xffe8a6,0,0,0));g.position.set((i%2?1.25:-1.25),1.5,-24-i*14);g.userData={gift:true,got:false,phase:i};scene.add(g);gifts.push(g)}
