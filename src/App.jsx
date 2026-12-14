@@ -257,6 +257,12 @@ export default function App() {
           gameAudio.removeAttribute('src')
           gameAudio.load()
           setMusicOn(false)
+        } else if (active === 'codeboogie') {
+          // Code Boogie owns its own stage idle and dance tracks.
+          // Do not start the global station soundtrack over those tracks.
+          gameAudio.removeAttribute('src')
+          gameAudio.load()
+          setMusicOn(false)
         } else if (shouldPlay) {
           gameAudio.src = GAME_MUSIC[active] || GAME_MUSIC.tree
           gameAudio.volume = 0.58
