@@ -3,10 +3,10 @@ import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
 
 const ROOT='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/codeboogie/'
-const TRACKS=[
- 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8036_128804488e163a6aa6282a36f724b584_Codeboogie_120bpm.mp3',
- 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8039_5fb6d2a5738d04a3657c780dbf15c2ed_Codeboogie_130bpm.mp3',
- 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8041_00fe4789aac3d36aa7e916be8c265c7c_Codeboogie_140bpm_withRAP_2.mp3'
+const AUDIO=[
+ {bpm:120,play:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8036_128804488e163a6aa6282a36f724b584_Codeboogie_120bpm.mp3',idle:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8037_cedc0d9c25853797a4f2913adb585e09_Codeboogie_120bpm_idle.mp3'},
+ {bpm:130,play:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8039_5fb6d2a5738d04a3657c780dbf15c2ed_Codeboogie_130bpm.mp3',idle:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8038_938d698bc5c2e57e75b153c6e5514e2b_Codeboogie_130bpm_idle.mp3'},
+ {bpm:140,play:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8041_00fe4789aac3d36aa7e916be8c265c7c_Codeboogie_140bpm_withRAP_2.mp3',idle:'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8040_ebae6a2016897c1dcb913d109e26f7a3_Codeboogie_140bpm_idle_2.mp3'}
 ]
 const MOVES=[
  {id:'left',label:'POINT LEFT',step:'pointLeft',icon:'icons_point-left-white.svg',block:'block-point-left.svg'},
@@ -88,12 +88,12 @@ function GoogleElf({move,playing,teacher=false}){
 }
 export function CodeBoogie({onClose,onFinish}){
  const [program,setProgram]=useState([]),[playing,setPlaying]=useState(false),[active,setActive]=useState(-1),[level,setLevel]=useState(0),[success,setSuccess]=useState(false),[message,setMessage]=useState('Drag the picture blocks into WHEN RUN. Then press play.')
- const [sound,setSound]=useState(true),audio=useRef(null),timer=useRef(null)
+ const [sound,setSound]=useState(true),audio=useRef(null),timer=useRef(null),idleAudio=useRef(null)
  const add=id=>{if(!playing&&program.length<16)setProgram(v=>[...v,id])}
  const onDrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(MOVES.some(m=>m.id===id))add(id)}
- const run=async()=>{if(playing||!program.length)return;setSuccess(false);setPlaying(true);setActive(0);setMessage('Follow the blocks and watch the elf dance.');const track=TRACKS[level];try{if(!audio.current||audio.current.src!==track){audio.current?.pause();audio.current=new Audio(track);audio.current.loop=true;audio.current.volume=.7}if(sound)await audio.current.play()}catch(e){setMessage('Allow audio in your browser to hear the dance track.')}let i=0;timer.current=setInterval(()=>{i++;if(i>=program.length){clearInterval(timer.current);setPlaying(false);setActive(-1);audio.current?.pause();setMessage('Routine complete. Change your blocks and try another dance!')}else setActive(i)},2000)}
- const stop=()=>{clearInterval(timer.current);setPlaying(false);setActive(-1);audio.current?.pause()}
- useEffect(()=>()=>{clearInterval(timer.current);audio.current?.pause()},[])
+ const run=async()=>{if(playing||!program.length)return;setSuccess(false);setPlaying(true);setActive(0);setMessage('Playing the original '+AUDIO[level].bpm+' BPM Code Boogie track.');idleAudio.current?.pause();const track=AUDIO[level].play;try{if(!audio.current||audio.current.dataset.track!==track){audio.current?.pause();audio.current=new Audio(track);audio.current.dataset.track=track;audio.current.loop=true;audio.current.volume=.85}if(sound){audio.current.currentTime=0;await audio.current.play()}}catch(e){setMessage('The original track could not be played. Check your connection and press play again.')}let i=0;const beatMs=60000/AUDIO[level].bpm;timer.current=setInterval(()=>{i++;if(i>=program.length){clearInterval(timer.current);setPlaying(false);setActive(-1);audio.current?.pause();setMessage('Routine complete. Change your blocks and try another dance!')}else setActive(i)},beatMs*4)}
+ const stop=()=>{clearInterval(timer.current);setPlaying(false);setActive(-1);audio.current?.pause();if(sound&&idleAudio.current){idleAudio.current.currentTime=0;idleAudio.current.play().catch(()=>{})}}
+ useEffect(()=>{if(!playing&&sound){const idle=AUDIO[level].idle;if(!idleAudio.current||idleAudio.current.dataset.track!==idle){idleAudio.current?.pause();idleAudio.current=new Audio(idle);idleAudio.current.dataset.track=idle;idleAudio.current.loop=true;idleAudio.current.volume=.45}idleAudio.current.play().catch(()=>{})}else idleAudio.current?.pause();return()=>{clearInterval(timer.current);audio.current?.pause();idleAudio.current?.pause()}},[level,playing,sound])
  const reset=()=>{stop();setProgram([]);setSuccess(false);setMessage('Drag the picture blocks into WHEN RUN. Then press play.')}
  const activeMove=MOVES.find(m=>m.id===program[active])
  return <GameShell title="Code Boogie" emoji="" onClose={onClose} badge={<span className="chip">Blocks {program.length}/16</span>}>
