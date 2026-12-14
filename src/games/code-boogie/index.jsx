@@ -1,64 +1,107 @@
-import { useEffect, useRef, useState } from 'react'
+import {useEffect,useRef,useState} from 'react'
 import GameShell from '../../components/GameShell'
 import ResultCard from '../../components/ResultCard'
-const moves=[
- {id:'left',label:'POINT LEFT',img:'/code-blocks/point-left.svg',colour:'#a34db2'},
- {id:'right',label:'POINT RIGHT',img:'/code-blocks/point-right.svg',colour:'#a34db2'},
- {id:'step',label:'STEP RIGHT',img:'/code-blocks/step-right.svg',colour:'#a34db2'},
- {id:'split',label:'SPLIT',img:'/code-blocks/split.svg',colour:'#a34db2'},
- {id:'hip',label:'HIP SHAKE',img:'/code-blocks/hip-shake.svg',colour:'#a34db2'},
- {id:'jump',label:'JUMP',img:'/code-blocks/jump.svg',colour:'#a34db2'}
+
+const ROOT='https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/codeboogie/'
+const TRACKS=[
+ 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8036_128804488e163a6aa6282a36f724b584_Codeboogie_120bpm.mp3',
+ 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8039_5fb6d2a5738d04a3657c780dbf15c2ed_Codeboogie_130bpm.mp3',
+ 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/audio/8041_00fe4789aac3d36aa7e916be8c265c7c_Codeboogie_140bpm_withRAP_2.mp3'
 ]
-const answer=['left','step','split','hip','right','jump']
+const MOVES=[
+ {id:'left',label:'POINT LEFT',step:'pointLeft',icon:'icons_point-left-white.svg',block:'block-point-left.svg'},
+ {id:'right',label:'POINT RIGHT',step:'pointRight',icon:'icons_point-right-white.svg',block:'block-point-right.svg'},
+ {id:'stepLeft',label:'STEP LEFT',step:'stepLeft',icon:'icons_step-left-white.svg',block:'block-step-left.svg'},
+ {id:'stepRight',label:'STEP RIGHT',step:'stepRight',icon:'icons_step-right-white.svg',block:'block-step-right.svg'},
+ {id:'jump',label:'JUMP',step:'jump',icon:'icons_jump-white.svg',block:'block-jump.svg'},
+ {id:'splits',label:'SPLIT',step:'splits',icon:'icons_splits-white.svg',block:'block-splits.svg'},
+ {id:'hip',label:'HIP SHAKE',step:'hip',icon:'icons_hip-shake-white.svg',block:'block-hip-shake.svg'}
+]
+const META={
+ idle:{width:190,height:348,offsetX:481,offsetY:151,count:12},
+ pointLeft:{width:194,height:345,offsetX:472,offsetY:154,count:48},
+ pointRight:{width:240,height:345,offsetX:474,offsetY:154,count:48},
+ stepLeft:{width:305,height:362,offsetX:396,offsetY:139,count:48},
+ stepRight:{width:266,height:345,offsetX:478,offsetY:154,count:48},
+ jump:{width:275,height:459,offsetX:441,offsetY:40,count:48},
+ splits:{width:223,height:345,offsetX:443,offsetY:144,count:96},
+ hip:{width:198,height:350,offsetX:468,offsetY:150,count:48}
+}
 const css=`
-.boogie-wrap{position:absolute;inset:0;overflow:auto;background:#3b4b9c;color:white;font-family:Arial,sans-serif}
-.boogie-layout{display:grid;grid-template-columns:88px minmax(245px,.85fr) minmax(320px,1.3fr);min-height:100%;gap:0}
-.boogie-tools{background:#4053a8;padding:20px 12px;display:flex;flex-direction:column;gap:13px}
-.boogie-tool{width:60px;height:60px;border:0;border-radius:13px;background:#a54fb0;box-shadow:0 5px 0 #643c91;display:grid;place-items:center;cursor:pointer}
-.boogie-tool img{width:54px;height:54px}
-.boogie-program{background:#39488f;padding:24px 18px;display:flex;flex-direction:column;gap:9px}
-.boogie-block{display:flex;align-items:center;gap:9px;min-height:54px;border:0;border-radius:10px 15px 15px 10px;padding:4px 12px;background:#a24eac;color:white;font-weight:900;box-shadow:0 4px 0 #6f398c;position:relative}
-.boogie-block:before{content:'';position:absolute;left:8px;top:-7px;width:17px;height:12px;border-radius:9px 9px 0 0;background:inherit}
-.boogie-block img{width:44px;height:44px;object-fit:contain}
-.boogie-block button{border:0;border-radius:5px;background:#703d89;color:white;font-weight:900;padding:5px 8px}
-.boogie-block.active{outline:3px solid #ffd84f;filter:brightness(1.15)}
-.boogie-stage{position:relative;min-height:440px;overflow:hidden;background:linear-gradient(180deg,#263c98 0 48%,#d5fbff 48% 100%);display:flex;align-items:flex-end;justify-content:center;border-left:5px solid #202b69}
-.boogie-stage:before{content:'';position:absolute;inset:0 0 52% 0;background:repeating-linear-gradient(90deg,#5d36a5 0 22%,#273f9b 22% 24%,#6740ac 24% 48%);opacity:.85}
-.boogie-floor{position:absolute;bottom:0;left:0;right:0;height:18%;background:repeating-linear-gradient(90deg,#202331 0 3px,transparent 3px 24px),#171a28;border-top:9px solid #f3cf35}
-.boogie-speaker{position:absolute;bottom:18%;width:54px;height:150px;background:#272b35;border:5px solid #454b57;border-radius:8px}
-.boogie-speaker.left{left:8px}.boogie-speaker.right{right:8px}
-.boogie-elf{position:relative;z-index:2;width:140px;height:220px;margin-bottom:18%;transform-origin:50% 90%;filter:drop-shadow(0 9px 6px #0004)}
-.boogie-head{position:absolute;left:40px;top:0;width:62px;height:62px;border-radius:48%;background:#bf8f68;border:4px solid #332e2e;z-index:2}
-.boogie-hat{position:absolute;left:49px;top:-24px;width:45px;height:50px;background:#25985c;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3}
-.boogie-body{position:absolute;left:37px;top:59px;width:68px;height:85px;border-radius:28px;background:#25a55c;border:4px solid #332e2e}
-.boogie-arm{position:absolute;top:68px;width:19px;height:78px;border-radius:14px;background:#bf8f68;border:3px solid #332e2e;transform-origin:50% 8px;z-index:1}
-.boogie-arm.left{left:24px;transform:rotate(18deg)}.boogie-arm.right{right:17px;transform:rotate(-18deg)}
-.boogie-leg{position:absolute;top:135px;width:22px;height:76px;background:#25a55c;border:4px solid #332e2e;border-radius:14px;transform-origin:50% 8px}
-.boogie-leg.left{left:43px}.boogie-leg.right{left:80px}
-.boogie-elf.dance{animation:elf-bounce .42s ease-in-out infinite alternate}
-.boogie-elf.dance .boogie-arm.left{animation:arm-left .42s ease-in-out infinite alternate}
-.boogie-elf.dance .boogie-arm.right{animation:arm-right .42s ease-in-out infinite alternate}
-.boogie-elf.dance .boogie-leg.left{animation:leg-left .42s ease-in-out infinite alternate}
-.boogie-elf.dance .boogie-leg.right{animation:leg-right .42s ease-in-out infinite alternate}
-.boogie-elf.move-left{translate:-32px 0;rotate:-9deg}.boogie-elf.move-right{translate:32px 0;rotate:9deg}.boogie-elf.jump{translate:0 -48px;rotate:5deg}
-@keyframes elf-bounce{to{translate:0 -13px;rotate:5deg}}@keyframes arm-left{to{rotate:70deg}}@keyframes arm-right{to{rotate:-72deg}}@keyframes leg-left{to{rotate:25deg}}@keyframes leg-right{to{rotate:-25deg}}
-@media(max-width:700px){.boogie-layout{grid-template-columns:68px minmax(170px,.8fr) minmax(230px,1fr)}.boogie-tools{padding:12px 5px}.boogie-tool{width:54px;height:54px}.boogie-program{padding:16px 10px}.boogie-stage{min-height:360px}.boogie-elf{scale:.82}}
+.cb{position:absolute;inset:0;background:#364189;color:#fff;font-family:Roboto,Arial,sans-serif;overflow:hidden}
+.cb-grid{height:100%;display:grid;grid-template-columns:clamp(64px,7vw,100px) minmax(235px,34%) minmax(300px,1fr)}
+.cb-tools{background:#4050a1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 6px;overflow:auto}
+.cb-tool{width:clamp(48px,5vw,68px);height:clamp(48px,5vw,68px);padding:0;border:0;border-radius:12px;background:#9850a8;box-shadow:0 5px #643b89;cursor:grab;touch-action:none}
+.cb-tool img{width:100%;height:100%;object-fit:contain}
+.cb-tool:active{cursor:grabbing;transform:translateY(3px);box-shadow:0 2px #643b89}
+.cb-trash{margin-top:auto;border:0;border-radius:50%;width:66px;height:66px;background:#263878;color:white;font-size:28px}
+.cb-workspace{background:#364189;padding:18px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.cb-when{background:#f49a37;border-radius:12px 12px 5px 5px;padding:14px 16px;width:max-content;font-weight:900}
+.cb-drop{min-height:120px;display:flex;flex-direction:column;gap:6px;padding:4px 0;flex:1}
+.cb-drop.empty{border:2px dashed #ffffff50;border-radius:12px;align-items:center;justify-content:center;color:#d7ddff;text-align:center;padding:18px}
+.cb-block{min-height:54px;display:flex;align-items:center;gap:8px;background:#9b4ca8;border-radius:12px 16px 14px 12px;box-shadow:0 4px #673a8c;padding:3px 8px;position:relative;font-weight:900;font-size:clamp(11px,1vw,14px);touch-action:pan-y}
+.cb-block:before{content:'';position:absolute;top:-7px;left:14px;width:18px;height:11px;border-radius:8px 8px 0 0;background:inherit}
+.cb-block img{width:44px;height:44px;object-fit:contain;pointer-events:none}
+.cb-block button{border:0;background:#713e8e;color:white;border-radius:5px;padding:6px;font-weight:900}
+.cb-block.active{outline:3px solid #ffda55;filter:brightness(1.18)}
+.cb-stage{position:relative;min-width:0;overflow:hidden;background:#d9faff;border-left:5px solid #222e70}
+.cb-stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cb-stage:after{content:'';position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(transparent,#101323 50%);pointer-events:none}
+.cb-ceiling{position:absolute;top:0;left:0;width:100%;height:24%;object-fit:cover;opacity:.9;z-index:1}
+.cb-title{position:absolute;top:8%;left:0;right:0;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:clamp(28px,4vw,62px);font-weight:bold;text-shadow:0 4px 6px #1b2768;z-index:3}
+.cb-elf{position:absolute;z-index:2;left:50%;bottom:12%;width:min(70%,622px);height:min(76%,578px);transform:translateX(-50%);image-rendering:auto}
+.cb-elf canvas{width:100%;height:100%;display:block}
+.cb-speaker{position:absolute;z-index:2;bottom:13%;width:9%;height:48%;background:linear-gradient(90deg,#181a20,#454852,#171920);border:5px solid #262b32;border-radius:8px}
+.cb-speaker:before,.cb-speaker:after{content:'';position:absolute;left:12%;right:12%;height:36%;border:5px solid #171a20;border-radius:50%;background:radial-gradient(circle,#555 0 15%,#252832 18% 65%,#111 70%)}
+.cb-speaker:before{top:8%}.cb-speaker:after{bottom:8%}
+.cb-speaker.left{left:1%}.cb-speaker.right{right:1%}
+.cb-floor{position:absolute;z-index:2;bottom:0;height:12%;left:0;right:0;background:repeating-linear-gradient(90deg,#25252c 0 3px,transparent 3px 24px),#101116;border-top:8px solid #eecb38}
+.cb-run{position:absolute;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);width:88px;height:88px;border:0;border-radius:50%;background:#ff4a0a;color:white;font-size:34px;box-shadow:0 8px #a82b12}
+.cb-status{position:absolute;z-index:6;top:12px;right:12px;background:#18245fc9;border-radius:9px;padding:8px 12px;font-weight:800;font-size:12px}
+.cb-stage .cb-disco{position:absolute;z-index:2;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 20% 0,#49ff9b70,transparent 38%),radial-gradient(ellipse at 80% 0,#ff3b6570,transparent 38%)}
+.cb-stage.lit .cb-disco{animation:disco .7s infinite alternate}
+@keyframes disco{to{opacity:.9;filter:hue-rotate(90deg)}}
+@media(max-width:720px){.cb-grid{grid-template-columns:58px minmax(170px,42%) minmax(210px,1fr)}.cb-tools{padding:10px 3px;gap:9px}.cb-tool{width:48px;height:48px}.cb-workspace{padding:12px 8px}.cb-block{font-size:10px;gap:4px}.cb-block img{width:34px;height:34px}.cb-stage{min-height:300px}.cb-elf{width:95%;height:70%;bottom:13%}.cb-run{width:66px;height:66px}}
 `
+function GoogleElf({move,playing,teacher=false}){
+ const canvas=useRef(null),frameRef=useRef(0),imageCache=useRef({})
+ useEffect(()=>{
+  const el=canvas.current;if(!el)return
+  const ctx=el.getContext('2d'),W=622,H=578
+  let raf=0,last=0,alive=true
+  const load=(colour,step,index)=>{const key=colour+'/'+step+'_'+index;if(!imageCache.current[key]){const im=new Image();im.src=ROOT+'img/steps/'+colour+'/'+step+'_'+index+'.png';imageCache.current[key]=im}return imageCache.current[key]}
+  const loop=now=>{
+   if(!alive)return
+   const action=playing?move:'idle',meta=META[action]||META.idle
+   const fps=24,frameMs=playing?2000/meta.count:1000/12
+   if(!last)last=now
+   if(now-last>frameMs){frameRef.current=(frameRef.current+1)%meta.count;last=now}
+   const frame=frameRef.current,index=Math.floor(frame/24),im=load(teacher?'green':'red',action,index)
+   ctx.clearRect(0,0,W,H)
+   if(im.complete&&im.naturalWidth){const sx=(frame%24)*meta.width,ox=meta.offsetX-(1920*.6/2-W/2),oy=meta.offsetY-(1080*.6/2-H/2);ctx.drawImage(im,sx,0,meta.width,meta.height,ox,oy,meta.width,meta.height)}
+   raf=requestAnimationFrame(loop)
+  }
+  frameRef.current=0;last=0;raf=requestAnimationFrame(loop)
+  return()=>{alive=false;cancelAnimationFrame(raf)}
+ },[move,playing,teacher])
+ return <canvas ref={canvas} width="622" height="578" aria-label="Animated Santa Tracker elf"/>
+}
 export function CodeBoogie({onClose,onFinish}){
- const [program,setProgram]=useState([]),[playing,setPlaying]=useState(false),[active,setActive]=useState(-1),[success,setSuccess]=useState(false),[message,setMessage]=useState('Build the dance by adding the purple picture blocks, then press play.')
- const audio=useRef(null),stepTimer=useRef(null)
- const correct=program.length===answer.length&&program.every((id,i)=>id===answer[i])
- useEffect(()=>()=>{clearInterval(stepTimer.current);audio.current?.pause();audio.current=null},[])
- const add=id=>{if(!playing&&program.length<10)setProgram(v=>[...v,id])}
- const run=async()=>{if(!program.length||playing)return;setSuccess(false);setPlaying(true);setActive(0);setMessage('The elf is following your blocks!');try{if(!audio.current){audio.current=new Audio('/santa-audio/5970_c4d7581b679dd9604ac808f8eb44697a_Jamband_fb_loop.mp3');audio.current.loop=true;audio.current.volume=.62}await audio.current.play()}catch(e){setMessage('Dance running. Your browser may have blocked the music.')}let i=0;stepTimer.current=setInterval(()=>{i++;if(i>=program.length){clearInterval(stepTimer.current);setPlaying(false);setActive(-1);audio.current?.pause();if(correct){setSuccess(true);setMessage('Perfect routine!')}else setMessage('Nice try. Rearrange the blocks and run it again.')}else setActive(i)},850)}
- const reset=()=>{clearInterval(stepTimer.current);audio.current?.pause();setProgram([]);setPlaying(false);setActive(-1);setSuccess(false);setMessage('Build the dance by adding the purple picture blocks, then press play.')}
- const remove=i=>setProgram(v=>v.filter((_,n)=>n!==i))
- const move=(i,d)=>setProgram(v=>{const a=[...v],n=i+d;if(n<0||n>=a.length)return a;[a[i],a[n]]=[a[n],a[i]];return a})
- const activeMove=moves.find(m=>m.id===program[active])
- return <GameShell title="Code Boogie" emoji="" onClose={onClose} badge={<span className="chip">Blocks {program.length}/10</span>}>
- <style>{css}</style><div className="boogie-wrap"><div className="boogie-layout">
- <div className="boogie-tools">{moves.map(m=><button key={m.id} className="boogie-tool" onClick={()=>add(m.id)} title={m.label} disabled={playing||program.length>=10}><img src={m.img} alt={m.label}/></button>)}<button className="boogie-tool" onClick={reset} title="Clear program">↻</button></div>
- <div className="boogie-program"><div style={{background:'#f59c39',borderRadius:10,padding:14,fontWeight:900,color:'#fff',width:'max-content'}}>WHEN RUN</div>{program.map((id,i)=>{const m=moves.find(x=>x.id===id);return <div key={i} className={'boogie-block '+(active===i?'active':'')}><span style={{opacity:.55}}>≡</span><img src={m.img} alt=""/><span style={{flex:1}}>{m.label}</span><button onClick={()=>move(i,-1)} disabled={playing||i===0} aria-label="Move block up">↑</button><button onClick={()=>move(i,1)} disabled={playing||i===program.length-1} aria-label="Move block down">↓</button><button onClick={()=>remove(i)} disabled={playing} aria-label="Remove block">×</button></div>})}<div style={{marginTop:'auto',color:'#dce5ff',fontSize:13}}>{message}</div></div>
- <div className="boogie-stage"><div className="boogie-speaker left"/><div className="boogie-speaker right"/><div className={'boogie-elf '+(playing?'dance ':'')+(activeMove?.id==='left'?'move-left ':activeMove?.id==='right'||activeMove?.id==='step'?'move-right ':activeMove?.id==='jump'?'jump ':'')}><div className="boogie-hat"/><div className="boogie-head"/><div className="boogie-body"/><div className="boogie-arm left"/><div className="boogie-arm right"/><div className="boogie-leg left"/><div className="boogie-leg right"/></div><div className="boogie-floor"/><div style={{position:'absolute',top:18,left:18,fontSize:24,fontWeight:1000,fontStyle:'italic',textShadow:'0 3px 8px #16234c'}}>LIVE DANCE FLOOR</div><button onClick={playing?()=>{clearInterval(stepTimer.current);setPlaying(false);audio.current?.pause()}:run} style={{position:'absolute',zIndex:4,bottom:24,left:'50%',transform:'translateX(-50%)',width:92,height:92,borderRadius:'50%',border:0,background:'#ff4b13',color:'white',fontSize:32,fontWeight:900,boxShadow:'0 7px 0 #a32c19'}}>{playing?'Ⅱ':'▶'}</button></div>
- </div>{success&&<div style={{position:'absolute',zIndex:8,inset:0,display:'grid',placeItems:'center',background:'#111a'}}><ResultCard title="You programmed the dance!" subtitle="The elf followed your complete dance routine." stars={3} onReplay={reset} onDone={()=>onFinish(3)}/></div>}</div></GameShell>
+ const [program,setProgram]=useState([]),[playing,setPlaying]=useState(false),[active,setActive]=useState(-1),[level,setLevel]=useState(0),[success,setSuccess]=useState(false),[message,setMessage]=useState('Drag the picture blocks into WHEN RUN. Then press play.')
+ const [sound,setSound]=useState(true),audio=useRef(null),timer=useRef(null)
+ const add=id=>{if(!playing&&program.length<16)setProgram(v=>[...v,id])}
+ const onDrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(MOVES.some(m=>m.id===id))add(id)}
+ const run=async()=>{if(playing||!program.length)return;setSuccess(false);setPlaying(true);setActive(0);setMessage('Follow the blocks and watch the elf dance.');const track=TRACKS[level];try{if(!audio.current||audio.current.src!==track){audio.current?.pause();audio.current=new Audio(track);audio.current.loop=true;audio.current.volume=.7}if(sound)await audio.current.play()}catch(e){setMessage('Allow audio in your browser to hear the dance track.')}let i=0;timer.current=setInterval(()=>{i++;if(i>=program.length){clearInterval(timer.current);setPlaying(false);setActive(-1);audio.current?.pause();setMessage('Routine complete. Change your blocks and try another dance!')}else setActive(i)},2000)}
+ const stop=()=>{clearInterval(timer.current);setPlaying(false);setActive(-1);audio.current?.pause()}
+ useEffect(()=>()=>{clearInterval(timer.current);audio.current?.pause()},[])
+ const reset=()=>{stop();setProgram([]);setSuccess(false);setMessage('Drag the picture blocks into WHEN RUN. Then press play.')}
+ const activeMove=MOVES.find(m=>m.id===program[active])
+ return <GameShell title="Code Boogie" emoji="" onClose={onClose} badge={<span className="chip">Blocks {program.length}/16</span>}>
+ <style>{css}</style><div className="cb"><div className="cb-grid">
+ <aside className="cb-tools">{MOVES.map(m=><button key={m.id} className="cb-tool" draggable onDragStart={e=>e.dataTransfer.setData('text/plain',m.id)} onClick={()=>add(m.id)} title={'Drag '+m.label}><img src={ROOT+'img/'+m.block} alt={m.label}/></button>)}<button className="cb-trash" onClick={reset} title="Clear blocks">▤</button></aside>
+ <section className="cb-workspace"><div className="cb-when">WHEN RUN</div><div className={'cb-drop '+(!program.length?'empty':'')} onDragOver={e=>e.preventDefault()} onDrop={onDrop}>{program.length===0?'Drag dance blocks here':program.map((id,i)=>{const m=MOVES.find(x=>x.id===id);return <div key={i} className={'cb-block '+(active===i?'active':'')}><span style={{opacity:.5}}>☰</span><img src={ROOT+'img/'+m.icon} alt=""/><span style={{flex:1}}>{m.label}</span><button disabled={playing||i===0} onClick={()=>setProgram(v=>{const a=[...v];[a[i-1],a[i]]=[a[i],a[i-1]];return a})}>↑</button><button disabled={playing||i===program.length-1} onClick={()=>setProgram(v=>{const a=[...v];[a[i+1],a[i]]=[a[i],a[i+1]];return a})}>↓</button><button disabled={playing} onClick={()=>setProgram(v=>v.filter((_,n)=>n!==i))}>×</button></div>})}</div>
+ <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{['STUDIO 120 BPM','STAGE 130 BPM','DISCO 140 BPM'].map((x,i)=><button key={x} onClick={()=>{stop();setLevel(i)}} style={{flex:1,minWidth:80,padding:8,border:0,borderRadius:8,background:level===i?'#08a9bd':'#263878',color:'white',fontWeight:900,fontSize:10}}>{x}</button>)}</div>
+ <div style={{color:'#e0e5ff',fontSize:12,minHeight:38}}>{message}</div><button onClick={()=>setSound(v=>!v)} style={{background:'transparent',border:'1px solid #8d9bd8',borderRadius:8,color:'white',padding:8}}>{sound?'Sound on':'Sound off'}</button></section>
+ <section className={'cb-stage '+(playing?'lit':'')}><img className="cb-stage-bg" src={ROOT+'img/stages/stage'+(level+1)+'.svg'} alt="Code Boogie dance stage"/><img className="cb-ceiling" src={ROOT+'img/lights/ceiling.svg'} alt=""/><div className="cb-title">{activeMove?.label||'Point right'}</div><div className="cb-speaker left"/><div className="cb-speaker right"/><div className="cb-disco"/><div className="cb-elf"><GoogleElf move={activeMove?.step||'idle'} playing={playing} teacher/></div><div className="cb-floor"/><div className="cb-status">{playing?'DANCE IN PROGRESS':'BUILD YOUR ROUTINE'}</div><button className="cb-run" onClick={playing?stop:run}>{playing?'Ⅱ':'▶'}</button></section>
+ </div>{success&&<div style={{position:'absolute',inset:0,zIndex:10,display:'grid',placeItems:'center',background:'#101b'}}><ResultCard title="Great dance!" subtitle="Your code made the elf dance." stars={3} onReplay={reset} onDone={()=>onFinish(3)}/></div>}</div></GameShell>
 }
