@@ -1,0 +1,17 @@
+Code Boogie asset attribution
+
+This activity uses visual and audio assets from Google's Santa Tracker
+Code Boogie scene:
+https://github.com/google/santa-tracker-web/tree/main/static/scenes/codeboogie
+
+The original green elf animation sprite sheets, dance-block illustrations,
+stage artwork and Code Boogie music tracks are provided by the Google
+Santa Tracker project. They are used under the Creative Commons
+Attribution 4.0 International (CC BY 4.0) license.
+
+Source project license:
+https://github.com/google/santa-tracker-web/blob/main/LICENSE
+
+The Code Boogie activity in this project has been independently integrated
+into the Rohans Web game and its interface and interaction code have been
+adapted. This is not an official Google product and Google does not endorse it.
