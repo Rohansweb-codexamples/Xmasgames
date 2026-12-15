@@ -148,6 +148,18 @@ function addSnowPath(group, points, width = 2.5) {
   }
 }
 
+function addVillageBackdrop(group) {
+  const loader = new THREE.TextureLoader();
+  const texture = loader.load('/google-santa-village/village-scene.svg');
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sceneArt = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: texture, transparent: true, depthWrite: false,
+  }));
+  sceneArt.position.set(0, 8.5, -36);
+  sceneArt.scale.set(38, 18.6, 1);
+  group.add(sceneArt);
+}
+
 function addWorkshopLandmark(group) {
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin('anonymous');
