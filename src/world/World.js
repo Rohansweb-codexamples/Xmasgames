@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { Stage, makeSky, makeLabel, makeSnow, disposeObject } from '../three/helpers'
 
-const BOUNDS = 28
+const BOUNDS = 48
 const SPEED = 6.6
 const MOVE_KEYS = new Set([
   'KeyW',
@@ -587,14 +587,14 @@ const WORLDS = {
     spawn: [0, 0, 19],
     stations: [
       { id: 'tree', label: 'DECORATE THE BIG CHRISTMAS TREE', emoji: '🎄', pos: [0, 0, 0], radius: 4.5, accent: 0x3ddc84 },
-      { id: 'wrapshop', label: 'ENTER THE GIFT-WRAPPING SHOP', emoji: '🎁', pos: [-13, 0, 8.4], radius: 3.1, accent: 0xff6b6b },
-      { id: 'toy', label: 'ENTER THE TOY SHOP', emoji: '🧸', pos: [13, 0, 8.4], radius: 3.1, accent: 0xff9ad5 },
-      { id: 'builder', label: 'ENTER THE VILLAGE WORKSHOP', emoji: '🏘️', pos: [-13, 0, -8.4], radius: 3.1, accent: 0xffc857 },
-      { id: 'match', label: 'ENTER THE GIFT SORTING SHOP', emoji: '🎁', pos: [13, 0, -8.4], radius: 3.1, accent: 0xffc857 },
+      { id: 'wrapshop', label: 'ENTER THE GIFT-WRAPPING SHOP', emoji: '🎁', pos: [-17, 0, 12.8], radius: 3.1, accent: 0xff6b6b },
+      { id: 'toy', label: 'ENTER THE TOY SHOP', emoji: '🧸', pos: [17, 0, 12.8], radius: 3.1, accent: 0xff9ad5 },
+      { id: 'builder', label: 'ENTER THE VILLAGE WORKSHOP', emoji: '🏘️', pos: [-17, 0, -12.8], radius: 3.1, accent: 0xffc857 },
+      { id: 'match', label: 'ENTER THE GIFT SORTING SHOP', emoji: '🎁', pos: [17, 0, -12.8], radius: 3.1, accent: 0xffc857 },
       { id: 'sleigh', label: 'DELIVER THE PRESENTS', emoji: '🛷', pos: [-22, 0, -1], radius: 3.4, accent: 0xff6b6b },
       { id: 'snowball', label: 'SNOWBALL TOSS', emoji: '⛄', pos: [22, 0, -1], radius: 3.4, accent: 0x5bb8ff },
       { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-20, 0, 17], radius: 3.4, accent: 0xb6e3ff },
-      { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [21, 0, -19], radius: 3.8, accent: 0xffd45c },
+      { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [0, 0, -22], radius: 3.8, accent: 0xffd45c },
       { id: 'rapbattle', label: 'RAP BATTLE', emoji: '🎤', pos: [-25, 0, 4], radius: 3.5, accent: 0xff4f83 },
       { id: 'codeboogie', label: 'CODE BOOGIE', emoji: '🪩', pos: [0, 0, 25], radius: 3.5, accent: 0x9a72ff },
     ],
@@ -749,202 +749,234 @@ export class World {
   }
 
   buildVillage(group) {
-    // First-person-height, walkable North Pole town centre. The buildings are
-    // real 3D shop fronts with display windows and door signs, not billboards.
+    // A broad, rectangular town centre with open streets. There is no circular
+    // kerb or ring fence: the paving blends into the snowy lanes and forest.
     const plaza = new THREE.Mesh(
-      new THREE.CircleGeometry(22, 72),
-      mat(0xe9f0f5, { roughness: 0.98 })
+      new THREE.BoxGeometry(58, 0.12, 58),
+      mat(0xe8edf0, { roughness: 0.98 })
     );
-    plaza.rotation.x = -Math.PI / 2;
-    plaza.position.y = 0.025;
+    plaza.position.y = 0.015;
     group.add(plaza);
 
-    const paving = new THREE.Mesh(
-      new THREE.CircleGeometry(13.2, 64),
-      mat(0xd5e0e8, { roughness: 0.96 })
+    // A larger paved market square around the Christmas tree.
+    const square = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 0.08, 34),
+      mat(0xd6dfe4, { roughness: 0.96 })
     );
-    paving.rotation.x = -Math.PI / 2;
-    paving.position.set(0, 0.04, 0);
-    group.add(paving);
+    square.position.y = 0.09;
+    group.add(square);
 
-    // A broad circular garden around the central tree.
-    const garden = new THREE.Mesh(new THREE.RingGeometry(4.8, 6.1, 64),
-      mat(0x426f4d, { roughness: 1 }));
-    garden.rotation.x = -Math.PI / 2;
-    garden.position.y = 0.06;
-    group.add(garden);
+    // Subtle paving seams make the town feel like a real pedestrian square.
+    const seamMat = mat(0xb9c7cf, { roughness: 1 });
+    for (let i = -16; i <= 16; i += 4) {
+      const northSouth = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 34), seamMat);
+      northSouth.position.set(i, 0.14, 0);
+      group.add(northSouth);
+      const eastWest = new THREE.Mesh(new THREE.BoxGeometry(34, 0.012, 0.035), seamMat);
+      eastWest.position.set(0, 0.14, i);
+      group.add(eastWest);
+    }
 
     const addPresent = (parent, x, y, z, size, paper, ribbon) => {
       const gift = new THREE.Group();
-      const box = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.78, size * 0.82),
-        mat(paper, { roughness: 0.55 }));
-      box.position.y = size * 0.39;
-      gift.add(box);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.78, size * 0.82), mat(paper, { roughness: 0.55 }));
+      box.position.y = size * 0.39; gift.add(box);
       const bandV = new THREE.Mesh(new THREE.BoxGeometry(size * 0.16, size * 0.8, size * 0.84), mat(ribbon));
       bandV.position.y = size * 0.39; gift.add(bandV);
       const bandH = new THREE.Mesh(new THREE.BoxGeometry(size * 1.01, size * 0.13, size * 0.84), mat(ribbon));
       bandH.position.y = size * 0.55; gift.add(bandH);
       for (const side of [-1, 1]) {
-        const loop = new THREE.Mesh(new THREE.TorusGeometry(size * 0.16, size * 0.055, 8, 14),
-          mat(ribbon, { metalness: 0.15, roughness: 0.35 }));
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(size * 0.16, size * 0.055, 8, 14), mat(ribbon));
         loop.position.set(side * size * 0.12, size * 0.83, 0);
-        loop.rotation.y = side * 0.35;
-        gift.add(loop);
+        loop.rotation.y = side * 0.35; gift.add(loop);
       }
-      gift.position.set(x, y, z);
-      parent.add(gift);
+      gift.position.set(x, y, z); parent.add(gift);
       return gift;
     };
 
     const addShop = ({x, z, yaw = 0, name, wall, roof, trim, awning}) => {
       const shop = new THREE.Group();
-      const width = 7.4, depth = 6.2, height = 4.25;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth),
-        mat(wall, { roughness: 0.88 }));
-      body.position.y = height / 2;
-      shop.add(body);
+      const width = 8.4, depth = 7.0, height = 4.6;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), mat(wall, { roughness: 0.88 }));
+      body.position.y = height / 2; shop.add(body);
 
-      // Two pitched roof halves and a contrasting fascia.
       const roofMat = mat(roof, { roughness: 0.78 });
-      const roofA = new THREE.Mesh(new THREE.BoxGeometry(width * 0.56, 0.32, depth + 0.8), roofMat);
-      roofA.position.set(-width * 0.25, height + 0.65, 0);
-      roofA.rotation.z = -0.28; shop.add(roofA);
-      const roofB = new THREE.Mesh(new THREE.BoxGeometry(width * 0.56, 0.32, depth + 0.8), roofMat);
-      roofB.position.set(width * 0.25, height + 0.65, 0);
-      roofB.rotation.z = 0.28; shop.add(roofB);
-      const fascia = new THREE.Mesh(new THREE.BoxGeometry(width + 0.18, 0.28, 0.2), mat(trim));
-      fascia.position.set(0, height + 0.12, depth / 2 + 0.05); shop.add(fascia);
+      const roofA = new THREE.Mesh(new THREE.BoxGeometry(width * 0.57, 0.38, depth + 1), roofMat);
+      roofA.position.set(-width * 0.25, height + 0.72, 0); roofA.rotation.z = -0.27; shop.add(roofA);
+      const roofB = new THREE.Mesh(new THREE.BoxGeometry(width * 0.57, 0.38, depth + 1), roofMat);
+      roofB.position.set(width * 0.25, height + 0.72, 0); roofB.rotation.z = 0.27; shop.add(roofB);
+      const fascia = new THREE.Mesh(new THREE.BoxGeometry(width + 0.2, 0.3, 0.22), mat(trim));
+      fascia.position.set(0, height + 0.12, depth / 2 + 0.06); shop.add(fascia);
 
-      // Warm, glass-fronted display windows with proper frames and contents.
       const glass = new THREE.MeshStandardMaterial({
-        color: 0x9ed9ef, emissive: 0xffbd68, emissiveIntensity: 0.38,
-        roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.82,
+        color: 0x9ed9ef, emissive: 0xffbd68, emissiveIntensity: 0.42,
+        roughness: 0.2, metalness: 0.08, transparent: true, opacity: 0.82,
       });
       const frameMat = mat(0xf5ead8, { roughness: 0.65 });
       for (const side of [-1, 1]) {
-        const wx = side * 2.15;
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.85, 0.13), glass);
-        pane.position.set(wx, 2.15, depth / 2 + 0.09); shop.add(pane);
-        for (const dx of [-0.94, 0.94]) {
-          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.02, 0.16), frameMat);
-          frame.position.set(wx + dx, 2.15, depth / 2 + 0.16); shop.add(frame);
+        const wx = side * 2.55;
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.05, 0.14), glass);
+        pane.position.set(wx, 2.35, depth / 2 + 0.1); shop.add(pane);
+        for (const dx of [-1.05, 1.05]) {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.2, 0.17), frameMat);
+          frame.position.set(wx + dx, 2.35, depth / 2 + 0.18); shop.add(frame);
         }
-        for (const dy of [-0.98, 0.98]) {
-          const frame = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.12, 0.16), frameMat);
-          frame.position.set(wx, 2.15 + dy, depth / 2 + 0.16); shop.add(frame);
+        for (const dy of [-1.05, 1.05]) {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.13, 0.17), frameMat);
+          frame.position.set(wx, 2.35 + dy, depth / 2 + 0.18); shop.add(frame);
         }
-        const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.42), mat(0x80563a));
-        shelf.position.set(wx, 1.22, depth / 2 + 0.34); shop.add(shelf);
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 0.5), mat(0x80563a));
+        shelf.position.set(wx, 1.25, depth / 2 + 0.34); shop.add(shelf);
         if (name.includes('GIFT')) {
-          addPresent(shop, wx - 0.42, 1.3, depth / 2 + 0.32, 0.58, 0xc93643, 0xffdc76);
-          addPresent(shop, wx + 0.32, 1.3, depth / 2 + 0.34, 0.48, 0x287c55, 0xffffff);
+          addPresent(shop, wx - 0.48, 1.34, depth / 2 + 0.34, 0.62, 0xc93643, 0xffdc76);
+          addPresent(shop, wx + 0.38, 1.34, depth / 2 + 0.36, 0.52, 0x287c55, 0xffffff);
         } else {
-          const toy = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 12),
-            mat(name.includes('TOY') ? 0xe9a0bb : 0xd9a94f));
-          toy.position.set(wx, 1.62, depth / 2 + 0.34); shop.add(toy);
-          const toyBase = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.18, 0.5), mat(0x8b5b3b));
-          toyBase.position.set(wx, 1.25, depth / 2 + 0.34); shop.add(toyBase);
+          const toy = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), mat(name.includes('TOY') ? 0xe9a0bb : 0xd9a94f));
+          toy.position.set(wx, 1.68, depth / 2 + 0.34); shop.add(toy);
+          const toyBase = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.2, 0.55), mat(0x8b5b3b));
+          toyBase.position.set(wx, 1.26, depth / 2 + 0.34); shop.add(toyBase);
         }
       }
 
-      // Central entrance, door handle, and the shop's name mounted on the door.
-      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.55, 0.2), frameMat);
-      doorFrame.position.set(0, 1.32, depth / 2 + 0.12); shop.add(doorFrame);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.24, 2.34, 0.16), mat(0x68432f));
-      door.position.set(0, 1.23, depth / 2 + 0.23); shop.add(door);
-      const handle = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), mat(0xffd36a, { metalness: 0.7 }));
-      handle.position.set(0.42, 1.18, depth / 2 + 0.34); shop.add(handle);
-      const doorName = makeLabel(name, { height: 0.42 });
-      doorName.position.set(0, 2.05, depth / 2 + 0.42);
-      doorName.scale.set(2.35, 0.48, 1);
-      shop.add(doorName);
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.65, 2.7, 0.2), frameMat);
+      doorFrame.position.set(0, 1.4, depth / 2 + 0.13); shop.add(doorFrame);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.48, 0.16), mat(0x68432f));
+      door.position.set(0, 1.3, depth / 2 + 0.24); shop.add(door);
+      const handle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mat(0xffd36a, { metalness: 0.7 }));
+      handle.position.set(0.48, 1.22, depth / 2 + 0.35); shop.add(handle);
+      const doorName = makeLabel(name, { height: 0.44 });
+      doorName.position.set(0, 2.12, depth / 2 + 0.44);
+      doorName.scale.set(2.55, 0.5, 1); shop.add(doorName);
 
-      // Small striped canopy above the windows and door.
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(width + 0.35, 0.24, 0.95),
-        mat(awning, { roughness: 0.65 }));
-      canopy.position.set(0, 3.35, depth / 2 + 0.42); shop.add(canopy);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(width + 0.4, 0.25, 1.0), mat(awning, { roughness: 0.65 }));
+      canopy.position.set(0, 3.55, depth / 2 + 0.44); shop.add(canopy);
       for (let i = -3; i <= 3; i++) {
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.27, 0.98),
-          mat(i % 2 ? 0xffffff : awning));
-        stripe.position.set(i * 1.02, 3.35, depth / 2 + 0.44); shop.add(stripe);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 1.02), mat(i % 2 ? 0xffffff : awning));
+        stripe.position.set(i * 1.1, 3.55, depth / 2 + 0.46); shop.add(stripe);
       }
-
-      // Warm bulbs along the shop fascia.
-      const bulbMat = mat(0xffd66e, { emissive: 0xffb52e, emissiveIntensity: 1.2 });
+      const bulbMat = mat(0xffd66e, { emissive: 0xffb52e, emissiveIntensity: 1.35 });
       for (let i = -3; i <= 3; i++) {
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 9, 7), bulbMat);
-        bulb.position.set(i * 0.95, 3.08, depth / 2 + 0.96); shop.add(bulb);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.095, 9, 7), bulbMat);
+        bulb.position.set(i * 1.02, 3.25, depth / 2 + 1.0); shop.add(bulb);
       }
-      const shopLight = new THREE.PointLight(0xffc982, 2.4, 10);
-      shopLight.position.set(0, 3.0, depth / 2 + 1.3); shop.add(shopLight);
+      const shopLight = new THREE.PointLight(0xffc982, 2.8, 12);
+      shopLight.position.set(0, 3.1, depth / 2 + 1.35); shop.add(shopLight);
 
-      shop.position.set(x, 0, z);
-      shop.rotation.y = yaw;
-      group.add(shop);
+      shop.position.set(x, 0, z); shop.rotation.y = yaw; group.add(shop);
     };
 
-    // Shops face inward toward the square; their door trigger sits just outside.
-    addShop({x:-13,z:13,yaw:Math.PI,name:'GIFT WRAPPING',wall:0xf1d6b7,roof:0x8b3d35,trim:0xf7e8d3,awning:0xc53e45});
-    addShop({x:13,z:13,yaw:Math.PI,name:'TOY SHOP',wall:0xd6e6ed,roof:0x385f88,trim:0xf4eee0,awning:0x3b78a5});
-    addShop({x:-13,z:-13,yaw:0,name:'VILLAGE WORKSHOP',wall:0xe9c7a9,roof:0x6c4539,trim:0xf4e5cf,awning:0x47865e});
-    addShop({x:13,z:-13,yaw:0,name:'GIFT SORTING',wall:0xd9e7c9,roof:0x4c7047,trim:0xf5ecd9,awning:0xc59a39});
+    // The four shops are spaced around a much larger square, leaving wide
+    // streets and clear approaches to every entrance.
+    addShop({x:-17,z:17,yaw:Math.PI,name:'GIFT WRAPPING',wall:0xf1d6b7,roof:0x8b3d35,trim:0xf7e8d3,awning:0xc53e45});
+    addShop({x:17,z:17,yaw:Math.PI,name:'TOY SHOP',wall:0xd6e6ed,roof:0x385f88,trim:0xf4eee0,awning:0x3b78a5});
+    addShop({x:-17,z:-17,yaw:0,name:'VILLAGE WORKSHOP',wall:0xe9c7a9,roof:0x6c4539,trim:0xf4e5cf,awning:0x47865e});
+    addShop({x:17,z:-17,yaw:0,name:'GIFT SORTING',wall:0xd9e7c9,roof:0x4c7047,trim:0xf5ecd9,awning:0xc59a39});
 
-    // A row of ordinary little homes behind the shops, with lit windows.
+    // A real raised outdoor stage for the elf jam band at the far end of the
+    // square, facing the big tree and the audience area.
+    const stage = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(15, 0.75, 5.2), mat(0x65404a, { roughness: 0.65 }));
+    deck.position.y = 0.38; stage.add(deck);
+    const deckTop = new THREE.Mesh(new THREE.BoxGeometry(14.7, 0.12, 5), mat(0x9a6b42, { roughness: 0.6 }));
+    deckTop.position.set(0, 0.82, 0); stage.add(deckTop);
+    const backdrop = new THREE.Mesh(new THREE.BoxGeometry(14.5, 4.6, 0.35), mat(0x183f39));
+    backdrop.position.set(0, 3.1, -2.25); stage.add(backdrop);
+    const sign = makeLabel('ELF JAM BAND', { height: 0.8 });
+    sign.position.set(0, 5.15, -1.98); sign.scale.set(7.5, 1.0, 1); stage.add(sign);
+    for (const x of [-6, -3, 0, 3, 6]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 8), mat(0xffd45c));
+      post.position.set(x, 5.2, -1.75); stage.add(post);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10),
+        mat(0xffd45c, { emissive: 0xffa726, emissiveIntensity: 1.8 }));
+      lamp.position.set(x, 7.35, -1.75); stage.add(lamp);
+    }
+    for (const x of [-5.4, 5.4]) {
+      const speaker = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.75), mat(0x17253b, { metalness: 0.3 }));
+      speaker.position.set(x, 1.8, -0.8); stage.add(speaker);
+    }
+    for (let i = 0; i < 24; i++) {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 9, 7),
+        mat([0xff4f55,0xffd45c,0x68d6ff,0x8fe28d][i%4], { emissive: [0xff4f55,0xffd45c,0x68d6ff,0x8fe28d][i%4], emissiveIntensity: 1.3 }));
+      bulb.position.set(-6.6 + (i % 12) * 1.2, 4.9 + (i < 12 ? 0 : 0.55), -1.65);
+      stage.add(bulb);
+    }
+    stage.position.set(0, 0, -27);
+    group.add(stage);
+
+    // Houses form a lived-in edge to the town rather than a wall around it.
     const homes = [
-      [-24,-19,0xf0d7b9,0x9c4840],[-16,-24,0xc9dce7,0x426b91],
-      [16,-24,0xe6d2c1,0x8a5545],[24,-19,0xd7e4c6,0x55754a],
-      [-24,19,0xe6c9ca,0x8a4447],[-16,25,0xe6ddc7,0x756047],
-      [16,25,0xd2e2d6,0x4b755e],[24,19,0xd5dfea,0x526e8a],
+      [-29,-23,0xf0d7b9,0x9c4840],[-21,-31,0xc9dce7,0x426b91],
+      [21,-31,0xe6d2c1,0x8a5545],[29,-23,0xd7e4c6,0x55754a],
+      [-29,23,0xe6c9ca,0x8a4447],[-21,31,0xe6ddc7,0x756047],
+      [21,31,0xd2e2d6,0x4b755e],[29,23,0xd5dfea,0x526e8a],
     ];
     homes.forEach(([x,z,wall,roof],i) => {
-      const home = makeHouse({width:5.0,depth:4.6,height:3.2,wall,roof});
+      const home = makeHouse({width:5.2,depth:4.8,height:3.3,wall,roof});
       home.position.set(x,0,z);
       home.rotation.y = i % 2 ? Math.PI : 0;
       group.add(home);
     });
 
-    // Large, individually modelled evergreen trees around the streets.
-    const trees = [
-      [-22,-9,7.5],[-23,7,7],[-20,22,6],[-8,-25,6.5],[8,-25,6.5],
-      [22,-9,7.5],[23,7,7],[20,22,6],[-27,0,6],[27,0,6],
-      [-7,24,5.8],[7,24,5.8],
+    // Evergreen trees line the streets in loose groups, leaving open lanes.
+    const townTrees = [
+      [-27,-8,7],[-28,7,7.2],[27,-8,7],[28,8,7.2],
+      [-9,29,6.2],[9,29,6.2],[-9,-31,6.5],[9,-31,6.5],
+      [-31,0,6.8],[31,0,6.8],
     ];
-    trees.forEach(([x,z,h],i) => {
+    townTrees.forEach(([x,z,h],i) => {
       const tree = makeTree(h, i % 2 ? 0x1d7048 : 0x155d3d);
-      tree.position.set(x,0,z);
-      group.add(tree);
+      tree.position.set(x,0,z); group.add(tree);
     });
 
-    // Street lamps and strings of warm festive lights.
-    for (const [x,z] of [[-8,10],[8,10],[-8,-10],[8,-10],[-22,0],[22,0]]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.15,3.7,10), mat(0x343d49));
-      post.position.set(x,1.85,z); group.add(post);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24,12,10),
-        mat(0xffd58a,{emissive:0xffb84a,emissiveIntensity:1.6}));
-      head.position.set(x,3.78,z); group.add(head);
-      const light = new THREE.PointLight(0xffc982,2.0,8);
-      light.position.set(x,3.65,z); group.add(light);
+    // The forest continues beyond the houses, in irregular woodland clusters
+    // rather than a perfect circle or fence. Wide gaps remain as village exits.
+    const forest = [
+      [-43,-37,9],[-36,-43,8],[-28,-45,7],[-16,-44,8],[0,-46,9],[17,-45,8],[31,-43,9],[42,-36,8],
+      [-46,-20,8],[-43,-7,9],[-45,12,8],[-43,30,9],[-34,41,8],[-20,44,9],[-5,43,8],
+      [13,44,9],[29,43,8],[43,30,9],[46,12,8],[44,-8,8],[46,-24,9],
+      [-38,0,7],[-35,16,7],[-30,-34,7],[-18,-38,7],[18,-39,7],[34,-33,7],
+      [-39,35,8],[-26,39,7],[-10,39,7],[8,39,7],[25,39,8],[38,35,7],
+    ];
+    forest.forEach(([x,z,h],i) => {
+      const tree = makeTree(h, i % 3 ? 0x155d3d : 0x1d7048);
+      tree.position.set(x,0,z); group.add(tree);
+    });
+
+    // A few snow-covered footpaths lead from the town into the woods.
+    const pathMat = mat(0xf5f8fa, { roughness: 1 });
+    for (const [x,z,w,d] of [[0,-38,5,18],[0,38,5,18],[-38,0,18,5],[38,0,18,5]]) {
+      const path = new THREE.Mesh(new THREE.BoxGeometry(w, 0.025, d), pathMat);
+      path.position.set(x,0.08,z); group.add(path);
     }
 
-    // Decorative strings of coloured bulbs around the town square.
+    // A big, decorated Christmas tree anchors the open centre.
+    const treeBase = new THREE.Mesh(new THREE.CylinderGeometry(6.8,7.1,0.24,48),
+      mat(0x47764e,{roughness:0.9}));
+    treeBase.position.y=0.15; group.add(treeBase);
+
+    // Warm street lamps and festoon lights across the square.
+    for (const [x,z] of [[-11,11],[11,11],[-11,-11],[11,-11],[-27,0],[27,0]]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.15,4,10), mat(0x343d49));
+      post.position.set(x,2,z); group.add(post);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.25,12,10),
+        mat(0xffd58a,{emissive:0xffb84a,emissiveIntensity:1.7}));
+      head.position.set(x,4.1,z); group.add(head);
+      const light = new THREE.PointLight(0xffc982,2.1,9);
+      light.position.set(x,4,z); group.add(light);
+    }
     const stringBulbs = [0xff4f55,0xffd45c,0x68d6ff,0x8fe28d];
-    for (let i=0;i<32;i++) {
-      const angle=i/32*Math.PI*2;
-      const x=Math.cos(angle)*11.2, z=Math.sin(angle)*11.2;
+    for (let i=0;i<48;i++) {
+      const angle=i/48*Math.PI*2;
+      const radius = 17;
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11,8,7),
         mat(stringBulbs[i%stringBulbs.length],{emissive:stringBulbs[i%stringBulbs.length],emissiveIntensity:1.25}));
-      bulb.position.set(x,5.1,z); group.add(bulb);
+      bulb.position.set(Math.cos(angle)*radius,6.4,Math.sin(angle)*radius); group.add(bulb);
     }
 
-    // The same giant centrepiece is activated by the tree-decoration station.
-    const treeBase = new THREE.Mesh(new THREE.CylinderGeometry(5.8,6.2,0.22,48),
-      mat(0x47764e,{roughness:0.9}));
-    treeBase.position.y=0.12; group.add(treeBase);
-
     const snowmanA = makeSnowman({scarfColor:0xc83232});
-    snowmanA.position.set(-19,0,11); group.add(snowmanA);
+    snowmanA.position.set(-24,0,12); group.add(snowmanA);
     const snowmanB = makeSnowman({scarfColor:0x2674a8});
-    snowmanB.position.set(19,0,11); group.add(snowmanB);
+    snowmanB.position.set(24,0,12); group.add(snowmanB);
   }
 
   buildStations(group, world) {
@@ -1166,9 +1198,9 @@ export class World {
     const scale = Math.min(1.45, Math.max(1, 1.2 / aspect))
     _target.set(p.x, 1.5, p.z)
     _desired.set(
-      p.x + Math.sin(this.azimuth) * 8.2 * scale,
-      4.4 * scale,
-      p.z + Math.cos(this.azimuth) * 8.2 * scale,
+      p.x + Math.sin(this.azimuth) * 6.8 * scale,
+      3.25 * scale,
+      p.z + Math.cos(this.azimuth) * 6.8 * scale,
     )
     this.camera.position.lerp(_desired, Math.min(1, dt * 5))
     this.camera.lookAt(_target)
