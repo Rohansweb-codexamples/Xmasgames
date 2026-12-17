@@ -244,6 +244,33 @@ function makeHouse({ width = 3, depth = 2.8, height = 2.2, wall = 0xf1e4cf, roof
   return g
 }
 
+function makeVillageElf(tunic = 0x2c9a66, hat = 0xd83c45) {
+  const elf = new THREE.Group()
+  const skin = mat(0xf0bd91, { roughness: 0.9 })
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.48, 0.95, 10), mat(tunic))
+  body.position.y = 1.05; elf.add(body)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 12), skin)
+  head.position.y = 1.78; elf.add(head)
+  const hatMesh = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 10), mat(hat))
+  hatMesh.position.set(0, 2.32, 0); hatMesh.rotation.z = -0.12; elf.add(hatMesh)
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat(0xffffff))
+  pom.position.set(-0.08, 2.72, 0); elf.add(pom)
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.62, 8), mat(tunic))
+    arm.position.set(side * 0.43, 1.12, 0); arm.rotation.z = side * -0.32; elf.add(arm)
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.48, 8), mat(0x34445a))
+    leg.position.set(side * 0.19, 0.32, 0); elf.add(leg)
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.4), mat(0x55382d))
+    shoe.position.set(side * 0.19, 0.09, 0.08); elf.add(shoe)
+  }
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.13, 10), mat(0x50382d))
+  belt.position.y = 0.88; elf.add(belt)
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.08), mat(0xffd45c, { metalness: 0.5 }))
+  buckle.position.set(0, 0.9, 0.39); elf.add(buckle)
+  elf.userData.walkParts = elf.children.filter((_, i) => [4,5,6,7].includes(i))
+  return elf
+}
+
 function makeSnowman({ scarfColor = 0xe63946 } = {}) {
   const g = new THREE.Group()
   const snow = mat(0xf8fbff, { roughness: 0.9 })
@@ -618,6 +645,7 @@ export class World {
     this.keys = new Set()
     this.nearest = null
     this.stationGroups = []
+    this.villageElves = []
     this.rings = []
     this.portals = []
     this.velocity = new THREE.Vector3()
@@ -751,6 +779,7 @@ export class World {
   buildVillage(group) {
     // A broad, rectangular town centre with open streets. There is no circular
     // kerb or ring fence: the paving blends into the snowy lanes and forest.
+    this.villageElves = [];
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(58, 0.12, 58),
       mat(0xe8edf0, { roughness: 0.98 })
@@ -977,6 +1006,22 @@ export class World {
     snowmanA.position.set(-24,0,12); group.add(snowmanA);
     const snowmanB = makeSnowman({scarfColor:0x2674a8});
     snowmanB.position.set(24,0,12); group.add(snowmanB);
+
+    // Elves stroll around the open market square on separate walking routes.
+    // Their paths stay clear of the tree, shop fronts and the band stage.
+    const walkers = [
+      {x:0,z:0,radius:10.5,speed:0.34,phase:0,tunic:0x2c9a66,hat:0xd83c45},
+      {x:0,z:0,radius:12.0,speed:0.27,phase:2.1,tunic:0x3979b8,hat:0x2c9a66},
+      {x:0,z:0,radius:13.4,speed:0.22,phase:4.2,tunic:0xc45b87,hat:0x3979b8},
+      {x:0,z:0,radius:15.0,speed:0.19,phase:5.4,tunic:0xd09a32,hat:0x2c9a66},
+    ];
+    walkers.forEach((route) => {
+      const elf = makeVillageElf(route.tunic, route.hat);
+      elf.scale.setScalar(0.82);
+      elf.userData.route = route;
+      group.add(elf);
+      this.villageElves.push(elf);
+    });
   }
 
   buildStations(group, world) {
@@ -1210,6 +1255,18 @@ export class World {
     this.raf = requestAnimationFrame(this.loop)
     const dt = Math.min(this.stage.clock.getDelta(), 0.05)
     this.time += dt
+
+    // Walk the village elves around the open square, turning in the direction
+    // they are travelling so they never appear to slide sideways.
+    for (const elf of this.villageElves || []) {
+      const route = elf.userData.route;
+      const angle = this.time * route.speed + route.phase;
+      elf.position.set(route.x + Math.cos(angle) * route.radius, 0, route.z + Math.sin(angle) * route.radius);
+      elf.rotation.y = -angle + Math.PI / 2;
+      const step = Math.sin(this.time * 8 + route.phase);
+      if (elf.children[4]) elf.children[4].rotation.z = 0.35 + step * 0.35;
+      if (elf.children[5]) elf.children[5].rotation.z = -0.35 - step * 0.35;
+    }
 
     // Keep the Santa Tracker elves moving around their own little routes.
     for (const sprite of this.santaTrackerSprites || []) {
