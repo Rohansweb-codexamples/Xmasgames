@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { Stage, makeSky, makeLabel, makeSnow, disposeObject } from '../three/helpers'
 
-const BOUNDS = 48
+const BOUNDS = 52
 const SPEED = 6.6
 const MOVE_KEYS = new Set([
   'KeyW',
@@ -724,7 +724,7 @@ export class World {
     tex.colorSpace = THREE.SRGBColorSpace
 
     const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(46, 80),
+      new THREE.CircleGeometry(58, 80),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }),
     )
     ground.rotation.x = -Math.PI / 2
@@ -929,6 +929,43 @@ export class World {
       bulb.position.set(-6.6 + (i % 12) * 1.2, 4.9 + (i < 12 ? 0 : 0.55), -1.65);
       stage.add(bulb);
     }
+    // Three little elf performers are already on the stage when the village loads.
+    const guitarist = makeVillageElf(0x2c9a66, 0xd83c45);
+    guitarist.scale.setScalar(0.72);
+    guitarist.position.set(-3.6, 0.9, -0.2);
+    guitarist.rotation.y = 0.15;
+    stage.add(guitarist);
+    const drummer = makeVillageElf(0x3979b8, 0x2c9a66);
+    drummer.scale.setScalar(0.72);
+    drummer.position.set(0, 0.9, -0.25);
+    stage.add(drummer);
+    const singer = makeVillageElf(0xc45b87, 0x3979b8);
+    singer.scale.setScalar(0.72);
+    singer.position.set(3.6, 0.9, -0.2);
+    singer.rotation.y = -0.15;
+    stage.add(singer);
+    const guitarBody = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), mat(0xd18b45));
+    guitarBody.scale.set(0.7, 1.25, 0.28);
+    guitarBody.position.set(-3.0, 1.75, 0.32);
+    stage.add(guitarBody);
+    const guitarNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.25, 8), mat(0x6b4226));
+    guitarNeck.position.set(-2.55, 2.05, 0.3);
+    guitarNeck.rotation.z = -0.45;
+    stage.add(guitarNeck);
+    for (const x of [-0.65, 0.65]) {
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.46, 16), mat(0xc84a42));
+      drum.position.set(x, 1.42, 0.55);
+      stage.add(drum);
+      const skin = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), mat(0xf3e7ca));
+      skin.position.set(x, 1.66, 0.55);
+      stage.add(skin);
+    }
+    const micStand = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.55, 8), mat(0x343d49));
+    micStand.position.set(4.15, 1.75, 0.45);
+    stage.add(micStand);
+    const mic = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), mat(0x252a34));
+    mic.position.set(4.15, 2.55, 0.45);
+    stage.add(mic);
     stage.position.set(0, 0, -27);
     group.add(stage);
 
@@ -994,12 +1031,16 @@ export class World {
       light.position.set(x,4,z); group.add(light);
     }
     const stringBulbs = [0xff4f55,0xffd45c,0x68d6ff,0x8fe28d];
-    for (let i=0;i<48;i++) {
-      const angle=i/48*Math.PI*2;
-      const radius = 17;
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11,8,7),
-        mat(stringBulbs[i%stringBulbs.length],{emissive:stringBulbs[i%stringBulbs.length],emissiveIntensity:1.25}));
-      bulb.position.set(Math.cos(angle)*radius,6.4,Math.sin(angle)*radius); group.add(bulb);
+    for (const z of [-11, 0, 11]) {
+      for (let i = 0; i < 17; i++) {
+        const x = -16 + i * 2;
+        const sag = Math.abs(x) / 16 * 0.8;
+        const colour = stringBulbs[(i + Math.round((z + 11) / 11)) % stringBulbs.length];
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 7),
+          mat(colour, { emissive: colour, emissiveIntensity: 1.3 }));
+        bulb.position.set(x, 6.7 - sag, z);
+        group.add(bulb);
+      }
     }
 
     const snowmanA = makeSnowman({scarfColor:0xc83232});
@@ -1265,7 +1306,7 @@ export class World {
       elf.rotation.y = -angle + Math.PI / 2;
       const step = Math.sin(this.time * 8 + route.phase);
       if (elf.children[4]) elf.children[4].rotation.z = 0.35 + step * 0.35;
-      if (elf.children[5]) elf.children[5].rotation.z = -0.35 - step * 0.35;
+      if (elf.children[7]) elf.children[7].rotation.z = -0.35 - step * 0.35;
     }
 
     // Keep the Santa Tracker elves moving around their own little routes.
