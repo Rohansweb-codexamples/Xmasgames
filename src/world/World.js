@@ -1371,10 +1371,21 @@ export class World {
     for (const sprite of this.santaTrackerSprites || []) {
       const m = sprite.userData.motion
       const t = this.time * m.speed + m.phase
-      sprite.position.x = m.x + Math.cos(t) * m.radius
-      sprite.position.z = m.z + Math.sin(t) * m.radius * m.stretch
+      sprite.position.x = m.cx + Math.cos(t) * m.radius
+      sprite.position.z = m.cz + Math.sin(t) * m.radius * m.stretch
       sprite.position.y = m.baseY + Math.abs(Math.sin(t * 2.4)) * 0.12
       sprite.material.rotation = Math.sin(t) * 0.055
+    }
+
+    // Let the same saved decorations sparkle on the village tree.
+    const townTree = this.stationGroups?.find((item) => item.userData?.station?.id === 'tree')?.userData?.treeProp
+    if (townTree?.userData?.twinkleBulbs) {
+      townTree.userData.twinkleBulbs.forEach((bulb) => {
+        bulb.material.emissiveIntensity = 1.05 + Math.sin(this.time * 3 + bulb.userData.phase) * 0.65
+      })
+      townTree.userData.savedOrnaments?.forEach((ornament, index) => {
+        ornament.rotation.y += dt * (0.18 + (index % 4) * 0.04)
+      })
     }
 
     if (!this.paused) {
