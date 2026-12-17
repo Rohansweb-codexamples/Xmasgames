@@ -29,14 +29,20 @@ export default function WrapPresents({ onClose, onFinish }) {
       <div style={{maxWidth:760,margin:'0 auto',padding:'12px 18px',color:'#24334a'}}>
         <h2 style={{textAlign:'center',margin:'4px 0 8px'}}>Help the elves wrap Santa's presents!</h2>
         <p style={{textAlign:'center',margin:'0 0 18px'}}>Choose the paper, add a ribbon, then finish the present.</p>
-        <div style={{display:'flex',justifyContent:'center',alignItems:'center',minHeight:220,background:'linear-gradient(145deg,#e8f5ff,#fff7e8)',borderRadius:22,border:'2px solid #d8e7f2',marginBottom:18}}>
-          <div style={{position:'relative',width:190,height:140,background:selected.colour,borderRadius:12,boxShadow:'0 14px 24px #1d355722',transform:'rotate(-4deg)',border:'5px solid #ffffff55'}}>
-            <div style={{position:'absolute',inset:'0 42%',background:selected.stripe,opacity:0.95}}/>
-            <div style={{position:'absolute',inset:'42% 0',background:selected.stripe,opacity:0.95}}/>
-            {step>=1 && <div style={{position:'absolute',left:'36%',top:-24,width:54,height:38,border:`9px solid ${ribbons[ribbon]}`,borderRadius:'50%',transform:'rotate(-25deg)'}}/>}
-            {step>=1 && <div style={{position:'absolute',right:'34%',top:-24,width:54,height:38,border:`9px solid ${ribbons[ribbon]}`,borderRadius:'50%',transform:'rotate(25deg)'}}/>}
-            {step>=2 && <div style={{position:'absolute',left:'47%',top:-8,width:14,height:155,background:ribbons[ribbon],borderRadius:8}}/>}
+        <div style={{display:'flex',justifyContent:'center',alignItems:'center',minHeight:260,background:'linear-gradient(145deg,#e8f5ff,#fff7e8)',borderRadius:22,border:'2px solid #d8e7f2',marginBottom:18,perspective:850,overflow:'hidden'}}>
+          <div style={{position:'relative',width:190,height:150,transformStyle:'preserve-3d',transform:'rotateX(-18deg) rotateY(-28deg)',filter:'drop-shadow(0 22px 16px #24364b40)'}}>
+            <div style={{position:'absolute',inset:0,background:selected.colour,border:'3px solid #ffffffaa',borderRadius:5,transform:'translateZ(38px)',boxShadow:'inset 0 0 0 2px #00000010'}}/>
+            <div style={{position:'absolute',left:0,right:0,top:0,height:76,background:selected.colour,border:'3px solid #ffffff88',transformOrigin:'top',transform:'rotateX(90deg) translateZ(0px)'}}/>
+            <div style={{position:'absolute',top:0,right:0,width:76,height:150,background:'#00000018',border:'2px solid #ffffff55',transformOrigin:'right',transform:'rotateY(90deg) translateZ(0px)'}}/>
+            <div style={{position:'absolute',left:0,top:0,bottom:0,width:76,background:'#ffffff12',border:'2px solid #ffffff55',transformOrigin:'left',transform:'rotateY(-90deg) translateZ(0px)'}}/>
+            <div style={{position:'absolute',left:'42%',top:0,bottom:0,width:'16%',background:selected.stripe,transform:'translateZ(42px)',boxShadow:'0 0 3px #0004'}}/>
+            <div style={{position:'absolute',left:0,right:0,top:'42%',height:'16%',background:selected.stripe,transform:'translateZ(43px)'}}/>
+            <div style={{position:'absolute',left:'42%',top:0,bottom:0,width:'16%',background:ribbons[ribbon],transform:'translateZ(3px)',opacity:step>=1?1:0.0}}/>
+            <div style={{position:'absolute',left:'31%',top:-31,width:62,height:43,border:`10px solid ${ribbons[ribbon]}`,borderRadius:'50%',transform:'translateZ(54px) rotate(-22deg)',opacity:step>=1?1:0}}/>
+            <div style={{position:'absolute',right:'31%',top:-31,width:62,height:43,border:`10px solid ${ribbons[ribbon]}`,borderRadius:'50%',transform:'translateZ(54px) rotate(22deg)',opacity:step>=1?1:0}}/>
+            <div style={{position:'absolute',left:'46%',top:-9,width:18,height:30,background:ribbons[ribbon],borderRadius:7,transform:'translateZ(57px)',opacity:step>=1?1:0}}/>
           </div>
+          <div style={{position:'absolute',alignSelf:'flex-end',marginBottom:12,fontWeight:800,color:'#56677b'}}>3D PRESENT PREVIEW</div>
         </div>
         {step===0 && <>
           <h3 style={{textAlign:'center'}}>1. Pick wrapping paper</h3>
