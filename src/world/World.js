@@ -108,6 +108,43 @@ function addSantaTrackerVillageArt(group) {
 }
 
 
+function addSantaTrackerElves(group) {
+  const loader = new THREE.TextureLoader()
+  const root = '/google-santa-village/'
+  const routes = [
+    ['elfbike1.svg', -10, 0, 10.5, 0.22, 0.1],
+    ['elfbike2.svg', -5, 1, 12.4, 0.18, 1.4],
+    ['elfbike3.svg', 4, 0, 14.1, 0.16, 2.5],
+    ['elfbike4.svg', 0, 2, 15.6, 0.14, 3.4],
+    ['elfbike5.svg', 1, -1, 11.5, 0.2, 4.3],
+    ['elfbike6.svg', -2, 1, 13.3, 0.17, 5.2],
+    ['elfboard1.svg', 0, 0, 16.8, 0.13, 0.7],
+    ['elfboard2.svg', 0, 0, 9.4, 0.24, 2.9],
+    ['elfski1.svg', 0, 0, 18.0, 0.12, 4.8],
+    ['elfski2.svg', 0, 0, 17.2, 0.15, 1.9],
+    ['elfchair.svg', 0, 0, 14.8, 0.14, 3.8],
+  ]
+  return routes.map(([file, cx, cz, radius, speed, phase], index) => {
+    const texture = loader.load(root + file, undefined, undefined, (error) => {
+      console.warn('Santa Tracker elf failed to load:', file, error)
+    })
+    texture.colorSpace = THREE.SRGBColorSpace
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, alphaTest: 0.035, depthWrite: false,
+    }))
+    const aspect = file.startsWith('elfbike') ? 80 / 94
+      : file.startsWith('elfboard') ? 71 / 105
+      : file.startsWith('elfski') ? 58 / 67 : 1
+    const height = file === 'elfchair.svg' ? 2.45 : 2.35
+    sprite.scale.set(height * aspect, height, 1)
+    sprite.userData.motion = { cx, cz, radius, speed, phase, baseY: height / 2, stretch: 0.72, index }
+    const t = phase
+    sprite.position.set(cx + Math.cos(t) * radius, height / 2, cz + Math.sin(t) * radius * 0.72)
+    group.add(sprite)
+    return sprite
+  })
+}
+
 function addVillageBackdrop(group) {
   // Use the same four full-width illustrated scene layers as Santa Tracker's
   // Modvil homepage, rather than scattering unrelated primitive buildings.
@@ -421,60 +458,77 @@ function makeBigTree() {
 
   const green = mat(0x1c6b46, { roughness: 0.85 })
   BIG_TREE_TIERS.forEach((t, i) => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 20), green)
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 24), green)
     cone.position.y = t.base + t.h / 2
     g.add(cone)
-    if (i > 0) {
-      const snowRing = new THREE.Mesh(
-        new THREE.ConeGeometry(t.r * 0.98, t.h * 0.16, 20),
-        mat(0xffffff, { roughness: 1 }),
-      )
-      snowRing.position.y = t.base + t.h * 0.06
-      g.add(snowRing)
-    }
+    const snowRing = new THREE.Mesh(
+      new THREE.ConeGeometry(t.r * 0.99, t.h * 0.13, 24),
+      mat(0xffffff, { roughness: 1 }),
+    )
+    snowRing.position.y = t.base + t.h * 0.055
+    g.add(snowRing)
   })
 
-  const ornamentColors = [0xe63946, 0xffc857, 0x4aa8ff, 0xff8fb1, 0xffffff]
-  for (let i = 0; i < 34; i++) {
-    const y = 1.2 + Math.random() * 3.8
-    const radius = Math.max(0.2, canopyRadius(BIG_TREE_TIERS, y)) + 0.08
-    const angle = Math.random() * Math.PI * 2
-    const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 10, 8),
-      mat(ornamentColors[i % ornamentColors.length], {
-        metalness: 0.55,
-        roughness: 0.25,
-        emissive: 0x1a1206,
-        emissiveIntensity: 0.4,
-      }),
-    )
-    ball.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
-    g.add(ball)
-  }
-
-  const bulbGeo = new THREE.SphereGeometry(0.075, 8, 6)
+  // Match the Decorate Tree activity: lights spiral around the branches,
+  // while every bauble, star and candy cane comes from its saved placement.
+  const bulbGeo = new THREE.SphereGeometry(0.07, 8, 6)
   const bulbColors = [0xff4d4d, 0xffd45c, 0x6be3ff, 0x9dff6b, 0xff8fd1]
-  for (let i = 0; i < 84; i++) {
-    const t = i / 84
-    const y = 1.15 + t * 3.85
-    const angle = t * Math.PI * 2 * 5.5
-    const radius = Math.max(0.15, canopyRadius(BIG_TREE_TIERS, y)) + 0.04
-    const c = bulbColors[i % bulbColors.length]
-    const bulb = new THREE.Mesh(bulbGeo, mat(c, { emissive: c, emissiveIntensity: 1.5, roughness: 0.4 }))
+  const bulbs = []
+  for (let i = 0; i < 78; i++) {
+    const k = i / 78
+    const y = 1.15 + k * 3.75
+    const angle = k * Math.PI * 2 * 5.5
+    const radius = Math.max(0.12, canopyRadius(BIG_TREE_TIERS, y)) + 0.03
+    const colour = bulbColors[i % bulbColors.length]
+    const bulb = new THREE.Mesh(bulbGeo, mat(colour, {
+      emissive: colour, emissiveIntensity: 1.5, roughness: 0.4,
+    }))
     bulb.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
+    bulb.userData.phase = i * 0.7
     g.add(bulb)
+    bulbs.push(bulb)
   }
 
-  const star = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.34),
-    mat(0xffd45c, { emissive: 0xffa726, emissiveIntensity: 1.4, metalness: 0.6, roughness: 0.2 }),
-  )
-  star.position.y = 5.5
-  g.add(star)
-  const glow = new THREE.PointLight(0xffc061, 14, 9)
-  glow.position.y = 5.4
-  g.add(glow)
+  const savedOrnaments = []
+  try {
+    const stored = JSON.parse(localStorage.getItem('xmas.tree.v1') || '[]')
+    if (Array.isArray(stored)) {
+      stored.forEach((data) => {
+        if (!data || !Array.isArray(data.p) || data.p.length !== 3) return
+        let ornament
+        if (data.s === 'topper') {
+          ornament = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), mat(0xffd45c, {
+            emissive: 0xffa726, emissiveIntensity: 1.2, metalness: 0.7, roughness: 0.25,
+          }))
+          const topperGlow = new THREE.PointLight(0xffd45c, 2.8, 3)
+          topperGlow.position.set(0, 0, 0)
+          ornament.add(topperGlow)
+        } else if (data.s === 'star') {
+          ornament = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), mat(data.c || '#ffd45c', {
+            emissive: data.c || '#ffd45c', emissiveIntensity: 0.35, metalness: 0.7, roughness: 0.3,
+          }))
+        } else if (data.s === 'candy') {
+          const candyTexture = stripeTexture('#e63946', '#ffffff', 64)
+          ornament = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.46, 10),
+            new THREE.MeshStandardMaterial({ map: candyTexture, roughness: 0.5 }))
+          ornament.rotation.z = -0.18
+        } else {
+          ornament = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 12), mat(data.c || '#e63946', {
+            metalness: 0.55, roughness: 0.22,
+          }))
+        }
+        ornament.position.set(data.p[0], data.p[1], data.p[2])
+        ornament.userData.phase = savedOrnaments.length * 0.91
+        g.add(ornament)
+        savedOrnaments.push(ornament)
+      })
+    }
+  } catch {
+    // A missing or unreadable saved design simply leaves the tree lights on.
+  }
 
+  g.userData.twinkleBulbs = bulbs
+  g.userData.savedOrnaments = savedOrnaments
   return g
 }
 
@@ -651,6 +705,8 @@ export class World {
     this.velocity = new THREE.Vector3()
     this.raycaster = new THREE.Raycaster()
     this.pointer = new THREE.Vector2()
+    this.onDecoratedTreeUpdate = () => this.refreshDecoratedTree()
+    window.addEventListener('xmas-tree-updated', this.onDecoratedTreeUpdate)
 
     this.buildLights()
     this.player = this.buildPlayer()
@@ -1016,7 +1072,7 @@ export class World {
     }
 
     // A big, decorated Christmas tree anchors the open centre.
-    const treeBase = new THREE.Mesh(new THREE.CylinderGeometry(6.8,7.1,0.24,48),
+    const treeBase = new THREE.Mesh(new THREE.CylinderGeometry(3.0,3.25,0.24,40),
       mat(0x47764e,{roughness:0.9}));
     treeBase.position.y=0.15; group.add(treeBase);
 
@@ -1048,21 +1104,10 @@ export class World {
     const snowmanB = makeSnowman({scarfColor:0x2674a8});
     snowmanB.position.set(24,0,12); group.add(snowmanB);
 
-    // Elves stroll around the open market square on separate walking routes.
-    // Their paths stay clear of the tree, shop fronts and the band stage.
-    const walkers = [
-      {x:0,z:0,radius:10.5,speed:0.34,phase:0,tunic:0x2c9a66,hat:0xd83c45},
-      {x:0,z:0,radius:12.0,speed:0.27,phase:2.1,tunic:0x3979b8,hat:0x2c9a66},
-      {x:0,z:0,radius:13.4,speed:0.22,phase:4.2,tunic:0xc45b87,hat:0x3979b8},
-      {x:0,z:0,radius:15.0,speed:0.19,phase:5.4,tunic:0xd09a32,hat:0x2c9a66},
-    ];
-    walkers.forEach((route) => {
-      const elf = makeVillageElf(route.tunic, route.hat);
-      elf.scale.setScalar(0.82);
-      elf.userData.route = route;
-      group.add(elf);
-      this.villageElves.push(elf);
-    });
+    // Use the original Google Santa Tracker character sprites for the village
+    // traffic. They move around the square on separate loops and remain clear
+    // of the decorated tree, shop doors and band stage.
+    this.santaTrackerSprites = addSantaTrackerElves(group);
   }
 
   buildStations(group, world) {
@@ -1121,10 +1166,23 @@ export class World {
       label.position.y = station.id === 'tree' ? 7.8 : station.kind === 'portal' ? 4.4 : 4.9
       g.add(label)
 
-      g.userData = { station, ring }
+      g.userData = { station, ring, treeProp: station.id === 'tree' ? prop : null }
       group.add(g)
       this.stationGroups.push(g)
     }
+  }
+
+  refreshDecoratedTree() {
+    const stationGroup = this.stationGroups?.find((item) => item.userData?.station?.id === 'tree')
+    if (!stationGroup) return
+    const previous = stationGroup.userData.treeProp
+    if (previous) {
+      stationGroup.remove(previous)
+      disposeObject(previous)
+    }
+    const updated = makeBigTree()
+    stationGroup.add(updated)
+    stationGroup.userData.treeProp = updated
   }
 
   buildPlayer() {
@@ -1409,6 +1467,7 @@ export class World {
 
   dispose() {
     cancelAnimationFrame(this.raf)
+    window.removeEventListener('xmas-tree-updated', this.onDecoratedTreeUpdate)
     window.removeEventListener('keydown', this.onKeyDown)
     window.removeEventListener('keyup', this.onKeyUp)
     window.removeEventListener('blur', this.onBlur)
