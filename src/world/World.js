@@ -584,18 +584,19 @@ const WORLDS = {
     sky: ['#050b1e', '#8fc0ff'],
     fog: { color: 0x9dc2ff, near: 44, far: 100 },
     ground: ['#ffffff', '#eef6ff', '#cfe3ff'],
-    spawn: [0, 0, 10],
+    spawn: [0, 0, 13],
     stations: [
-      { id: 'tree', label: 'DECORATE THE TREE', emoji: '🎄', pos: [0, 0, -12], radius: 3.8, accent: 0x3ddc84 },
-      { id: 'sleigh', label: 'DELIVER THE PRESENTS', emoji: '🛷', pos: [-15, 0, -2], radius: 3.4, accent: 0xff6b6b },
-      { id: 'snowball', label: 'SNOWBALL TOSS', emoji: '⛄', pos: [15, 0, -2], radius: 3.4, accent: 0x5bb8ff },
-      { id: 'match', label: 'GIFT MATCH', emoji: '🎁', pos: [0, 0, 24], radius: 3.4, accent: 0xffc857 },
-      { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-16, 0, 16], radius: 3.4, accent: 0xb6e3ff },
-      { id: 'toy', label: 'TOY DESIGNER', emoji: '🧸', pos: [0, 0, -24], radius: 3.5, accent: 0xff9ad5 },
+      { id: 'tree', label: 'DECORATE THE TOWN TREE', emoji: '🎄', pos: [0, 0, 0], radius: 4.2, accent: 0x3ddc84 },
+      { id: 'wrapshop', label: 'GIFT-WRAPPING SHOP', emoji: '🎁', pos: [-10, 0, 4], radius: 3.8, accent: 0xff6b6b },
+      { id: 'toy', label: 'TOY SHOP · DESIGN A TOY', emoji: '🧸', pos: [10, 0, 4], radius: 3.8, accent: 0xff9ad5 },
+      { id: 'builder', label: 'VILLAGE WORKSHOP', emoji: '🏘️', pos: [-10, 0, -9], radius: 3.8, accent: 0xffc857 },
+      { id: 'match', label: 'GIFT SORTING SHOP', emoji: '🎁', pos: [10, 0, -9], radius: 3.8, accent: 0xffc857 },
+      { id: 'sleigh', label: 'DELIVER THE PRESENTS', emoji: '🛷', pos: [-22, 0, -1], radius: 3.4, accent: 0xff6b6b },
+      { id: 'snowball', label: 'SNOWBALL TOSS', emoji: '⛄', pos: [22, 0, -1], radius: 3.4, accent: 0x5bb8ff },
+      { id: 'snowman', label: 'BUILD A SNOWMAN', emoji: '☃️', pos: [-20, 0, 17], radius: 3.4, accent: 0xb6e3ff },
       { id: 'jamband', label: 'ELF JAM BAND', emoji: '♫', pos: [21, 0, -19], radius: 3.8, accent: 0xffd45c },
-      { id: 'builder', label: 'BUILD A CHRISTMAS VILLAGE', emoji: '🏘️', pos: [-20, 0, -15], radius: 3.6, accent: 0xffc857 },
       { id: 'rapbattle', label: 'RAP BATTLE', emoji: '🎤', pos: [-25, 0, 4], radius: 3.5, accent: 0xff4f83 },
-      { id: 'codeboogie', label: 'CODE BOOGIE', emoji: '🪩', pos: [-8, 0, 27], radius: 3.5, accent: 0x9a72ff },
+      { id: 'codeboogie', label: 'CODE BOOGIE', emoji: '🪩', pos: [0, 0, 25], radius: 3.5, accent: 0x9a72ff },
     ],
   },
 
@@ -748,58 +749,91 @@ export class World {
   }
 
   buildVillage(group) {
-    // Keep the illustrated Santa Tracker elves, but build the village itself
-    // from separate, properly sized 3D trees and little houses. The previous
-    // full-screen backdrop/workshop sprites created one enormous flat shape.
-    this.santaTrackerSprites = addSantaTrackerVillageArt(group)
+    // A walkable town square built around the same big tree used by the
+    // decorate-tree activity. Shop fronts face into the plaza.
+    this.santaTrackerSprites = addSantaTrackerVillageArt(group);
 
-    const forest = new THREE.Group()
+    const plaza = new THREE.Mesh(
+      new THREE.CircleGeometry(15.5, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe8f1fa, roughness: 0.96 })
+    );
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.set(0, 0.025, -2.5);
+    group.add(plaza);
+
+    const trim = new THREE.Mesh(
+      new THREE.RingGeometry(15.3, 15.8, 64),
+      new THREE.MeshStandardMaterial({ color: 0xffd36a, roughness: 0.65 })
+    );
+    trim.rotation.x = -Math.PI / 2;
+    trim.position.set(0, 0.035, -2.5);
+    group.add(trim);
+
+    // Evergreen border around the town, leaving clear approaches to the shops.
+    const forest = new THREE.Group();
     const treeSpots = [
-      [-25,-24,8.2],[-19,-27,7.4],[-12,-29,6.8],[-3,-29,7.1],[8,-29,7.5],[18,-27,7.2],[25,-22,8.0],
-      [-28,-13,7.2],[28,-12,7.5],[-29,-2,7.8],[29,1,7.7],[-27,12,7.5],[27,14,7.4],
-      [-23,22,7.8],[-15,27,7.0],[-6,29,6.8],[5,29,7.2],[15,26,7.5],[23,22,7.8],
-      [-20,-17,5.6],[20,-17,5.8],[-22,8,5.4],[22,8,5.6],[-13,19,5.2],[14,19,5.4],
-    ]
-    treeSpots.forEach(([x,z,h], i) => {
-      const tree = makeTree(h, i % 3 === 0 ? 0x17633f : (i % 3 === 1 ? 0x237b4b : 0x155638))
-      tree.position.set(x, 0, z)
-      tree.rotation.y = (i * 0.71) % (Math.PI * 2)
-      forest.add(tree)
-    })
-    group.add(forest)
+      [-27,-24,8],[-19,-28,7],[-9,-29,7],[9,-29,7],[19,-27,7],[27,-22,8],
+      [-29,-12,7],[29,-12,7],[-29,10,7],[29,10,7],[-25,23,7],[-15,28,7],
+      [0,30,7],[15,28,7],[25,23,7],[-22,17,5.5],[22,17,5.5]
+    ];
+    treeSpots.forEach(([x,z,h],i) => {
+      const tree=makeTree(h, i%3===0?0x17633f:(i%3===1?0x237b4b:0x155638));
+      tree.position.set(x,0,z); tree.rotation.y=i*0.63; forest.add(tree);
+    });
+    group.add(forest);
 
-    // A ring of individual cosy buildings, leaving the central plaza clear.
-    const homes = [
-      { x:-19, z:-8, ry:0.25, wall:0xf4d8ad, roof:0xb93632, w:4.2, d:3.5 },
-      { x:19, z:-8, ry:-0.3, wall:0xd7e9f4, roof:0x28649a, w:4.4, d:3.6 },
-      { x:-19, z:8, ry:0.45, wall:0xf1c5c2, roof:0x8f3038, w:4.0, d:3.5 },
-      { x:19, z:9, ry:-0.4, wall:0xd6e8c9, roof:0x28734b, w:4.2, d:3.6 },
-      { x:-9, z:22, ry:0.1, wall:0xffe6b8, roof:0x9b4a32, w:4.5, d:3.7 },
-      { x:9, z:22, ry:-0.15, wall:0xd7e3ff, roof:0x405b9b, w:4.5, d:3.7 },
-      { x:-8, z:-23, ry:Math.PI, wall:0xe8d5f4, roof:0x744a91, w:4.4, d:3.6 },
-      { x:8, z:-23, ry:Math.PI, wall:0xffd9c1, roof:0xb34c35, w:4.4, d:3.6 },
-    ]
-    homes.forEach(({x,z,ry,wall,roof,w,d}) => {
-      const house = makeHouse({ width:w, depth:d, height:3.0, wall, roof })
-      house.position.set(x, 0, z)
-      house.rotation.y = ry
-      group.add(house)
-    })
+    const addShop = ({x,z,wall,roof,sign,awning}) => {
+      const shop = new THREE.Group();
+      const building = makeHouse({width:7.2,depth:5.2,height:4.0,wall,roof});
+      building.position.z = -0.4;
+      shop.add(building);
 
-    // The workshop is a recognisable building in the village, not a giant
-    // flat illustration placed over the whole scene.
-    const workshop = makeHouse({ width:7.2, depth:5.2, height:4.0, wall:0xd8e7ed, roof:0x9b3434 })
-    workshop.position.set(0, 0, -20)
-    workshop.rotation.y = Math.PI
-    workshop.scale.set(1.15, 1.05, 1.1)
-    group.add(workshop)
+      const signBoard = new THREE.Mesh(new THREE.BoxGeometry(5.8,0.9,0.22),mat(0x244d45,{roughness:0.55}));
+      signBoard.position.set(0,4.35,2.35);
+      shop.add(signBoard);
+      const signText = makeLabel(sign);
+      signText.position.set(0,4.38,2.49);
+      signText.scale.setScalar(0.78);
+      shop.add(signText);
 
-    const snowmanA = makeSnowman({ scarfColor:0xc83232 })
-    snowmanA.position.set(-5, 0, 10)
-    group.add(snowmanA)
-    const snowmanB = makeSnowman({ scarfColor:0x2674a8 })
-    snowmanB.position.set(6, 0, 11)
-    group.add(snowmanB)
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(6.1,0.34,1.15),mat(awning,{roughness:0.65}));
+      canopy.position.set(0,3.15,2.55);
+      shop.add(canopy);
+      for (let i=-2;i<=2;i++) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.48,0.37,1.18),mat(i%2===0?0xffffff:awning));
+        stripe.position.set(i*1.05,3.15,2.57);
+        shop.add(stripe);
+      }
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.0,2.0,0.12),mat(0x69432f));
+      door.position.set(0,1.0,2.28); shop.add(door);
+      const windowMat=mat(0xffd99a,{emissive:0xffad42,emissiveIntensity:0.8});
+      for(const side of [-1,1]) {
+        const windowPane=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.45,0.1),windowMat);
+        windowPane.position.set(side*2.0,2.0,2.31); shop.add(windowPane);
+      }
+      shop.position.set(x,0,z);
+      group.add(shop);
+    };
+
+    addShop({x:-10,z:1,wall:0xf4d8ad,roof:0xb93632,sign:'GIFT WRAPPING',awning:0xc83d45});
+    addShop({x:10,z:1,wall:0xd7e9f4,roof:0x28649a,sign:'TOY SHOP',awning:0x347db5});
+    addShop({x:-10,z:-13,wall:0xf1c5c2,roof:0x8f3038,sign:'VILLAGE WORKSHOP',awning:0x39815c});
+    addShop({x:10,z:-13,wall:0xd6e8c9,roof:0x28734b,sign:'GIFT SORTING',awning:0xd7a52b});
+
+    const lampMat=mat(0xffd36a,{emissive:0xffb52e,emissiveIntensity:1.1});
+    for(const x of [-14,14]) for(const z of [-8,5]) {
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.16,4.2,10),mat(0x574333));
+      post.position.set(x,2.1,z); group.add(post);
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.28,12,10),lampMat);
+      lamp.position.set(x,4.25,z); group.add(lamp);
+      const light=new THREE.PointLight(0xffd28a,2.5,8);
+      light.position.set(x,4.1,z); group.add(light);
+    }
+
+    const snowmanA=makeSnowman({scarfColor:0xc83232});
+    snowmanA.position.set(-18,0,13); group.add(snowmanA);
+    const snowmanB=makeSnowman({scarfColor:0x2674a8});
+    snowmanB.position.set(18,0,13); group.add(snowmanB);
   }
 
   buildGrove(group) {
