@@ -53,15 +53,7 @@ export default function WrapPresents({ onClose, onFinish }) {
   const boxSize = sizes[size]
   const paperLook = useMemo(() => patternStyle(paper), [paper])
 
-  const restartGift = () => {
-    setStep(0)
-    setSize(order.size === 'Large' ? 2 : order.size === 'Small' ? 0 : 1)
-    setPaperIndex(0)
-    setRibbonIndex(0)
-    setTagIndex(orderIndex)
-    setWrapped(false)
-  }
-  const next = () => {
+    const next = () => {
     if (step < 4) setStep(step + 1)
     else {
       setWrapped(true)
@@ -105,7 +97,7 @@ export default function WrapPresents({ onClose, onFinish }) {
           </div>
         </div>
 
-        <div style={{display:'grid',gridTemplateColumns:'minmax(0,1.1fr) minmax(250px,.9fr)',gap:16,alignItems:'stretch'}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:16,alignItems:'stretch'}}>
           <section style={{background:'linear-gradient(145deg,#edf7fb,#fff7e8)',border:'1px solid #d6e5ea',borderRadius:22,minHeight:300,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:18,overflow:'hidden'}}>
             <div style={{fontSize:12,fontWeight:900,letterSpacing:1,color:'#64748b',marginBottom:20}}>YOUR PRESENT ON THE PACKING TABLE</div>
             <div style={{height:190,width:'100%',display:'flex',alignItems:'center',justifyContent:'center',perspective:900}}>
