@@ -112,14 +112,14 @@ function addSantaTrackerElves(group) {
   const loader = new THREE.TextureLoader()
   const root = '/google-santa-village/'
   const routes = [
-    ['elfbike1.svg', -10, 0, 10.5, 0.22, 0.1],
-    ['elfbike2.svg', -5, 1, 12.4, 0.18, 1.4],
-    ['elfbike3.svg', 4, 0, 14.1, 0.16, 2.5],
-    ['elfbike4.svg', 0, 2, 15.6, 0.14, 3.4],
-    ['elfbike5.svg', 1, -1, 11.5, 0.2, 4.3],
-    ['elfbike6.svg', -2, 1, 13.3, 0.17, 5.2],
-    ['elfboard1.svg', 0, 0, 16.8, 0.13, 0.7],
-    ['elfboard2.svg', 0, 0, 9.4, 0.24, 2.9],
+    ['elfbike1.svg', 0, 0, 9.4, 0.24, 0.1],
+    ['elfbike2.svg', 0, 0, 10.5, 0.22, 1.4],
+    ['elfbike3.svg', 0, 0, 11.5, 0.2, 2.5],
+    ['elfbike4.svg', 0, 0, 12.4, 0.18, 3.4],
+    ['elfbike5.svg', 0, 0, 13.3, 0.17, 4.3],
+    ['elfbike6.svg', 0, 0, 14.1, 0.16, 5.2],
+    ['elfboard1.svg', 0, 0, 15.6, 0.14, 0.7],
+    ['elfboard2.svg', 0, 0, 16.8, 0.13, 2.9],
     ['elfski1.svg', 0, 0, 18.0, 0.12, 4.8],
     ['elfski2.svg', 0, 0, 17.2, 0.15, 1.9],
     ['elfchair.svg', 0, 0, 14.8, 0.14, 3.8],
@@ -435,10 +435,10 @@ function makeGiftPile() {
 }
 
 const BIG_TREE_TIERS = [
-  { base: 0.8, r: 2.4, h: 2.4 },
-  { base: 1.9, r: 1.85, h: 2.1 },
-  { base: 2.9, r: 1.3, h: 1.8 },
-  { base: 3.8, r: 0.78, h: 1.5 },
+  { base: 0.9, r: 2.3, h: 2.4 },
+  { base: 1.9, r: 1.75, h: 2.0 },
+  { base: 2.9, r: 1.2, h: 1.6 },
+  { base: 3.8, r: 0.7, h: 1.4 },
 ]
 
 function canopyRadius(tiers, y) {
