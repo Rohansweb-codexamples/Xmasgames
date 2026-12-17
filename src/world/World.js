@@ -748,11 +748,58 @@ export class World {
   }
 
   buildVillage(group) {
+    // Keep the illustrated Santa Tracker elves, but build the village itself
+    // from separate, properly sized 3D trees and little houses. The previous
+    // full-screen backdrop/workshop sprites created one enormous flat shape.
     this.santaTrackerSprites = addSantaTrackerVillageArt(group)
-    addVillageBackdrop(group)
-    addWorkshopScene(group)
 
+    const forest = new THREE.Group()
+    const treeSpots = [
+      [-25,-24,8.2],[-19,-27,7.4],[-12,-29,6.8],[-3,-29,7.1],[8,-29,7.5],[18,-27,7.2],[25,-22,8.0],
+      [-28,-13,7.2],[28,-12,7.5],[-29,-2,7.8],[29,1,7.7],[-27,12,7.5],[27,14,7.4],
+      [-23,22,7.8],[-15,27,7.0],[-6,29,6.8],[5,29,7.2],[15,26,7.5],[23,22,7.8],
+      [-20,-17,5.6],[20,-17,5.8],[-22,8,5.4],[22,8,5.6],[-13,19,5.2],[14,19,5.4],
+    ]
+    treeSpots.forEach(([x,z,h], i) => {
+      const tree = makeTree(h, i % 3 === 0 ? 0x17633f : (i % 3 === 1 ? 0x237b4b : 0x155638))
+      tree.position.set(x, 0, z)
+      tree.rotation.y = (i * 0.71) % (Math.PI * 2)
+      forest.add(tree)
+    })
+    group.add(forest)
 
+    // A ring of individual cosy buildings, leaving the central plaza clear.
+    const homes = [
+      { x:-19, z:-8, ry:0.25, wall:0xf4d8ad, roof:0xb93632, w:4.2, d:3.5 },
+      { x:19, z:-8, ry:-0.3, wall:0xd7e9f4, roof:0x28649a, w:4.4, d:3.6 },
+      { x:-19, z:8, ry:0.45, wall:0xf1c5c2, roof:0x8f3038, w:4.0, d:3.5 },
+      { x:19, z:9, ry:-0.4, wall:0xd6e8c9, roof:0x28734b, w:4.2, d:3.6 },
+      { x:-9, z:22, ry:0.1, wall:0xffe6b8, roof:0x9b4a32, w:4.5, d:3.7 },
+      { x:9, z:22, ry:-0.15, wall:0xd7e3ff, roof:0x405b9b, w:4.5, d:3.7 },
+      { x:-8, z:-23, ry:Math.PI, wall:0xe8d5f4, roof:0x744a91, w:4.4, d:3.6 },
+      { x:8, z:-23, ry:Math.PI, wall:0xffd9c1, roof:0xb34c35, w:4.4, d:3.6 },
+    ]
+    homes.forEach(({x,z,ry,wall,roof,w,d}) => {
+      const house = makeHouse({ width:w, depth:d, height:3.0, wall, roof })
+      house.position.set(x, 0, z)
+      house.rotation.y = ry
+      group.add(house)
+    })
+
+    // The workshop is a recognisable building in the village, not a giant
+    // flat illustration placed over the whole scene.
+    const workshop = makeHouse({ width:7.2, depth:5.2, height:4.0, wall:0xd8e7ed, roof:0x9b3434 })
+    workshop.position.set(0, 0, -20)
+    workshop.rotation.y = Math.PI
+    workshop.scale.set(1.15, 1.05, 1.1)
+    group.add(workshop)
+
+    const snowmanA = makeSnowman({ scarfColor:0xc83232 })
+    snowmanA.position.set(-5, 0, 10)
+    group.add(snowmanA)
+    const snowmanB = makeSnowman({ scarfColor:0x2674a8 })
+    snowmanB.position.set(6, 0, 11)
+    group.add(snowmanB)
   }
 
   buildGrove(group) {
