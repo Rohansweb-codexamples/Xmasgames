@@ -5,6 +5,7 @@ import DecorateTree from './games/decorate-tree'
 import SleighRun from './games/deliver-presents'
 import SnowballToss from './games/snowball-toss'
 import GiftMatch from './games/gift-match'
+import WrapPresents from './games/wrap-presents'
 import BuildASnowman from './games/build-a-snowman'
 import ToyDesigner from './games/toy-designer'
 import VillageBuilder from './games/village-builder'
@@ -22,6 +23,7 @@ const VILLAGE_MUSIC = [
 
 const GAME_MUSIC = {
   tree: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
+  wrapshop: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
   sleigh: '/santa-audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.mp3',
   snowball: '/santa-audio/10433_83bd43b698e1b4a0e305af1f4fb7340a_wrapbattle_87_2_loop.mp3',
   rapbattle: '/santa-audio/10439_074aeed2b4feb9b73bafdf705ffb2156_wrapbattle_110_loop.mp3',
@@ -39,6 +41,7 @@ const HURRY_UP_MUSIC = {
 
 const GAMES = {
   tree: { Component: DecorateTree, slug: 'decorate-tree' },
+  wrapshop: { Component: WrapPresents, slug: 'wrap-presents' },
   sleigh: { Component: SleighRun, slug: 'deliver-presents' },
   snowball: { Component: SnowballToss, slug: 'snowball-toss' },
   match: { Component: GiftMatch, slug: 'gift-match' },
