@@ -109,29 +109,70 @@ function addSantaTrackerVillageArt(group) {
 
 
 function addVillageBackdrop(group) {
-  // The original Santa Tracker village is built from four illustrated parallax
-  // layers. Keep them as a continuous horizon instead of using a single tiny
-  // workshop-room illustration as a floating sign.
-  const loader = new THREE.TextureLoader();
-  loader.setCrossOrigin('anonymous');
-  const base = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/';
+  // Use the same four full-width illustrated scene layers as Santa Tracker's
+  // Modvil homepage, rather than scattering unrelated primitive buildings.
+  const loader = new THREE.TextureLoader()
+  loader.setCrossOrigin('anonymous')
+  const base = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/'
   const layers = [
-    { file: '1.svg', z: -43, y: 15.5, width: 104, height: 61 },
-    { file: '2.svg', z: -42.6, y: 14.5, width: 104, height: 61 },
-    { file: '3.svg', z: -42.2, y: 13.5, width: 104, height: 51 },
-    { file: '4.svg', z: -41.8, y: 12.8, width: 104, height: 51 },
-  ];
+    { file: '1.svg', z: -47, y: 16.2, width: 118, height: 63 },
+    { file: '2.svg', z: -46.7, y: 15.7, width: 118, height: 63 },
+    { file: '3.svg', z: -46.4, y: 14.8, width: 118, height: 57 },
+    { file: '4.svg', z: -46.1, y: 13.8, width: 118, height: 57 },
+  ]
   for (const layer of layers) {
     const texture = loader.load(base + layer.file, undefined, undefined, (error) => {
-      console.warn('Santa Tracker village layer failed to load:', layer.file, error);
-    });
-    texture.colorSpace = THREE.SRGBColorSpace;
+      console.warn('Santa Tracker village layer failed to load:', layer.file, error)
+    })
+    texture.colorSpace = THREE.SRGBColorSpace
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: texture, transparent: true, depthWrite: false,
-    }));
-    sprite.position.set(0, layer.y, layer.z);
-    sprite.scale.set(layer.width, layer.height, 1);
-    group.add(sprite);
+    }))
+    sprite.position.set(0, layer.y, layer.z)
+    sprite.scale.set(layer.width, layer.height, 1)
+    group.add(sprite)
+  }
+}
+
+function addWorkshopScene(group) {
+  // A complete illustrated Elf Express workshop vignette: room, sorting
+  // chutes and real Santa Tracker elves. This is a scene, not a floating sign.
+  const loader = new THREE.TextureLoader()
+  loader.setCrossOrigin('anonymous')
+  const root = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/elfexpress/img/'
+  const addArt = (url, x, y, z, width, height, name) => {
+    const texture = loader.load(url, undefined, undefined, (error) => {
+      console.warn('Santa Tracker workshop artwork failed to load:', name, error)
+    })
+    texture.colorSpace = THREE.SRGBColorSpace
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, alphaTest: 0.025, depthWrite: false,
+    }))
+    sprite.position.set(x, y, z)
+    sprite.scale.set(width, height, 1)
+    group.add(sprite)
+    return sprite
+  }
+
+  addArt('/google-santa-village/workshop-bg.svg', -19, 7.2, -17.5, 17.2, 13.4, 'workshop room')
+  const chutes = [
+    ['chute-books.svg', -24.5, 9.4],
+    ['chute-plush.svg', -20.2, 9.4],
+    ['chute-sports.svg', -15.9, 9.4],
+    ['chute-treats.svg', -24.5, 7.3],
+    ['chute-vehicles.svg', -20.2, 7.3],
+    ['chute-locked.svg', -15.9, 7.3],
+  ]
+  for (const [file, x, y] of chutes) {
+    addArt(root + file, x, y, -17.1, 4.05, 1.12, file)
+  }
+  const elves = [
+    ['elf-1-front.svg', -24.8, 3.2, 2.65, 1.28],
+    ['elf-3-front.svg', -20.5, 3.2, 2.65, 1.55],
+    ['elf-5-front.svg', -16.2, 3.2, 2.65, 1.48],
+  ]
+  for (const [file, x, y, h, aspect] of elves) {
+    addArt(root + file, x, y, -16.8, h * aspect, h, file)
   }
 }
 
@@ -708,72 +749,30 @@ export class World {
 
   buildVillage(group) {
     this.santaTrackerSprites = addSantaTrackerVillageArt(group)
+    addVillageBackdrop(group)
+    addWorkshopScene(group)
 
-    // Google Santa Tracker's original layered village illustration forms the distant scene.
-    addVillageBackdrop(group);
-    const forest = new THREE.Group()
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2 + Math.random() * 0.12
-      const r = 23 + Math.random() * 6
-      const tree = makeTree(4 + Math.random() * 2.6, Math.random() > 0.5 ? 0x1d6b45 : 0x227a4d)
-      tree.position.set(Math.cos(a) * r, 0, Math.sin(a) * r)
-      tree.rotation.y = Math.random() * Math.PI
-      forest.add(tree)
-    }
-    const inner = [
-      [-8, -15],
-      [9, -14],
-      [-19, -6],
-      [19, -9],
-      [-7, 19],
-      [8, 20],
-      [-22, 12],
+    // Keep the foreground readable and illustrated: original Santa Tracker
+    // trees and moving elves form the village edges, not generic 3D houses.
+    const trees = [
+      [-27,-21,8.2],[-21,-27,7.1],[-12,-29,6.5],[1,-29,7.4],[14,-27,7.1],[23,-22,8.0],
+      [-28,-8,7.2],[-28,6,7.4],[28,5,7.6],[-26,19,7.2],[-16,26,7.1],[-5,28,6.4],
+      [9,28,7.1],[20,24,7.7],[27,16,7.1],[-23,-15,5.2],[23,-15,5.3],[-23,12,5.2],[24,13,5.2],
     ]
-    for (const [x, z] of inner) {
-      const tree = makeTree(3.4 + Math.random() * 1.4, 0x1f7a4d)
-      tree.position.set(x, 0, z)
-      forest.add(tree)
+    const loader = new THREE.TextureLoader()
+    const root = '/google-santa-village/'
+    for (const [x, z, h] of trees) {
+      const file = Math.abs(x + z) % 5 < 1 ? 'tree-elf.svg' : 'tree.svg'
+      const texture = loader.load(root + file)
+      texture.colorSpace = THREE.SRGBColorSpace
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texture, transparent: true, alphaTest: 0.035, depthWrite: false,
+      }))
+      const aspect = file === 'tree-elf.svg' ? 69.21 / 95.9 : 96 / 161.9
+      sprite.position.set(x, h / 2, z)
+      sprite.scale.set(h * aspect, h, 1)
+      group.add(sprite)
     }
-    group.add(forest)
-
-    const houses = [
-      [-22, 8, 0.5],
-      [21, 9, -0.6],
-      [-21, -14, 1.1],
-      [20, -16, -1.2],
-      [-9, 21, 0.2],
-    ]
-    for (const [x, z, ry] of houses) {
-      const house = makeHouse({ roof: Math.random() > 0.5 ? 0x8b3030 : 0x2f5d8a })
-      house.position.set(x, 0, z)
-      house.rotation.y = ry
-      group.add(house)
-    }
-
-    const friends = [
-      [6, -4, 0.3],
-      [-5, 9, -0.6],
-      [22, 6, 0.9],
-    ]
-    for (const [x, z, ry] of friends) {
-      const man = makeSnowman({ scarfColor: Math.random() > 0.5 ? 0xe63946 : 0x2f9e6e })
-      man.position.set(x, 0, z)
-      man.rotation.y = ry
-      group.add(man)
-    }
-
-    const mountains = new THREE.Group()
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + 0.2
-      const r = 62 + Math.random() * 16
-      const peak = new THREE.Mesh(
-        new THREE.ConeGeometry(13 + Math.random() * 6, 24 + Math.random() * 14, 6),
-        new THREE.MeshStandardMaterial({ color: 0xc3d8f5, roughness: 1, flatShading: true }),
-      )
-      peak.position.set(Math.cos(a) * r, 6, Math.sin(a) * r)
-      mountains.add(peak)
-    }
-    group.add(mountains)
   }
 
   buildGrove(group) {
