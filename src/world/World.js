@@ -752,27 +752,7 @@ export class World {
     addVillageBackdrop(group)
     addWorkshopScene(group)
 
-    // Keep the foreground readable and illustrated: original Santa Tracker
-    // trees and moving elves form the village edges, not generic 3D houses.
-    const trees = [
-      [-27,-21,8.2],[-21,-27,7.1],[-12,-29,6.5],[1,-29,7.4],[14,-27,7.1],[23,-22,8.0],
-      [-28,-8,7.2],[-28,6,7.4],[28,5,7.6],[-26,19,7.2],[-16,26,7.1],[-5,28,6.4],
-      [9,28,7.1],[20,24,7.7],[27,16,7.1],[-23,-15,5.2],[23,-15,5.3],[-23,12,5.2],[24,13,5.2],
-    ]
-    const loader = new THREE.TextureLoader()
-    const root = '/google-santa-village/'
-    for (const [x, z, h] of trees) {
-      const file = Math.abs(x + z) % 5 < 1 ? 'tree-elf.svg' : 'tree.svg'
-      const texture = loader.load(root + file)
-      texture.colorSpace = THREE.SRGBColorSpace
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: texture, transparent: true, alphaTest: 0.035, depthWrite: false,
-      }))
-      const aspect = file === 'tree-elf.svg' ? 69.21 / 95.9 : 96 / 161.9
-      sprite.position.set(x, h / 2, z)
-      sprite.scale.set(h * aspect, h, 1)
-      group.add(sprite)
-    }
+
   }
 
   buildGrove(group) {
