@@ -108,69 +108,31 @@ function addSantaTrackerVillageArt(group) {
 }
 
 
-function addSnowPath(group, points, width = 2.5) {
-  const curve = new THREE.CatmullRomCurve3(points.map(([x,z]) => new THREE.Vector3(x, 0.045, z)));
-  const samples = curve.getPoints(64);
-  const positions = [];
-  const indices = [];
-  for (let i = 0; i < samples.length; i++) {
-    const tangent = curve.getTangentAt(i / (samples.length - 1));
-    const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
-    const left = samples[i].clone().addScaledVector(side, width / 2);
-    const right = samples[i].clone().addScaledVector(side, -width / 2);
-    positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
-    if (i < samples.length - 1) {
-      const n = i * 2;
-      indices.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const road = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-    color: 0xd8e8f5, roughness: 0.92, side: THREE.DoubleSide,
-  }));
-  road.position.y = 0.015;
-  road.receiveShadow = true;
-  group.add(road);
-
-  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
-  for (const sideSign of [-1, 1]) {
-    const edgePoints = samples.map((p, i) => {
-      const tangent = curve.getTangentAt(i / (samples.length - 1));
-      return p.clone().add(new THREE.Vector3(-tangent.z, 0, tangent.x).normalize().multiplyScalar(sideSign * width * 0.53));
-    });
-    const edgeCurve = new THREE.CatmullRomCurve3(edgePoints);
-    const edge = new THREE.Mesh(new THREE.TubeGeometry(edgeCurve, 64, 0.11, 5, false), edgeMat);
-    edge.position.y = 0.05;
-    group.add(edge);
-  }
-}
-
 function addVillageBackdrop(group) {
-  const loader = new THREE.TextureLoader();
-  const texture = loader.load('/google-santa-village/village-scene.svg');
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const sceneArt = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: texture, transparent: true, depthWrite: false,
-  }));
-  sceneArt.position.set(0, 8.5, -36);
-  sceneArt.scale.set(38, 18.6, 1);
-  group.add(sceneArt);
-}
-
-function addWorkshopLandmark(group) {
+  // The original Santa Tracker village is built from four illustrated parallax
+  // layers. Keep them as a continuous horizon instead of using a single tiny
+  // workshop-room illustration as a floating sign.
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin('anonymous');
-  const texture = loader.load('/google-santa-village/workshop-bg.svg');
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const workshop = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: texture, transparent: true, depthWrite: false,
-  }));
-  workshop.position.set(19, 4.8, -23);
-  workshop.scale.set(12.2, 9.5, 1);
-  group.add(workshop);
+  const base = 'https://raw.githubusercontent.com/google/santa-tracker-web/main/static/scenes/modvil/img/village/';
+  const layers = [
+    { file: '1.svg', z: -43, y: 15.5, width: 104, height: 61 },
+    { file: '2.svg', z: -42.6, y: 14.5, width: 104, height: 61 },
+    { file: '3.svg', z: -42.2, y: 13.5, width: 104, height: 51 },
+    { file: '4.svg', z: -41.8, y: 12.8, width: 104, height: 51 },
+  ];
+  for (const layer of layers) {
+    const texture = loader.load(base + layer.file, undefined, undefined, (error) => {
+      console.warn('Santa Tracker village layer failed to load:', layer.file, error);
+    });
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, depthWrite: false,
+    }));
+    sprite.position.set(0, layer.y, layer.z);
+    sprite.scale.set(layer.width, layer.height, 1);
+    group.add(sprite);
+  }
 }
 
 function makeTree(height = 4.6, tint = 0x1d6b45) {
@@ -747,21 +709,8 @@ export class World {
   buildVillage(group) {
     this.santaTrackerSprites = addSantaTrackerVillageArt(group)
 
-    // Snow-covered footpaths form a walkable network between the village activities.
-    const paths = [
-      [[0, 10], [0, 5], [-3, 1], [-8, -2], [-15, -2]],
-      [[0, 5], [5, 1], [10, -1], [15, -2]],
-      [[0, 5], [0, -2], [0, -7], [0, -12]],
-      [[0, -7], [-1, -13], [-1, -19], [0, -24]],
-      [[-8, -2], [-13, -6], [-17, -10], [-20, -15]],
-      [[-15, -2], [-21, 0], [-25, 4]],
-      [[0, 5], [-5, 10], [-10, 14], [-16, 16]],
-      [[0, 5], [0, 12], [0, 19], [0, 24]],
-      [[0, 5], [7, 0], [14, -8], [21, -19]],
-      [[0, 10], [-3, 16], [-6, 22], [-8, 27]],
-    ];
-    paths.forEach((points, index) => addSnowPath(group, points, index === 0 ? 3.1 : 2.5));
-    addWorkshopLandmark(group);
+    // Google Santa Tracker's original layered village illustration forms the distant scene.
+    addVillageBackdrop(group);
     const forest = new THREE.Group()
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2 + Math.random() * 0.12
