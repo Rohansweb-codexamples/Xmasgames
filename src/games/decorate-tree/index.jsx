@@ -140,6 +140,7 @@ export default function DecorateTree({ onClose, onFinish }) {
         /* ignore */
       }
       setCount(ornaments.length)
+      window.dispatchEvent(new Event('xmas-tree-updated'))
     }
 
     const buildOrnament = (data) => {
